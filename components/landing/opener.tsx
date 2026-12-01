@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import styles from "./opener.module.css";
 
-const SESSION_KEY = "iv-opener:v1";
+const SESSION_KEY = "iv-opener:v2";
 
 export function LandingOpener() {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -78,12 +78,10 @@ export function LandingOpener() {
         <h2 id="iv-opener-title" className={styles.title}>Intelligence made matter.</h2>
         <p className={styles.subtitle}>Four intelligences. One shared reality.</p>
         <p id="iv-opener-description" className={styles.description}>
-          An experiment in AI, market research and digital economics. Four independent
-          agents learn from evidence, with governed autonomy as the goal. The vision:
-          real revenue can support research, operations and long-term sustainability.
+          Four independent cognitive perspectives study markets and culture, test hypotheses and revise from outcomes. Governed autonomy and a revenue-backed economy are the vision. Elysium / HYPE is the candidate environment; live execution and self-funding are not established.
         </p>
         <div className={styles.flow} aria-label="Research cycle">
-          <span>Observe</span><span>Interpret</span><span>Learn</span><span>Evolve</span>
+          <span>Observe</span><span>Test</span><span>Reconcile</span><span>Learn</span>
         </div>
         <div className={styles.actions}>
           <button type="button" autoFocus className={styles.primary}

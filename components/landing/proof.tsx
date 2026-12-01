@@ -75,8 +75,7 @@ export function Proof({ snapshot }: { snapshot: PublicSnapshot }) {
           OBSERVE THE SYSTEM.
         </h2>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[var(--text-muted)]">
-          These are the public read models behind the landing page. Missing observations are labelled unavailable rather
-          than filled with invented activity.
+          These are the published read models, not a live operational attestation. Missing observations are unavailable. The archive candidate evidence below is separate from the deployed snapshot.
         </p>
       </div>
 
@@ -139,12 +138,19 @@ export function Proof({ snapshot }: { snapshot: PublicSnapshot }) {
           label="Funding Status"
           badge={<StatusPill tone="border-[var(--brand-stone)] text-[var(--text-muted)]">{token.launch_state}</StatusPill>}
           value={token.mint ? "Contract published" : "No contract published"}
-          detail={`Creator fees observed: ${usd(token.creator_fees)}`}
+          detail={`Creator fees in snapshot: ${usd(token.creator_fees)}`}
           footer={timestamp(snapshot.generated_at)}
           href="/treasury"
         />
       </div>
 
+      <div className="mt-5 rounded border border-[var(--brand-stone)] p-5">
+        <h3 className="font-display text-lg text-[var(--brand-ivory)]">Elysium candidate / archived qualification</h3>
+        <dl className="mt-3 grid gap-3 sm:grid-cols-2">
+          {[["Qualification", "PARTIAL / activation not eligible"], ["Evidence scope", "Captured public RPC and offline replay"], ["Model dispatches", "0 in candidate verification"], ["Signed transactions", "0 in candidate verification"]].map(([label,value]) => <div key={label}><dt className="text-xs text-[var(--text-muted)]">{label}</dt><dd className="mt-1 text-sm text-[var(--brand-ivory)]">{value}</dd></div>)}
+        </dl>
+        <p className="mt-3 text-xs leading-relaxed text-[var(--text-muted)]">Source: archive evidence/elysium-genesis/verification.json. Scripted replay is not autonomous performance or a live run. This dated development evidence does not establish current runtime status.</p>
+      </div>
       <p className="mt-4 text-[11px] leading-relaxed text-[var(--text-muted)]">
         Snapshot {snapshot.snapshot_id.slice(0, 12)} · generated {timestamp(snapshot.generated_at)}. Research figures are
         archived evidence, not live runtime statistics. No fabricated activity counters or artificial live feed.

@@ -2,9 +2,9 @@ import Link from "next/link";
 
 const METAPHORS = [
   { metaphor: "Perception", system: "Market, memetic and economic inputs", href: "/desk" },
-  { metaphor: "Nervous system", system: "Four-agent decision path", href: "/desk" },
-  { metaphor: "Memory", system: "Public projection and evidence trail", href: "/explorer" },
-  { metaphor: "Metabolism", system: "Creator-fee and treasury accounting", href: "/economy" },
+  { metaphor: "Nervous system", system: "Independent cognitive perspectives and decision support", href: "/desk" },
+  { metaphor: "Memory", system: "Private experience and evidence-bound abstraction; public projection", href: "/explorer" },
+  { metaphor: "Metabolism", system: "Reconciled revenue, cost and reserve accounting", href: "/economy" },
   { metaphor: "Homeostasis", system: "Policy gate and deterministic controls", href: "/docs" },
   { metaphor: "Body", system: "Paper trading runtime", href: "/desk" },
   { metaphor: "Immune response", system: "Qualification and freshness checks", href: "/system" },
@@ -52,8 +52,7 @@ export function LivingMachine() {
         </table>
       </div>
       <p className="mt-3 text-[11px] leading-relaxed text-[var(--text-muted)]">
-        No consciousness, sentience or autonomous intent is claimed. The system executes deterministic policy over
-        recorded evidence.
+        No consciousness, sentience or autonomous intent is claimed. Policy and financial authorization remain separate from cognitive outputs. The public interface cannot execute actions.
       </p>
     </section>
   );

@@ -7,12 +7,12 @@ const SECTIONS = [
   {
     id: "overview",
     title: "System Overview",
-    body: "TATD is a tokenized autonomous trading desk. Three intelligence instances perceive market, cultural and ecosystem conditions. A fourth instance evaluates evidence and proposes action. A deterministic policy layer determines whether a proposed action may execute. The public website is a read-only observatory of that system.",
+    body: "TATD is an experimental tokenized AI research and paper-trading system. Historical role-based observation is distinct from the Genesis candidate: four independent cognitive perspectives with evidence-bound learning. A deterministic policy layer holds authority. The public website is read-only.",
   },
   {
     id: "architecture",
     title: "Four-Agent Architecture",
-    body: "M01 The Scout observes on-chain market activity. M02 The Mind observes cultural and narrative signals. M03 The Watcher observes the economic condition of the system. M04 The Executor evaluates evidence and proposes action. M04 does not hold execution authority. The deterministic policy gate is separate from the model.",
+    body: "Historical observatory roles remain snapshot-derived. Cognitive Identity v1 defines M01 FIRE / The Catalyst, M02 WATER / The Adaptive Mind, M03 AIR / The Interpreter and M04 EARTH / The Foundation. These starting perspectives prescribe no strategy and confer no authority. The target uses independent experience, shared references and selective evidence-bound knowledge transfer.",
   },
   {
     id: "market",
@@ -37,7 +37,12 @@ const SECTIONS = [
   {
     id: "economy",
     title: "Economic Architecture",
-    body: "Creator fees are distributed 20 percent to the developer wallet and 80 percent to the operating wallet. The operating wallet proposes a 70 percent trading, 20 percent intelligence and 10 percent operational allocation. Configured policy and observed balances are displayed separately. The profit treasury receives positive realized net trading profits only.",
+    body: "The historical fee configuration assigns 20 percent to the developer and 80 percent to operating capital; the historical 70/20/10 operating split is not an active Elysium commitment. Candidate HYPE sustainability requires reconciled creator receipts, net realized external trading results and net service receipts, capital floors and runway. No payments, transfers, buybacks, burns or distributions are granted by the policy candidate.",
+  },
+  {
+    id: "elysium",
+    title: "Elysium / Montra Candidate",
+    body: "Elysium chain 99901 and exact 18-decimal HYPE paper accounting are candidate workstreams. The supplied Montra documentation describes persistent Uniswap v4 pools, in-pool graduation, locked liquidity, dynamic fees and optional early-buy premiums. Independent registry, finality, cost and operational checks remain necessary. Documentation provenance is not deployment verification.",
   },
   {
     id: "wallets",
@@ -84,7 +89,7 @@ export default async function DocsPage() {
         eyebrow="Living Whitepaper"
         title="TATD Technical Description"
         description="Documentation reflects the implemented system. Existing capabilities, target architecture, exploratory research and unqualified capabilities are distinguished."
-        action={<StatusPill tone="border-border text-text-muted">v1.0</StatusPill>}
+        action={<StatusPill tone="border-border text-text-muted">v1.1</StatusPill>}
       />
 
       <div className="grid gap-4 xl:grid-cols-[240px_1fr]">

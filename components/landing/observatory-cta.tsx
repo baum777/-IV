@@ -24,7 +24,7 @@ export function ObservatoryCTA({ snapshot }: { snapshot: PublicSnapshot }) {
         THE MACHINE IS THE SUBSTANCE.
       </h2>
       <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[var(--text-muted)]">
-        The evidence is the proof. The public observatory is read-only. No wallet connection is required and no
+        The public evidence is inspectable, with qualification limits. The public observatory is read-only. No wallet connection is required and no
         execution controls are exposed.
       </p>
       <div className="mt-6 flex flex-wrap gap-2">

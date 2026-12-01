@@ -40,8 +40,7 @@ export function Genesis() {
           </h2>
           <p className="landing-prose mt-4">
             The number four represents embodiment. A point becomes a line. Three non-collinear points define a plane.
-            A fourth non-coplanar point enables a body. Three instances observe and interpret reality. The fourth
-            evaluates the evidence and proposes action.
+            A fourth non-coplanar point enables a body. The geometry is symbolic. Four independent research perspectives are the cognitive target; evidence, policy and execution remain separate.
           </p>
 
           <ol className="mt-7 space-y-4">

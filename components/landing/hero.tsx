@@ -25,12 +25,12 @@ export function Hero({ snapshot }: { snapshot: PublicSnapshot }) {
             <br />
             MADE MATTER.
           </h1>
-          <p className="mt-4 font-display text-lg text-[var(--brand-ivory)]/80">Four instances. One entity.</p>
+          <p className="mt-4 font-display text-lg text-[var(--brand-ivory)]/80">Four intelligences. One evolving system.</p>
           <p className="landing-prose mt-3">
-            A tokenized autonomous trading desk designed to observe, interpret, sustain and act.
+            An experimental AI research and paper-trading system. Independent perspectives develop hypotheses from market and cultural evidence; governed decisions and revenue-backed sustainability are the long-term objective.
           </p>
           <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.28em] text-[var(--brand-alchemical)]">
-            THE FOURTH MAKES IT REAL.
+            ELYSIUM / HYPE · ARCHITECTURE CANDIDATE
           </p>
 
           <div className="mt-6 flex flex-wrap gap-3">
@@ -67,7 +67,7 @@ export function Hero({ snapshot }: { snapshot: PublicSnapshot }) {
             </div>
           </dl>
           <p className="mt-2 text-[11px] text-[var(--text-muted)]">
-            Ticker and launch status are shown separately. No active contract address is published.
+            Ticker, launch state and contract are read from the published snapshot. Elysium launch and live execution are not established by this page.
           </p>
         </div>
 

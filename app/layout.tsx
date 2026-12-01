@@ -39,9 +39,9 @@ export const metadata: Metadata = {
     template: "%s · THE FOURTH",
   },
   description:
-    "THE FOURTH is the memetic identity of TATD: four intelligence instances, one economic system. A read-only public observatory of decisions, evidence and economic state.",
+    "THE FOURTH is an experimental AI research and paper-trading system: four cognitive perspectives, governed autonomy as a target, and a read-only public observatory.",
   applicationName: "THE FOURTH Observatory",
-  keywords: ["THE FOURTH", "TATD", "$IV", "autonomous trading", "agent observatory", "evidence", "Solana"],
+  keywords: ["THE FOURTH", "TATD", "$IV", "paper trading research", "agent observatory", "evidence", "Elysium", "HYPE"],
   openGraph: {
     type: "website",
     siteName: "THE FOURTH Observatory",

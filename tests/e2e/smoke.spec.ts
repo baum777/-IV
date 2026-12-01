@@ -45,6 +45,7 @@ test.describe("landing page", () => {
   test("anchor navigation resolves to real sections", async ({ page }) => {
     await page.goto("/");
 
+    await page.getByRole("button", { name: "Enter" }).click();
     const nav = page.getByRole("navigation", { name: "Landing page sections" });
     for (const section of SECTIONS) {
       const link = nav.getByRole("link", { name: section.label });

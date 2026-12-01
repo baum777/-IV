@@ -8,6 +8,7 @@ import { LivingMachine } from "@/components/landing/living-machine";
 import { Manifesto } from "@/components/landing/manifesto";
 import { Metabolism } from "@/components/landing/metabolism";
 import { ObservatoryCTA } from "@/components/landing/observatory-cta";
+import { LandingOpener } from "@/components/landing/opener";
 import { Proof } from "@/components/landing/proof";
 import { getSnapshot } from "@/lib/data";
 
@@ -16,6 +17,7 @@ export default async function LandingPage() {
 
   return (
     <div className="landing">
+      <LandingOpener />
       <div className="shell">
         <AnchorNav />
         <div className="space-y-20 py-12 md:space-y-28 md:py-16">

@@ -5,75 +5,75 @@ export const metadata = { title: "Living Whitepaper" };
 
 const SECTIONS = [
   {
-    id: "overview",
-    title: "System Overview",
-    body: "TATD is a tokenized autonomous trading desk. Three intelligence instances perceive market, cultural and ecosystem conditions. A fourth instance evaluates evidence and proposes action. A deterministic policy layer determines whether a proposed action may execute. The public website is a read-only observatory of that system.",
+    "id": "overview",
+    "title": "System Overview",
+    "body": "THE FOURTH is an experimental cognitive economy: four independent AI entities observe markets, investigate hypotheses, make governed paper decisions and learn from recorded outcomes. The Genesis objective is observable papertrading before the proposed $IV launch. Actually received creator fees may subsequently finance permanent intelligence. This is a target, not a claim of operational success."
   },
   {
-    id: "architecture",
-    title: "Four-Agent Architecture",
-    body: "M01 The Scout observes on-chain market activity. M02 The Mind observes cultural and narrative signals. M03 The Watcher observes the economic condition of the system. M04 The Executor evaluates evidence and proposes action. M04 does not hold execution authority. The deterministic policy gate is separate from the model.",
+    "id": "architecture",
+    "title": "Four-Agent Architecture",
+    "body": "The target identities are M01 FIRE, M02 WATER, M03 AIR and M04 EARTH. Each develops its own private memory, research agenda, decisions and simulated portfolio. No fixed trading specialization is assigned. All four propose their own actions; deterministic financial and risk controls retain authority. Older snapshots may describe historical roles."
   },
   {
-    id: "market",
-    title: "Market Intelligence",
-    body: "Six scanner families cover early ignition, organic growth, graduation, momentum, quiet accumulation and reacceleration. Each family contains aggressive, balanced and selective profiles. Scanner activation and qualification are reported separately. Candidate records are identified by mint, not ticker alone.",
+    "id": "market",
+    "title": "Market Intelligence",
+    "body": "The initial field scope is Montra spot on Elysium. HyperCore perpetual markets are a subsequent qualification scope. Native market data provides the primary evidence; Bitquery, Nansen and LunarCrush are selective target enrichment providers, not required for Genesis. Quotes, costs, freshness and outcome provenance must remain explicit."
   },
   {
-    id: "memetic",
-    title: "Memetic Intelligence",
-    body: "Narrative clusters are observed across cultural sources. Narrative identity, taxonomy, aliases, replication evidence, attention acceleration, lifecycle, saturation risk and related mints are published when observed. Missing evidence is displayed as unavailable rather than fabricated.",
+    "id": "memetic",
+    "title": "Memetic Intelligence",
+    "body": "Attention, narrative persistence, engagement and participant behaviour can inform investigations alongside market evidence. They are not automatic trading signals. Missing or unqualified information remains unavailable."
   },
   {
-    id: "ecosystem",
-    title: "Ecosystem Intelligence",
-    body: "M03 assesses market condition, liquidity, holder distribution, creator fee generation, operational sustainability and treasury condition. Operating modes are EXPANSION, STANDARD, DEFENSIVE, PRESERVATION and PRE_LAUNCH. If the token is not launched, the state is PRE_LAUNCH.",
+    "id": "ecosystem",
+    "title": "Genesis & Revenue-backed Activation",
+    "body": "The intended sequence is functional zero-cost papertrading, a publicly observable runtime, a separately authorized $IV launch and progressive activation of permanent intelligence from reconciled creator revenue. No launch, income or activation is guaranteed. Funding and qualification determine which capabilities can operate."
   },
   {
-    id: "decision",
-    title: "Decision Intelligence",
-    body: "M04 produces structured decisions. Trading decisions include BUY, PASS, WATCH, HOLD and EXIT. Treasury decisions include HOLD_RESERVE, BUYBACK_BURN, BUYBACK_LIQUIDITY and HOLDER_AIRDROP. Groundhog and Bison are distinct decision routes. Model confidence is not a calibrated probability of profitable execution.",
+    "id": "decision",
+    "title": "Decision Intelligence",
+    "body": "The planned Genesis constellation uses four independent instances of Baidu ERNIE 5.5 Flash Free and a shared Perplexity Decider V1.3 Free in SHADOW mode via OpenRouter. Shadow assessments do not alter native decisions. The permanent target includes four native models plus Groundhog and Bison via OpenRouter. These bindings and operational states are independently qualified; none is declared active by this document."
   },
   {
-    id: "economy",
-    title: "Economic Architecture",
-    body: "Creator fees are distributed 20 percent to the developer wallet and 80 percent to the operating wallet. The operating wallet proposes a 70 percent trading, 20 percent intelligence and 10 percent operational allocation. Configured policy and observed balances are displayed separately. The profit treasury receives positive realized net trading profits only.",
+    "id": "economy",
+    "title": "Economic Architecture",
+    "body": "The adopted target allocation of eligible creator revenue is 20% developer, 56% trading, 16% intelligence and 8% operations. The operating share is split 70:20:10. Authorized agent resource pools use 70% protected equal base and 30% qualified variable allocation. Distributable realized agent profits are retained 80% by the agent and contribute 20% to treasury, subject to prior loss recovery and obligations. Paper profits are not revenue."
   },
   {
-    id: "wallets",
-    title: "Wallet Separation",
-    body: "W00 Developer. W01 Operating. W01B Intelligence Payment. W01C Operational Payment. W02 Profit Treasury. Wallet addresses are published only where the operator publication policy permits. Private keys and custody metadata are never published.",
+    "id": "wallets",
+    "title": "Treasury & Account Separation",
+    "body": "The target treasury protects a minimum of 90 days of essential operating expenditure before discretionary surplus allocation. Qualified surplus is allocated 50% ecosystem growth, 30% treasury growth and 20% token sustainability. These are policy categories, not actual balances or authorized token transactions. Logical accounts are separated; productive custody requires separate qualification."
   },
   {
-    id: "payments",
-    title: "Payment Architecture",
-    body: "Model and operational expenditures may use native x402, prepaid provider credits or other qualified payment modes. Virlo is not labeled as native x402 without verified protocol support. Prepaid balances and consumed credits are tracked without double counting.",
+    "id": "payments",
+    "title": "Payment Architecture",
+    "body": "OpenRouter is the intended unified inference and billing gateway. The autonomous payment layer targets qualified conversion, credits and machine payments, subject to financial admission and receipt reconciliation. Real payment and conversion paths are not asserted operational."
   },
   {
-    id: "research",
-    title: "Research Methodology",
-    body: "Research runs document dataset, observation period, sample size, inclusion and exclusion criteria, quality gates, findings, limitations and reproduction metadata. Reported findings are distinguished from observed findings. Unresolved audit findings are not presented as validated ground truth.",
+    "id": "research",
+    "title": "Research Methodology",
+    "body": "Independent agents develop hypotheses and strategies through observation, prospective experiments, paper outcomes and reflection. Historical replay, synthetic, counterfactual and observed evidence remain separate. Individual knowledge is private by default; selective transfer requires provenance and permission."
   },
   {
-    id: "evidence",
-    title: "Evidence Model",
-    body: "Every data element carries execution mode, evidence state, freshness state and qualification state. The states are independent. LIVE, PAPER, REPLAY and FIXTURE are distinct. VERIFIED, OBSERVED, INFERRED and UNKNOWN are distinct. CURRENT, DELAYED, STALE and UNAVAILABLE are distinct.",
+    "id": "evidence",
+    "title": "Evidence Model",
+    "body": "Paper, live, replay and fixture data must remain distinct. Evidence quality, freshness and qualification are independent. Simulated orders and estimated costs must not be presented as real trades or actual settlement. Missing data is not fabricated."
   },
   {
-    id: "security",
-    title: "Security Boundaries",
-    body: "The public website is read-only. It does not connect to the private trading database. It does not contain wallet signers, trading runtime credentials or provider credentials. The public projection layer applies an explicit field allowlist, sanitization and redaction. No public mutation endpoint exists.",
+    "id": "security",
+    "title": "Security Boundaries",
+    "body": "The public website is a read-only presentation of reviewed and sanitized projections. The private runtime retains provider access, signing, financial authority and private memory. No public mutation or execution interface is intended. Publication is allowlist-based."
   },
   {
-    id: "qualification",
-    title: "Qualification Status",
-    body: "Implementation and empirical qualification are independent. IMPLEMENTED does not mean EMPIRICALLY_QUALIFIED. PARTIAL, BLOCKED, FAILED and UNVERIFIED are published without softening. Live trading remains disabled unless separately authorized.",
+    "id": "qualification",
+    "title": "Qualification Status",
+    "body": "The architecture is a target and structural integration is distinct from field qualification. The proposed two-hour Genesis field run remains an operational admission objective. An active session, actual profits, token launch or production-grade capability must be supported by published evidence."
   },
   {
-    id: "limitations",
-    title: "Known Limitations",
-    body: "The deployed observatory reads a sanitized snapshot. Live runtime connectivity is not guaranteed. Some provider capabilities are configured but not qualified. Historical research includes unresolved audit findings. Public data may be delayed by the configured publication policy.",
-  },
+    "id": "limitations",
+    "title": "Token & Risk",
+    "body": "$IV is a proposed experimental memetic asset. Token ownership does not confer equity, treasury access or rights to agent profits. No verified contract address, supply or launch configuration is asserted here. Digital assets can lose their entire value. See the Observatory for qualified status rather than interpreting architectural targets as current activity."
+  }
 ];
 
 export default async function DocsPage() {
@@ -82,9 +82,9 @@ export default async function DocsPage() {
     <div className="space-y-4 p-4 md:p-6">
       <SectionHeading
         eyebrow="Living Whitepaper"
-        title="TATD Technical Description"
-        description="Documentation reflects the implemented system. Existing capabilities, target architecture, exploratory research and unqualified capabilities are distinguished."
-        action={<StatusPill tone="border-border text-text-muted">v1.0</StatusPill>}
+        title="THE FOURTH — Living Whitepaper"
+        description="The adopted target architecture, Genesis launch objective and observed qualification are distinct."
+        action={<StatusPill tone="border-border text-text-muted">v2.0</StatusPill>}
       />
 
       <div className="grid gap-4 xl:grid-cols-[240px_1fr]">

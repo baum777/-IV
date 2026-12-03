@@ -1,58 +1,39 @@
-# -IV
+# THE FOURTH ~ $IV
 
-Building a token-funded autonomous trading desk. Four AI agents. On-chain
-intelligence. Memetic research. Risk-gated execution. $IV
+**Intelligence Made Matter.**
 
-This repository holds the public observatory only — the read-only Next.js
-frontend for the Tokenized Autonomous Trading Desk (TATD). It renders a
-sanitized public projection of the private paper runtime. It never connects to
-the trading database, the signer or provider credentials. The private runtime
-lives in a separate, private repository.
+The public documentation and presentation repository for THE FOURTH: an experimental cognitive economy with four independent AI entities, persistent learning and governed papertrading.
 
-## Quick start
+The initial goal is observable Montra papertrading before a separately authorized $IV launch. Actual creator revenue may subsequently fund the permanent intelligence constellation. Neither a live session nor revenue is guaranteed by this description.
+
+## Explore
+
+- [Public whitepaper](docs/WHITEPAPER.md)
+- [Repository boundary](docs/PUBLICATION_BOUNDARY.md)
+- [Observatory projection contract](docs/OBSERVATORY_V1.md)
+- [Security boundary](docs/SECURITY_BOUNDARY.md)
+- [Deployment guide](docs/DEPLOYMENT.md)
+
+The Next.js app provides a landing page at `/`, an Observatory at `/desk` and a living whitepaper at `/docs`.
+
+## Local presentation development
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
-The app reads `public/data/snapshot.json`. Generate it from the repository root:
-
-```bash
-python3 -m public_projection --db <path-to-runtime.sqlite3> --out public/data
-```
-
-## Scripts
-
-| Script | Purpose |
-|---|---|
-| `npm run dev` | Local development server |
+| Command | Purpose |
+| --- | --- |
 | `npm run build` | Production build |
 | `npm run typecheck` | TypeScript check |
-| `npm run test:unit` | Node unit tests for formatting and contract helpers |
-| `npm run test:e2e` | Playwright E2E tests |
+| `npm run test:unit` | Unit and contract checks |
+| `npm run test:e2e` | Browser checks |
 
-## Data modes
+## Public / private boundary
 
-- `SNAPSHOT` — reads a static, sanitized bundle. Default.
-- `CONNECTED` — reads a qualified external projection. Not implemented in this repository.
-- `UNAVAILABLE` — renders explicit unavailable states.
+This repository is the public presentation and documentation layer only. It must not contain private runtime databases, credentials, raw cognitive records or signing capabilities. The existing projection exporter may be used in a trusted environment; only reviewed sanitized output is published. See the projection contract for snapshot and connected mode. Missing or stale evidence is labelled accordingly.
 
-The public site never triggers paid provider calls. All refreshes are served from
-the projection file or the connected read API.
+The site must not initiate inference, payments or trading. Paper results are not actual revenue. Target architecture and adopted economic policy do not prove active operation.
 
-## Security boundary
-
-- No wallet connection.
-- No signing capability.
-- No provider credentials in the client bundle.
-- No mutation endpoints.
-- Allowlisted public fields only.
-- Private keys, mnemonics, raw prompts and full model inputs are never projected.
-
-See `docs/SECURITY_BOUNDARY.md`.
-
-## Deployment
-
-See `docs/DEPLOYMENT.md`. The Vercel project should point its root directory at
-the repository root.
+No token contract, launch, guaranteed return or token-holder profit rights are asserted here.

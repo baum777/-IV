@@ -1,0 +1,82 @@
+# THE FOURTH ~ $IV — Public Whitepaper v2
+
+*Intelligence Made Matter.*
+
+This document describes the adopted architectural target and Genesis launch strategy. It is not proof of a running session, a deployed token, financial performance or provider availability.
+
+## 01 — System Overview
+
+THE FOURTH is an experimental cognitive economy: four independent AI entities observe markets, investigate hypotheses, make governed paper decisions and learn from recorded outcomes. The Genesis objective is observable papertrading before the proposed $IV launch. Actually received creator fees may subsequently finance permanent intelligence. This is a target, not a claim of operational success.
+
+## 02 — Four-Agent Architecture
+
+The target identities are M01 FIRE, M02 WATER, M03 AIR and M04 EARTH. Each develops its own private memory, research agenda, decisions and simulated portfolio. No fixed trading specialization is assigned. All four propose their own actions; deterministic financial and risk controls retain authority. Older snapshots may describe historical roles.
+
+## 03 — Market Intelligence
+
+The initial field scope is Montra spot on Elysium. HyperCore perpetual markets are a subsequent qualification scope. Native market data provides the primary evidence; Bitquery, Nansen and LunarCrush are selective target enrichment providers, not required for Genesis. Quotes, costs, freshness and outcome provenance must remain explicit.
+
+## 04 — Memetic Intelligence
+
+Attention, narrative persistence, engagement and participant behaviour can inform investigations alongside market evidence. They are not automatic trading signals. Missing or unqualified information remains unavailable.
+
+## 05 — Genesis & Revenue-backed Activation
+
+The intended sequence is functional zero-cost papertrading, a publicly observable runtime, a separately authorized $IV launch and progressive activation of permanent intelligence from reconciled creator revenue. No launch, income or activation is guaranteed. Funding and qualification determine which capabilities can operate.
+
+## 06 — Decision Intelligence
+
+The planned Genesis constellation uses four independent instances of Baidu ERNIE 5.5 Flash Free and a shared Perplexity Decider V1.3 Free in SHADOW mode via OpenRouter. Shadow assessments do not alter native decisions. The permanent target includes four native models plus Groundhog and Bison via OpenRouter. These bindings and operational states are independently qualified; none is declared active by this document.
+
+## 07 — Economic Architecture
+
+The adopted target allocation of eligible creator revenue is 20% developer, 56% trading, 16% intelligence and 8% operations. The operating share is split 70:20:10. Authorized agent resource pools use 70% protected equal base and 30% qualified variable allocation. Distributable realized agent profits are retained 80% by the agent and contribute 20% to treasury, subject to prior loss recovery and obligations. Paper profits are not revenue.
+
+## 08 — Treasury & Account Separation
+
+The target treasury protects a minimum of 90 days of essential operating expenditure before discretionary surplus allocation. Qualified surplus is allocated 50% ecosystem growth, 30% treasury growth and 20% token sustainability. These are policy categories, not actual balances or authorized token transactions. Logical accounts are separated; productive custody requires separate qualification.
+
+## 09 — Payment Architecture
+
+OpenRouter is the intended unified inference and billing gateway. The autonomous payment layer targets qualified conversion, credits and machine payments, subject to financial admission and receipt reconciliation. Real payment and conversion paths are not asserted operational.
+
+## 10 — Research Methodology
+
+Independent agents develop hypotheses and strategies through observation, prospective experiments, paper outcomes and reflection. Historical replay, synthetic, counterfactual and observed evidence remain separate. Individual knowledge is private by default; selective transfer requires provenance and permission.
+
+## 11 — Evidence Model
+
+Paper, live, replay and fixture data must remain distinct. Evidence quality, freshness and qualification are independent. Simulated orders and estimated costs must not be presented as real trades or actual settlement. Missing data is not fabricated.
+
+## 12 — Security Boundaries
+
+The public website is a read-only presentation of reviewed and sanitized projections. The private runtime retains provider access, signing, financial authority and private memory. No public mutation or execution interface is intended. Publication is allowlist-based.
+
+## 13 — Qualification Status
+
+The architecture is a target and structural integration is distinct from field qualification. The proposed two-hour Genesis field run remains an operational admission objective. An active session, actual profits, token launch or production-grade capability must be supported by published evidence.
+
+## 14 — Token & Risk
+
+$IV is a proposed experimental memetic asset. Token ownership does not confer equity, treasury access or rights to agent profits. No verified contract address, supply or launch configuration is asserted here. Digital assets can lose their entire value. See the Observatory for qualified status rather than interpreting architectural targets as current activity.
+
+## Creator revenue allocation
+
+| Allocation | Share of actual eligible creator revenue |
+| --- | ---: |
+| Developer | 20% |
+| Trading capital | 56% |
+| Intelligence | 16% |
+| Operations | 8% |
+
+These are adopted target allocations, subject to financial protection and reconciliation. The 90-day reserve is a treasury protection threshold for discretionary surplus, not a claim of existing funds.
+
+## Development path
+
+1. Genesis: separately authorized zero-cost 4+1 functional papertrading.
+2. Public paper runtime: qualified, current, sanitized Observatory projections.
+3. Separately authorized token launch and attributable creator revenue accounting.
+4. Funding-dependent activation of permanent native intelligence and Groundhog/Bison.
+5. Subsequent research, perpetual-market, supplementary provider and payment qualification.
+
+All activations depend on available resources, qualification and authority. The architecture is not a promise of profit or token appreciation.

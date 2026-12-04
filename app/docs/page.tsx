@@ -110,7 +110,7 @@ export default async function DocsPage() {
           ))}
 
           <Panel className="p-4">
-            <h2 className="font-display text-base text-text-primary">Snapshot provenance</h2>
+            <h2 className="font-display text-base text-text-primary">Legacy snapshot provenance (not current Genesis)</h2>
             <dl className="mt-2 grid gap-2 font-mono text-[10px] sm:grid-cols-2">
               <div className="flex justify-between gap-3">
                 <dt className="text-text-muted">Schema version</dt>

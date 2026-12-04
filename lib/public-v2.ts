@@ -47,6 +47,11 @@ const explorerUrl = z.string().max(400).url().refine(v => {
   try { const u = new URL(v); return u.protocol === "https:" && !u.username && !u.password && !u.search && !u.hash; }
   catch { return false; }
 });
+function matchesExplorer(url:string|null|undefined, value:string|null|undefined):boolean {
+  if (!url) return true;
+  try { return Boolean(value && new URL(url).pathname.split("/").pop()?.toLowerCase()===value.toLowerCase()); }
+  catch { return false; }
+}
 export const publicProjection = z.object({
   version: z.literal("tatd.public-observatory.v2"),
   publishedAt: at, sourceRevision: z.string().regex(/^[a-f0-9]{40}$/),
@@ -59,7 +64,7 @@ export const publicProjection = z.object({
     chainId: optional(count), explorerUrl: optional(explorerUrl) }).strict()
     .refine(v => v.state !== "DEPLOYED" || Boolean(v.address && v.chainId))
     .refine(v => v.state !== "PRE_LAUNCH" || !v.address)
-    .refine(v => !v.explorerUrl || Boolean(v.address && new URL(v.explorerUrl).pathname.split("/").pop()?.toLowerCase() === v.address.toLowerCase()))),
+    .refine(v => matchesExplorer(v.explorerUrl,v.address))),
   agents: z.array(z.object({
     id: agentId, qualification: z.enum(["QUALIFIED","PARTIAL","PENDING","BLOCKED","UNVERIFIED"]),
     state: optional(label), model: optional(label), provider: optional(label),
@@ -67,6 +72,7 @@ export const publicProjection = z.object({
     reflections: optional(count), lastObservedAt: optional(at),
     paper: optional(portfolio), real: optional(portfolio),
   }).strict()).max(4).default([]),
+  combined: optional(z.object({paper: optional(z.object({returnBps: optional(cents)}).strict()), real: optional(z.object({returnBps: optional(cents)}).strict())}).strict()),
   events: z.array(z.object({
     id, at, agent: optional(agentId), source: z.enum(["NATIVE","SHADOW","RUNTIME"]),
     scope: z.enum(["PAPER","REAL","RESEARCH"]),
@@ -98,7 +104,7 @@ export const publicProjection = z.object({
       chainId: count, hash: optional(hash), explorerUrl: optional(explorerUrl),
     }).strict().refine(v => v.status !== "SETTLED" || Boolean(v.hash))
       .refine(v => v.asset !== "HYPE" || v.decimals === 18)
-      .refine(v => !v.explorerUrl || Boolean(v.hash && new URL(v.explorerUrl).pathname.split("/").pop()?.toLowerCase() === v.hash.toLowerCase()))
+      .refine(v => matchesExplorer(v.explorerUrl,v.hash))
     ).max(100).default([]),
   }).strict().refine(v => v.burnedIvAtomic == null || v.ivDecimals != null)),
   health: z.array(z.object({

@@ -48,3 +48,8 @@ test("settled sustainability requires a transaction and verified burn has decima
  assert.equal(readPublic({...blank,sustainability:{transactions:[t]}},"SNAPSHOT",now).reason,"INVALID");
  assert.equal(readPublic({...blank,sustainability:{burnedIvAtomic:"1"}},"SNAPSHOT",now).reason,"INVALID");
 });
+
+test("invalid explorer URLs fail closed without throwing",()=>{
+ const token={state:"DEPLOYED",address:"0x"+"a".repeat(40),chainId:99901,explorerUrl:"not a URL"};
+ assert.equal(readPublic({...blank,token},"SNAPSHOT",now).reason,"INVALID");
+});

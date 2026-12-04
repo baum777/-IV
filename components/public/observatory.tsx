@@ -58,7 +58,11 @@ function Overview({data}:{data:Data}){
   <p>Four independent, evolving cognitive entities. Each observes markets, tests hypotheses, develops knowledge and manages its own economic resources under governed controls.</p>
   <p>Creator fees are intended to finance intelligence. Eligible realized profits are allocated to agent growth, collective resilience and $IV sustainability.</p>
   <div className="iv-actions"><Link className="iv-button primary" href="/agents">Observe the agents <span aria-hidden="true">↗</span></Link><Link className="iv-button" href="/economy">Explore the economy</Link></div>
-  <div className="iv-token"><span>TOKEN CONTRACT</span>{token?.state==="DEPLOYED"&&token.address?(token.explorerUrl?<a href={token.explorerUrl} target="_blank" rel="noopener noreferrer">{token.address} ↗</a>:<code>{token.address}</code>):<b>{token?.state==="PRE_LAUNCH"?"PRE-LAUNCH":"NOT VERIFIED"}</b>}</div>
+  <div className="iv-overview-metrics">
+   <Metric label="Cognitive qualification" value={data?.agents.length===4?data.agents.filter(a=>a.qualification==="QUALIFIED").length+" / 4":"— / 4"} note="Published qualification only"/>
+   <Metric label="Token sustainability" value="50%" note="Target profit allocation"/>
+   <Metric label="Treasury reserve" value={data?.economy?.reserveDays==null?"— / 90d":data.economy.reserveDays.toFixed(1)+" / 90d"} note="Real economy"/>
+  </div><div className="iv-token"><span>TOKEN CONTRACT</span>{token?.state==="DEPLOYED"&&token.address?(token.explorerUrl?<a href={token.explorerUrl} target="_blank" rel="noopener noreferrer">{token.address} ↗</a>:<code>{token.address}</code>):<b>{token?.state==="PRE_LAUNCH"?"PRE-LAUNCH":"NOT VERIFIED"}</b>}</div>
  </section>
  <Panel id="flywheel" kicker="02 / ECONOMIC FLYWHEEL · TARGET POLICY" title="From intelligence to sustainability">
   <div className="iv-flow-start"><span>$IV · proposed trading fee</span><strong>5%</strong><small>Creator revenue after applicable protocol and LP fees</small></div>
@@ -100,6 +104,9 @@ function Performance({data,scope}:{data:Data;scope:Scope}){
    });
  },[data,scope,metric,period,selected]);
  const all=series.flatMap(a=>a.points), enough=all.length>0;
+ const values=identities.map(a=>data?.agents.find(r=>r.id===a.id)?.[scope]?.[metric]);
+ const combined=metric==="returnBps"?pct(data?.combined?.[scope]?.returnBps):
+  values.every(v=>v!=null)?amount(values.reduce<bigint>((acc,v)=>acc+BigInt(v!),0n).toString()):"—";
  const tmin=enough?Math.min(...all.map(p=>p.t)):0,tmax=enough?Math.max(...all.map(p=>p.t)):1;
  const ymin=enough?Math.min(...all.map(p=>p.n)):0,ymax=enough?Math.max(...all.map(p=>p.n)):1;
  const x=(t:number)=>45+(t-tmin)/Math.max(tmax-tmin,1)*715;
@@ -108,6 +115,7 @@ function Performance({data,scope}:{data:Data;scope:Scope}){
  const chosen=times[Math.min(cursor??times.length-1,Math.max(0,times.length-1))];
  return <Panel id="performance" kicker="04 / COMPARATIVE PERFORMANCE" title="Performance">
   <div className="iv-controls"><div role="group" aria-label="Metric">{metrics.map(([key,name])=><button key={key} aria-pressed={metric===key} onClick={()=>{setMetric(key);setCursor(null);}}>{name}</button>)}</div><div role="group" aria-label="Time range">{periods.map(([name])=><button key={name} aria-pressed={period===name} onClick={()=>{setPeriod(name);setCursor(null);}}>{name}</button>)}</div></div>
+  <div className="iv-combined"><Metric label={"Combined "+metrics.find(m=>m[0]===metric)![1]+" · all four agents"} value={combined} note="Latest published portfolio values · independent of chart filters"/></div>
   <div className="iv-chart">{enough?<svg viewBox="0 0 780 250" role="img" aria-label={"Observed "+metrics.find(m=>m[0]===metric)![1]+" history, "+scope+" scope"}>
   {[25,70,115,160,205].map((v,i)=><g key={v}><path d={"M45 "+v+" H760"} stroke="#363636" strokeDasharray="3 5"/><text x="0" y={v+4} fill="#b0b0b0" fontSize="10">{(ymax-(ymax-ymin)*i/4).toPrecision(4)}{metric==="returnBps"?"%":""}</text></g>)}
   {series.map(a=><g key={a.id}>{a.points.length>1&&<polyline points={a.points.map(p=>x(p.t)+","+y(p.n)).join(" ")} fill="none" stroke={a.color} strokeWidth="2"/>}{a.points.map(p=><circle key={p.at} cx={x(p.t)} cy={y(p.n)} r={p.t===chosen?4:2} fill={a.color}/>)}</g>)}
@@ -129,7 +137,7 @@ function Economy({data}:{data:Data}){
  const e=data?.economy,r=selfSufficiency(e?.operatingInflowsUsdCents,e?.operatingExpenditureUsdCents);
  return <Panel id="capital" kicker="06 / REAL ECONOMY · RECONCILED EVIDENCE" title="Capital metabolism">
   <div className="iv-metrics-grid"><Metric label="Creator fee revenue" value={amount(e?.creatorFeesAtomic)} note="Eligible received revenue"/><Metric label="Eligible realized agent profit" value={amount(e?.eligibleProfitAtomic)} note="Not paper PnL"/><Metric label="Operating expenditure" value={usd(e?.operatingExpenditureUsdCents)} note="Actual costs, accounting period"/><Metric label="Treasury NAV" value={amount(e?.treasuryNavAtomic)} note="Qualified HYPE valuation"/></div>
-  <div className="iv-accounting"><Metric label="Reserve coverage · target 90 days" value={e?.reserveDays==null?"— / 90d":e.reserveDays.toFixed(1)+" / 90d"}/><progress aria-label="Treasury reserve coverage" max={90} {...(e?.reserveDays==null?{value:0}:{value:Math.min(90,e.reserveDays)})}/><Metric label="Economic self-sufficiency" value={r==null?"—":r.toFixed(2)+"×"} note={r==null?"Insufficient or zero cost denominator":r>=1?"Eligible operating inflows cover costs":"Operating inflows below costs"}/><p className="iv-note">Eligible operating inflows ÷ actual operating expenditure (same USD accounting period). Restricted token budgets are excluded. {e?iso(e.periodStart)+" – "+iso(e.periodEnd):"Period unavailable."}</p></div>
+  <div className="iv-accounting"><Metric label="Reserve coverage · target 90 days" value={e?.reserveDays==null?"— / 90d":e.reserveDays.toFixed(1)+" / 90d"}/>{e?.reserveDays==null?<div className="iv-reserve-unknown">Reserve coverage unavailable</div>:<progress aria-label="Treasury reserve coverage" max={90} value={Math.min(90,e.reserveDays)}/>}<Metric label="Economic self-sufficiency" value={r==null?"—":r.toFixed(2)+"×"} note={r==null?"Insufficient or zero cost denominator":r>=1?"Eligible operating inflows cover costs":"Operating inflows below costs"}/><p className="iv-note">Eligible operating inflows ÷ actual operating expenditure (same USD accounting period). Restricted token budgets are excluded. {e?iso(e.periodStart)+" – "+iso(e.periodEnd):"Period unavailable."}</p></div>
   <details className="iv-wallets"><summary>Public wallet registry · native balances</summary><dl>{["W00","W01","W01B","W01C","W02","W-M01","W-M02","W-M03","W-M04"].map(id=>{const ws=e?.wallets.filter(w=>w.id===id)??[];return ws.length?ws.map(w=><Pair key={id+":"+w.chainId} label={id+" · chain "+w.chainId} value={<><span>{amount(w.balanceAtomic)}</span><br/><code>{w.address}</code><br/><small>{iso(w.observedAt)}</small></>}/>):<Pair key={id} label={id} value="—"/>;})}</dl></details>
  </Panel>;
 }

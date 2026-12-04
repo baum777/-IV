@@ -18,6 +18,13 @@ test("unavailable Treasury shows architectural cadence without current activity"
   await page.route("**/api/overview", route=>route.fulfill({json:{mode:"UNAVAILABLE",reason:"MISSING"}}));
   await page.goto("/economy");
   await expect(page.getByRole("heading",{name:"Treasury settlement cycle"})).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  const allocationTextFits = await page.locator(".iv-sustain-hero").evaluate(hero => {
+    const percentage = document.createRange();
+    percentage.selectNodeContents(hero.querySelector("strong")!);
+    return percentage.getBoundingClientRect().right <= hero.querySelector("h3")!.getBoundingClientRect().left;
+  });
+  expect(allocationTextFits).toBe(true);
   await expect(page.locator(".iv-treasury")).toContainText("UNAVAILABLE");
   await expect(page.locator(".iv-cycle-status .iv-pair").filter({hasText:"Countdown"}).locator("dd")).toHaveText("—");
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);

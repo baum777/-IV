@@ -37,3 +37,5 @@ This repository is the public presentation and documentation layer only. It must
 The site must not initiate inference, payments or trading. Paper results are not actual revenue. Target architecture and adopted economic policy do not prove active operation.
 
 No token contract, launch, guaranteed return or token-holder profit rights are asserted here.
+
+[Three-hour Treasury settlement](docs/TREASURY_SETTLEMENT.md) describes the continuous profit allocation, eight daily evaluation windows, reserve protection and public evidence requirements.

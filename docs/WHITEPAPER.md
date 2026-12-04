@@ -80,3 +80,7 @@ These are adopted target allocations, subject to financial protection and reconc
 5. Subsequent research, perpetual-market, supplementary provider and payment qualification.
 
 All activations depend on available resources, qualification and authority. The architecture is not a promise of profit or token appreciation.
+
+## Three-hour Treasury evaluation
+
+Eligible realized agent profit is allocated continuously: 40% individual compounding, 10% reserve, 35% buyback and liquidity, and 15% buyback and burn. W02 evaluates the accumulated budgets every three hours, eight times per UTC day. Protected reserves, existing liabilities, executable market evidence and independent authorization govern deployment. Undeployed resources carry forward. [Treasury settlement](TREASURY_SETTLEMENT.md)

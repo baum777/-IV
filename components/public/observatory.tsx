@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
+import {TreasuryCycle} from "./treasury-cycle";
 import { amount, creatorPolicy, identities, profitPolicy, readPublicResponse, selfSufficiency, type PublicReading, type PublicProjectionV2 } from "@/lib/public-v2";
 
 type Data=PublicProjectionV2|undefined;
@@ -72,6 +73,8 @@ function Overview({data}:{data:Data}){
   <div className="iv-arrow" aria-hidden="true">↓</div>
   <div className="iv-flow-start"><span>Eligible realized net profit</span><small>External markets · settled · after loss recovery and costs</small></div>
   <div className="iv-arrow" aria-hidden="true">↓</div><Allocation items={profitPolicy}/>
+  <p className="iv-cycle-rhythm"><b>3H Treasury Cycle · 8 Evaluations Daily · 50% Profit-backed Sustainability</b><br/>
+   <span>Architectural target. Eligible profits are allocated continuously. W02 evaluates the accumulated budgets each cycle and carries forward resources that cannot be deployed safely.</span></p>
   <div className="iv-sustain-hero"><strong>50<span>%</span></strong><div><h3>Direct $IV sustainability allocation</h3><p>35% for buyback &amp; liquidity. 15% for buyback &amp; verified burn. A target allocation, not realized income or guaranteed appreciation.</p></div></div>
  </Panel></>;
 }
@@ -141,12 +144,13 @@ function Economy({data}:{data:Data}){
   <details className="iv-wallets"><summary>Public wallet registry · native balances</summary><dl>{["W00","W01","W01B","W01C","W02","W-M01","W-M02","W-M03","W-M04"].map(id=>{const ws=e?.wallets.filter(w=>w.id===id)??[];return ws.length?ws.map(w=><Pair key={id+":"+w.chainId} label={id+" · chain "+w.chainId} value={<><span>{amount(w.balanceAtomic)}</span><br/><code>{w.address}</code><br/><small>{iso(w.observedAt)}</small></>}/>):<Pair key={id} label={id} value="—"/>;})}</dl></details>
  </Panel>;
 }
-function Sustainability({data}:{data:Data}){
+function Sustainability({data,connected}:{data:Data;connected:boolean}){
  const s=data?.sustainability;
  return <Panel id="sustainability" kicker="07 / PROFIT-BACKED SUSTAINABILITY" title="Token sustainability & system health">
   <div className="iv-sustain-hero"><strong>50<span>%</span></strong><div><h3>Direct profit allocation · target</h3><p>Only eligible realized real profit may finance real buybacks, liquidity or burns. Protected reserves and authorization gates apply.</p></div></div>
   <div className="iv-metrics-grid"><Metric label="35% · Liquidity budget" value={amount(s?.liquidityBudgetAtomic)} note="Allocated, not executed"/><Metric label="15% · Burn budget" value={amount(s?.burnBudgetAtomic)} note="Allocated, not executed"/><Metric label="Settled buyback volume" value={amount(s?.settledBuybackAtomic)}/><Metric label="Verified supply reduction" value={s?.ivDecimals==null?"—":amount(s.burnedIvAtomic,s.ivDecimals,"IV")}/><Metric label="Protocol-owned liquidity" value={amount(s?.protocolLiquidityValueAtomic)} note="Qualified HYPE valuation"/><Metric label="Realized LP revenue" value={amount(s?.lpRevenueAtomic)}/><Metric label="Agent profit contributions" value={amount(s?.contributionAtomic)}/><Metric label="Execution costs" value={amount(s?.executionCostAtomic)}/></div>
   <details className="iv-wallets"><summary>Public sustainability transaction register</summary>{s?.transactions.length?<div className="iv-transactions">{s.transactions.map(t=><div key={t.id}><b>{t.kind} · {t.status}</b><span>{amount(t.amountAtomic,t.decimals,t.asset)} · {iso(t.at)}</span><small>Chain {t.chainId}</small>{t.hash&&(t.explorerUrl?<a href={t.explorerUrl} target="_blank" rel="noopener noreferrer"><code>{t.hash}</code> ↗</a>:<code>{t.hash}</code>)}</div>)}</div>:<p className="iv-note">No published transaction records. No burn, buyback or liquidity execution is asserted.</p>}</details>
+  <TreasuryCycle data={data?.treasury} connected={connected}/>
   <div className="iv-health"><h3>System health</h3><dl>{healthDomains.map(domain=>{const h=data?.health.find(x=>x.domain===domain);return <Pair key={domain} label={<>{domain}{h?.note&&<small>{h.note}</small>}</>} value={<><b data-health={h?.state??"UNAVAILABLE"}>{h?.state??"UNAVAILABLE"}</b><small>{iso(h?.at)}</small></>}/>;})}</dl></div>
  </Panel>;
 }
@@ -157,7 +161,7 @@ export function PublicObservatory({view}:{view:"overview"|"agents"|"economy"}){
  <div className="iv-page-title"><div><span className="iv-kicker">THE FOURTH / 02</span><h1>Agent profitability</h1><p>Independent performance, attributable decisions and observed outcomes.</p></div><div className="iv-controls" role="group" aria-label="Economic scope">{(["paper","real"] as const).map(s=><button key={s} aria-pressed={scope===s} onClick={()=>setScope(s)}>{s==="paper"?"PAPER":"REAL"}</button>)}</div></div>
  <p className="iv-scope-note">{scope==="paper"?"Simulated capital and results. Not actual revenue.":"Only verified real economic evidence. Unavailable values are not zero."}</p>
  <Agents data={data} scope={scope}/><Performance data={data} scope={scope}/><Feed data={data} scope={scope}/>
- </>:<><div className="iv-page-title"><div><span className="iv-kicker">THE FOURTH / 03</span><h1>Ecosystem health</h1><p>Verified capital flows, reserve coverage and token sustainability.</p></div></div><Economy data={data}/><Sustainability data={data}/></>}
+ </>:<><div className="iv-page-title"><div><span className="iv-kicker">THE FOURTH / 03</span><h1>Ecosystem health</h1><p>Verified capital flows, reserve coverage and token sustainability.</p></div></div><Economy data={data}/><Sustainability data={data} connected={r?.mode==="CONNECTED"}/></>}
  <footer className="iv-page-footer"><span>READ-ONLY · {data?"Source revision "+data.sourceRevision.slice(0,12):"No v2 projection available"}</span><Link href="/docs">Methodology &amp; risks ↗</Link><Link href="/desk">Legacy evidence ↗</Link></footer>
  </div>;
 }

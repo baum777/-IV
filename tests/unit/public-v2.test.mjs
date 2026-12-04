@@ -53,3 +53,17 @@ test("invalid explorer URLs fail closed without throwing",()=>{
  const token={state:"DEPLOYED",address:"0x"+"a".repeat(40),chainId:99901,explorerUrl:"not a URL"};
  assert.equal(readPublic({...blank,token},"SNAPSHOT",now).reason,"INVALID");
 });
+test("Treasury is optional, UTC-aligned and scope-safe",()=>{
+ const treasury={scope:"PAPER",state:"STANDBY",observedAt:at(0),intervalSeconds:10800,schedule:"CURRENT",
+  nextEvaluationAt:at(10800000),completed:2,deferred:1,blocked:1,history:[]};
+ const snapshot={...blank,treasury};
+ assert.equal(readPublic(snapshot,"CONNECTED",now).mode,"CONNECTED");
+ assert.equal(readPublic(snapshot,"CONNECTED",now+120001).reason,"STALE");
+ assert.equal(readPublic({...blank},"SNAPSHOT",now).mode,"SNAPSHOT");
+ assert.equal(readPublic({...snapshot,treasury:{...treasury,nextEvaluationAt:at(10800001)}},"CONNECTED",now).reason,"INVALID");
+ assert.equal(readPublic({...snapshot,treasury:{...treasury,capital:{asset:"HYPE",decimals:18,nativeBalanceAtomic:"100"}}},"SNAPSHOT",now).reason,"INVALID");
+ const row={id:"test-cycle",scheduledAt:at(0),evaluatedAt:at(0),outcome:"COMPLETED",evidence:"VERIFIED",
+  transactions:[{chainId:99901,hash:"0x"+"a".repeat(64)}]};
+ assert.equal(readPublic({...snapshot,treasury:{...treasury,history:[row]}},"SNAPSHOT",now).reason,"INVALID");
+ assert.equal(readPublic({...snapshot,treasury:{...treasury,history:[{...row,evidence:"SIMULATED",transactions:[]} ]}},"SNAPSHOT",now).mode,"SNAPSHOT");
+});

@@ -18,3 +18,16 @@ body{background:#090909;color:#f4f4f4}
 @media(prefers-reduced-motion:reduce){.iv-live{animation:none}}
 
 .iv-overview-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;max-width:760px;text-align:left;margin:6px 0}.iv-overview-metrics .iv-metric strong{font-size:clamp(18px,3vw,30px)}.iv-combined .iv-metric{border:0;background:transparent;padding:0}.iv-reserve-unknown{grid-column:1/-1;color:#a3a3a3;font-size:12px;border-bottom:1px dashed #444;padding:5px 0}.iv-global-footer{--iv-muted:#a3a3a3}@media(max-width:600px){.iv-overview-metrics{grid-template-columns:1fr}.iv-overview-metrics .iv-metric{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center}.iv-overview-metrics .iv-metric small{width:100%}}
+
+.iv-treasury{margin-top:2rem;padding-top:1.75rem;border-top:1px solid #343434;min-width:0}
+.iv-treasury>header{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap}
+.iv-treasury>header h3{margin:0;font-size:clamp(1.05rem,3vw,1.35rem)}
+.iv-treasury>header>b{padding:.32rem .55rem;border:1px solid #525252}
+.iv-cycle-status{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.25rem 1.15rem;margin:1.15rem 0}
+.iv-cycle-status .iv-pair{display:block;min-width:0;font-variant-numeric:tabular-nums}
+.iv-cycle-status dd{margin:.25rem 0;text-align:left;overflow-wrap:anywhere}
+.iv-cycle-history details{padding:.75rem 0;border-top:1px solid #343434}
+.iv-cycle-history a,.iv-cycle-history code{overflow-wrap:anywhere}
+.iv-cycle-rhythm{margin:1.4rem 0;color:#e4e4e4;font-size:.88rem;line-height:1.7}
+.iv-cycle-rhythm span{color:#bdbdbd}
+@media(max-width:620px){.iv-cycle-status{grid-template-columns:repeat(2,minmax(0,1fr))}}

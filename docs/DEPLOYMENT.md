@@ -28,6 +28,10 @@ exporter opens the private database read-only and publishes only allowlisted
 fields. If you do not have the database, copy an existing snapshot — but never
 hand-edit published values to make a page look better.
 
+## Current public projection (v2)
+
+The legacy exporter above produces the archive contract, not the current dashboard. Follow [OBSERVATORY_V2.md](OBSERVATORY_V2.md) for the reviewed v2 publisher or digest-paired static artifact. Without either, the current dashboards explicitly show unavailable values. No runtime credentials or signing material are required or permitted.
+
 ## 2. Build
 
 ```bash
@@ -63,8 +67,7 @@ them to the browser bundle.
 
 ## 5. Post-deploy checks
 
-1. Load `/` and confirm the hero, all narrative sections, and the evidence
-   cards render.
+1. Load `/`, `/agents` and `/economy` and confirm the seven components, evidence mode, missing states and responsive navigation.
 2. Confirm every `/desk`, `/explorer`, `/economy`, `/research`, `/system`,
    `/treasury`, `/docs` route responds.
 3. Confirm response headers include the CSP from `next.config.ts`.

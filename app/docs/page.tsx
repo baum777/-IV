@@ -32,17 +32,17 @@ const SECTIONS = [
   {
     "id": "decision",
     "title": "Decision Intelligence",
-    "body": "The planned Genesis constellation uses four independent instances of Baidu ERNIE 5.5 Flash Free and a shared Perplexity Decider V1.3 Free in SHADOW mode via OpenRouter. Shadow assessments do not alter native decisions. The permanent target includes four native models plus Groundhog and Bison via OpenRouter. These bindings and operational states are independently qualified; none is declared active by this document."
+    "body": "Genesis uses a governed dynamic pool of qualified free native models, with Baidu ERNIE 5.5 Flash Free a previously successful resource, and a shared Perplexity Decider V1.3 Free in SHADOW mode via OpenRouter. Agent identity, knowledge and portfolios persist across model changes. Shadow assessments do not alter native decisions. The permanent target includes four native models plus Groundhog and Bison via OpenRouter. These bindings and operational states are independently qualified; none is declared active by this document."
   },
   {
     "id": "economy",
     "title": "Economic Architecture",
-    "body": "The adopted target allocation of eligible creator revenue is 20% developer, 56% trading, 16% intelligence and 8% operations. The operating share is split 70:20:10. Authorized agent resource pools use 70% protected equal base and 30% qualified variable allocation. Distributable realized agent profits are retained 80% by the agent and contribute 20% to treasury, subject to prior loss recovery and obligations. Paper profits are not revenue."
+    "body": "The adopted target allocation of eligible creator revenue is 20% developer, 56% trading, 16% intelligence and 8% operations. The operating share is split 70:20:10. Authorized agent resource pools use 70% protected equal base and 30% qualified variable allocation. Eligible realized, settled and reconciled net agent profits, after prior loss recovery and obligations, are allocated 40% individual compounding, 10% treasury reserve, 35% $IV buyback and protocol-owned liquidity, and 15% buyback and verified permanent supply reduction. W02 receives 60% of eligible profit, including the 50% direct token sustainability allocation. Paper profits are not revenue. The proposed 5% trading fee and 20/56/16/8 creator revenue split are separate target policies."
   },
   {
     "id": "wallets",
     "title": "Treasury & Account Separation",
-    "body": "The target treasury protects a minimum of 90 days of essential operating expenditure before discretionary surplus allocation. Qualified surplus is allocated 50% ecosystem growth, 30% treasury growth and 20% token sustainability. These are policy categories, not actual balances or authorized token transactions. Logical accounts are separated; productive custody requires separate qualification."
+    "body": "The target treasury protects a minimum of 90 days of essential operating expenditure before discretionary surplus allocation. The legacy 50/30/20 surplus policy applies only to genuinely unallocated eligible surplus, never to already earmarked profit budgets. Buyback and liquidity budgets may accrue without execution until reserves, custody and authorization are qualified. These are policy categories, not actual balances or authorized token transactions. Logical accounts are separated; productive custody requires separate qualification."
   },
   {
     "id": "payments",
@@ -84,7 +84,7 @@ export default async function DocsPage() {
         eyebrow="Living Whitepaper"
         title="THE FOURTH — Living Whitepaper"
         description="The adopted target architecture, Genesis launch objective and observed qualification are distinct."
-        action={<StatusPill tone="border-border text-text-muted">v2.0</StatusPill>}
+        action={<StatusPill tone="border-border text-text-muted">v3.0</StatusPill>}
       />
 
       <div className="grid gap-4 xl:grid-cols-[240px_1fr]">
@@ -110,7 +110,7 @@ export default async function DocsPage() {
           ))}
 
           <Panel className="p-4">
-            <h2 className="font-display text-base text-text-primary">Snapshot provenance</h2>
+            <h2 className="font-display text-base text-text-primary">Legacy snapshot provenance (not current Genesis)</h2>
             <dl className="mt-2 grid gap-2 font-mono text-[10px] sm:grid-cols-2">
               <div className="flex justify-between gap-3">
                 <dt className="text-text-muted">Schema version</dt>

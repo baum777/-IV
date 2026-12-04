@@ -1,0 +1,168 @@
+import { z } from "zod";
+
+// Only reviewed, sanitized projections are accepted. This is a consumer,
+// not a financial ledger, publisher, or transaction interface.
+const label = z.string().min(1).max(240).refine(v => !/[<>\u0000-\u001f]/.test(v) &&
+  !/(?:https?:\/\/|(?:^|\s)\/(?:home|tmp|var|etc)\/|(?:sk-|ghp_|Bearer\s)\S+|0x[a-f0-9]{64}\b)/i.test(v));
+const id = z.string().regex(/^[A-Za-z0-9_-]{1,80}$/);
+const at = z.string().datetime();
+const count = z.number().int().safe().nonnegative();
+const cents = z.number().int().safe();
+const atomic = z.string().regex(/^(0|-?[1-9][0-9]{0,77})$/);
+const positive = z.string().regex(/^(0|[1-9][0-9]{0,77})$/);
+const address = z.string().regex(/^0x[a-fA-F0-9]{40}$/);
+const hash = z.string().regex(/^0x[a-fA-F0-9]{64}$/);
+const optional = <T extends z.ZodTypeAny>(v:T) => v.nullish();
+export const identities = [
+  { id: "M01", name: "FIRE", color: "#d67b60" },
+  { id: "M02", name: "WATER", color: "#719bce" },
+  { id: "M03", name: "AIR", color: "#c4cbd3" },
+  { id: "M04", name: "EARTH", color: "#8baf83" },
+] as const;
+const agentId = z.enum(["M01","M02","M03","M04"]);
+export const creatorPolicy = [
+  { name: "Developer", wallet: "W00", pct: 20 },
+  { name: "Trading capital", wallet: "W01", pct: 56 },
+  { name: "Intelligence", wallet: "W01B", pct: 16 },
+  { name: "Operations", wallet: "W01C", pct: 8 },
+] as const;
+export const profitPolicy = [
+  { name: "Agent compounding", pct: 40 },
+  { name: "Treasury reserve", pct: 10 },
+  { name: "Buyback & liquidity", pct: 35 },
+  { name: "Buyback & burn", pct: 15 },
+] as const;
+const portfolio = z.object({
+  equityAtomic: optional(atomic), realizedAtomic: optional(atomic),
+  unrealizedAtomic: optional(atomic), netPnlAtomic: optional(atomic),
+  exposureAtomic: optional(positive), returnBps: optional(cents),
+  drawdownBps: optional(count.max(10000)), fills: optional(count),
+  contributionAtomic: optional(positive),
+  history: z.array(z.object({
+    at, equityAtomic: optional(atomic), netPnlAtomic: optional(atomic),
+    returnBps: optional(cents),
+  }).strict()).max(1500).default([]),
+}).strict();
+const explorerUrl = z.string().max(400).url().refine(v => {
+  try { const u = new URL(v); return u.protocol === "https:" && !u.username && !u.password && !u.search && !u.hash; }
+  catch { return false; }
+});
+function matchesExplorer(url:string|null|undefined, value:string|null|undefined):boolean {
+  if (!url) return true;
+  try { return Boolean(value && new URL(url).pathname.split("/").pop()?.toLowerCase()===value.toLowerCase()); }
+  catch { return false; }
+}
+export const publicProjection = z.object({
+  version: z.literal("tatd.public-observatory.v2"),
+  publishedAt: at, sourceRevision: z.string().regex(/^[a-f0-9]{40}$/),
+  session: optional(z.object({
+    id, mode: z.enum(["PAPER_ONLY","REAL","RESEARCH"]),
+    state: z.enum(["STANDBY","ACTIVE","DEGRADED","WAITING_FOR_RECEIPT","EXPIRED","COMPLETED","ABORTED","OFFLINE"]),
+    startedAt: optional(at), heartbeatAt: optional(at), endsAt: optional(at),
+  }).strict()),
+  token: optional(z.object({ state: z.enum(["PRE_LAUNCH","DEPLOYED"]), address: optional(address),
+    chainId: optional(count), explorerUrl: optional(explorerUrl) }).strict()
+    .refine(v => v.state !== "DEPLOYED" || Boolean(v.address && v.chainId))
+    .refine(v => v.state !== "PRE_LAUNCH" || !v.address)
+    .refine(v => matchesExplorer(v.explorerUrl,v.address))),
+  agents: z.array(z.object({
+    id: agentId, qualification: z.enum(["QUALIFIED","PARTIAL","PENDING","BLOCKED","UNVERIFIED"]),
+    state: optional(label), model: optional(label), provider: optional(label),
+    wallet: optional(address), predictions: optional(count), outcomes: optional(count),
+    reflections: optional(count), lastObservedAt: optional(at),
+    paper: optional(portfolio), real: optional(portfolio),
+  }).strict()).max(4).default([]),
+  combined: optional(z.object({paper: optional(z.object({returnBps: optional(cents)}).strict()), real: optional(z.object({returnBps: optional(cents)}).strict())}).strict()),
+  events: z.array(z.object({
+    id, at, agent: optional(agentId), source: z.enum(["NATIVE","SHADOW","RUNTIME"]),
+    scope: z.enum(["PAPER","REAL","RESEARCH"]),
+    stage: z.enum(["OBSERVATION","HYPOTHESIS","DECISION","EXECUTION","OUTCOME","REFLECTION","ASSESSMENT"]),
+    summary: label, token: optional(label), entryPrice: optional(label),
+    size: optional(label), cost: optional(label), exitPrice: optional(label),
+    decision: optional(label), evidence: z.enum(["VERIFIED","OBSERVED","PENDING","UNAVAILABLE"]),
+  }).strict()).max(300).default([]),
+  economy: optional(z.object({
+    periodStart: at, periodEnd: at,
+    creatorFeesAtomic: optional(positive), eligibleProfitAtomic: optional(positive),
+    operatingInflowsUsdCents: optional(count), operatingExpenditureUsdCents: optional(count),
+    treasuryNavAtomic: optional(atomic), reserveDays: optional(z.number().finite().nonnegative().max(100000)),
+    wallets: z.array(z.object({
+      id: z.enum(["W00","W01","W01B","W01C","W02","W-M01","W-M02","W-M03","W-M04"]),
+      address, chainId: count, balanceAtomic: optional(positive), observedAt: optional(at),
+    }).strict()).max(18).default([]),
+  }).strict()),
+  sustainability: optional(z.object({
+    liquidityBudgetAtomic: optional(positive), burnBudgetAtomic: optional(positive),
+    settledBuybackAtomic: optional(positive), protocolLiquidityValueAtomic: optional(positive),
+    burnedIvAtomic: optional(positive), ivDecimals: optional(count.max(36)),
+    lpRevenueAtomic: optional(positive), contributionAtomic: optional(positive),
+    executionCostAtomic: optional(positive),
+    transactions: z.array(z.object({
+      id, at, kind: z.enum(["CONTRIBUTION","BUYBACK","BURN","LIQUIDITY","LP_REVENUE"]),
+      status: z.enum(["ALLOCATED","PENDING","SETTLED"]), amountAtomic: optional(positive),
+      asset: z.enum(["HYPE","IV"]), decimals: count.max(36),
+      chainId: count, hash: optional(hash), explorerUrl: optional(explorerUrl),
+    }).strict().refine(v => v.status !== "SETTLED" || Boolean(v.hash))
+      .refine(v => v.asset !== "HYPE" || v.decimals === 18)
+      .refine(v => matchesExplorer(v.explorerUrl,v.hash))
+    ).max(100).default([]),
+  }).strict().refine(v => v.burnedIvAtomic == null || v.ivDecimals != null)),
+  health: z.array(z.object({
+    domain: z.enum(["Native cognition","Decision intelligence","Market acquisition","Financial reconciliation","Paper execution","Real economic activity"]),
+    state: z.enum(["QUALIFIED","HEALTHY","DEGRADED","BLOCKED","PENDING","UNAVAILABLE","NOT_ACTIVATED"]),
+    at, note: optional(label),
+  }).strict()).max(6).default([]),
+}).strict().superRefine((v, ctx) => {
+  const end = Date.parse(v.publishedAt);
+  const times = [v.session?.startedAt,v.session?.heartbeatAt,v.economy?.periodStart,v.economy?.periodEnd,
+    ...v.agents.flatMap(a=>[a.lastObservedAt,...(a.paper?.history ?? []).map(p=>p.at),...(a.real?.history ?? []).map(p=>p.at)]),
+    ...v.events.map(e=>e.at),...v.health.map(h=>h.at),...(v.economy?.wallets ?? []).map(w=>w.observedAt),
+    ...(v.sustainability?.transactions ?? []).map(t=>t.at)];
+  if (times.some(t=>t && Date.parse(t)>end)) ctx.addIssue({code:"custom",message:"Future observation"});
+  const s=v.session;
+  if (s && ["ACTIVE","DEGRADED","WAITING_FOR_RECEIPT"].includes(s.state) &&
+    (!s.startedAt || !s.heartbeatAt || !s.endsAt || Date.parse(s.startedAt)>Date.parse(s.heartbeatAt) ||
+    Date.parse(s.heartbeatAt)>=Date.parse(s.endsAt))) ctx.addIssue({code:"custom",message:"Invalid session timing"});
+  if (v.economy && Date.parse(v.economy.periodStart)>=Date.parse(v.economy.periodEnd))
+    ctx.addIssue({code:"custom",message:"Invalid accounting period"});
+  const unique=(items:string[])=>new Set(items).size===items.length;
+  if (!unique(v.agents.map(a=>a.id)) || !unique(v.events.map(e=>e.id)) ||
+    !unique(v.health.map(h=>h.domain)) || !unique((v.economy?.wallets ?? []).map(w=>w.id+":"+w.chainId)) ||
+    !unique((v.sustainability?.transactions ?? []).map(t=>t.id)) ||
+    v.agents.some(a=>[a.paper,a.real].some(p=>p && !unique(p.history.map(x=>x.at)))))
+    ctx.addIssue({code:"custom",message:"Duplicate record"});
+});
+export type PublicProjectionV2 = z.infer<typeof publicProjection>;
+export type PublicReading = {mode:"CONNECTED"|"SNAPSHOT"; data:PublicProjectionV2} |
+  {mode:"UNAVAILABLE";reason:"MISSING"|"INVALID"|"STALE"|"INTERRUPTED"};
+export function readPublic(raw:unknown, mode:"CONNECTED"|"SNAPSHOT", now:number):PublicReading {
+  const parsed=publicProjection.safeParse(raw);
+  if (!parsed.success) return {mode:"UNAVAILABLE",reason:"INVALID"};
+  const data=parsed.data, s=data.session, published=Date.parse(data.publishedAt);
+  if (published>now+5000) return {mode:"UNAVAILABLE",reason:"INVALID"};
+  if (mode==="CONNECTED" && (now-published>120000 || s && ["ACTIVE","DEGRADED","WAITING_FOR_RECEIPT"].includes(s.state) &&
+    (now-Date.parse(s.heartbeatAt!)>120000 || now>=Date.parse(s.endsAt!))))
+    return {mode:"UNAVAILABLE",reason:"STALE"};
+  return {mode,data};
+}
+export function readPublicResponse(raw:unknown, now:number):PublicReading {
+  const r=z.discriminatedUnion("mode",[
+    z.object({mode:z.literal("CONNECTED"),data:z.unknown()}).strict(),
+    z.object({mode:z.literal("SNAPSHOT"),data:z.unknown()}).strict(),
+    z.object({mode:z.literal("UNAVAILABLE"),reason:z.enum(["MISSING","INVALID","STALE","INTERRUPTED"])}).strict()
+  ]).safeParse(raw);
+  if (!r.success) return {mode:"UNAVAILABLE",reason:"INVALID"};
+  return r.data.mode==="UNAVAILABLE"?r.data:readPublic(r.data.data,r.data.mode,now);
+}
+// Exact decimal formatting: do not convert atomic balances to JS floating point.
+export function amount(v:string|null|undefined, decimals=18, unit="HYPE"):string {
+  if(v==null) return "—";
+  const sign=v.startsWith("-")?"−":"";
+  const digits=v.replace(/^-/,"").padStart(decimals+1,"0");
+  const whole=decimals?digits.slice(0,-decimals):digits;
+  const fraction=decimals?digits.slice(-decimals).replace(/0+$/,""):"";
+  return sign+whole+(fraction?"."+fraction:"")+(unit?" "+unit:"");
+}
+export function selfSufficiency(inflow:number|null|undefined,cost:number|null|undefined):number|null {
+  return inflow==null || cost==null || cost<=0 ? null : inflow/cost;
+}

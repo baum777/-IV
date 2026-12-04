@@ -7,6 +7,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const snapshot = await getSnapshot();
   const routes = [
     "",
+    "/agents",
     "/desk",
     "/desk/market",
     "/desk/memetic",

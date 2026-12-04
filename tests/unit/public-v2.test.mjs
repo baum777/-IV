@@ -1,0 +1,50 @@
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {createRequire} from "node:module";
+import test from "node:test";
+import ts from "typescript";
+const compiled=ts.transpileModule(readFileSync(new URL("../../lib/public-v2.ts",import.meta.url),"utf8"),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}});
+const exports={};new Function("exports","require",compiled.outputText)(exports,createRequire(import.meta.url));
+const {readPublic,readPublicResponse,amount,selfSufficiency,creatorPolicy,profitPolicy}=exports;
+const now=Date.parse("2026-12-04T12:00:00Z");
+const at=n=>new Date(now+n).toISOString();
+const blank={version:"tatd.public-observatory.v2",publishedAt:at(0),sourceRevision:"a".repeat(40)};
+test("policy is exact and no double allocation",()=>{
+ assert.equal(creatorPolicy.reduce((n,x)=>n+x.pct,0),100);
+ assert.deepEqual(profitPolicy.map(x=>x.pct),[40,10,35,15]);
+ assert.equal(profitPolicy[2].pct+profitPolicy[3].pct,50);
+});
+test("atomic formatting preserves precision and missing values",()=>{
+ assert.equal(amount(null),"—");assert.equal(amount("0"),"0 HYPE");
+ assert.equal(amount("10000000000000000001"),"10.000000000000000001 HYPE");
+ assert.equal(amount("-1"),"−0.000000000000000001 HYPE");
+ assert.equal(amount("123",2,"IV"),"1.23 IV");
+ assert.equal(selfSufficiency(10,0),null);assert.equal(selfSufficiency(null,5),null);assert.equal(selfSufficiency(20,10),2);
+});
+test("empty, invalid, stale and historical projection behavior",()=>{
+ assert.equal(readPublic(blank,"CONNECTED",now).mode,"CONNECTED");
+ assert.equal(readPublic(blank,"CONNECTED",now+120001).reason,"STALE");
+ assert.equal(readPublic(blank,"SNAPSHOT",now+120001).mode,"SNAPSHOT");
+ assert.equal(readPublic({...blank,rawPrompt:"secret"},"SNAPSHOT",now).reason,"INVALID");
+ assert.equal(readPublic({...blank,publishedAt:at(6000)},"SNAPSHOT",now).reason,"INVALID");
+ assert.equal(readPublicResponse({mode:"DEMO",data:blank},now).reason,"INVALID");
+});
+test("active heartbeat and authorization deadline expire independently",()=>{
+ const session={id:"test",mode:"PAPER_ONLY",state:"ACTIVE",startedAt:at(-60000),heartbeatAt:at(0),endsAt:at(60000)};
+ assert.equal(readPublic({...blank,session},"CONNECTED",now).mode,"CONNECTED");
+ assert.equal(readPublic({...blank,session},"CONNECTED",now+60000).reason,"STALE");
+ assert.equal(readPublic({...blank,session:{...session,startedAt:at(-180000),heartbeatAt:at(-130000)}},"CONNECTED",now).reason,"STALE");
+});
+test("rejects duplicate identities and unknown fields and preserves paper/real separation",()=>{
+ const a={id:"M01",qualification:"QUALIFIED",paper:{equityAtomic:"10000000000000000000"}};
+ const r=readPublic({...blank,agents:[a]},"SNAPSHOT",now);
+ assert.equal(r.data.agents[0].paper.equityAtomic,"10000000000000000000");
+ assert.equal(r.data.agents[0].real,undefined);
+ assert.equal(readPublic({...blank,agents:[a,a]},"SNAPSHOT",now).reason,"INVALID");
+ assert.equal(readPublic({...blank,agents:[{...a,privateMemory:"x"}]},"SNAPSHOT",now).reason,"INVALID");
+});
+test("settled sustainability requires a transaction and verified burn has decimals",()=>{
+ const t={id:"t",at:at(0),kind:"BURN",status:"SETTLED",asset:"IV",decimals:18,chainId:99901};
+ assert.equal(readPublic({...blank,sustainability:{transactions:[t]}},"SNAPSHOT",now).reason,"INVALID");
+ assert.equal(readPublic({...blank,sustainability:{burnedIvAtomic:"1"}},"SNAPSHOT",now).reason,"INVALID");
+});

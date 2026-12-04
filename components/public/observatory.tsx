@@ -1,0 +1,155 @@
+"use client";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import Link from "next/link";
+import { amount, creatorPolicy, identities, profitPolicy, readPublicResponse, selfSufficiency, type PublicReading, type PublicProjectionV2 } from "@/lib/public-v2";
+
+type Data=PublicProjectionV2|undefined;
+type Scope="paper"|"real";
+const iso=(s:string|undefined|null)=>s?new Date(s).toISOString().replace("T"," ").replace(/\.\d{3}Z$/," UTC"):"—";
+const text=(v:string|number|null|undefined)=>v??"—";
+const usd=(v:number|null|undefined)=>v==null?"—":new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(v/100);
+const pct=(v:number|null|undefined)=>v==null?"—":(v/100).toFixed(2)+"%";
+const healthDomains=["Native cognition","Decision intelligence","Market acquisition","Financial reconciliation","Paper execution","Real economic activity"] as const;
+function Panel({id,kicker,title,children}:{id:string;kicker:string;title:string;children:ReactNode}){
+ return <section id={id} className="iv-panel" aria-labelledby={id+"-title"}><div className="iv-section-head"><span className="iv-kicker">{kicker}</span><h2 id={id+"-title"}>{title}</h2></div>{children}</section>;
+}
+function Metric({label,value,note}:{label:string;value:ReactNode;note?:ReactNode}){
+ return <div className="iv-metric"><span className="iv-muted">{label}</span><strong>{value}</strong>{note&&<small>{note}</small>}</div>;
+}
+function Pair({label,value}:{label:ReactNode;value:ReactNode}){return <div className="iv-pair"><dt>{label}</dt><dd>{value}</dd></div>;}
+function Allocation({items}:{items:readonly {name:string;pct:number}[]}){
+ return <div className="iv-allocation"><div className="iv-bar" aria-hidden="true">{items.map((item,i)=><div key={item.name} style={{flex:item.pct,background:["#4c4c4c","#858585","#b9b9b9","#e6e6e6"][i]}}/>)}</div>
+ <div className="iv-allocation-labels">{items.map(item=><div key={item.name}><b>{item.pct}%</b><span>{item.name}</span></div>)}</div></div>;
+}
+function useReading(){
+ const [reading,setReading]=useState<PublicReading|null>(null);
+ useEffect(()=>{
+   let stopped=false;let controller:AbortController|undefined;let busy=false;
+   async function load(){
+     if(busy)return;busy=true;controller=new AbortController();
+     const timeout=window.setTimeout(()=>controller?.abort(),6000);
+     try{const response=await fetch("/api/overview",{cache:"no-store",signal:controller.signal});
+       if(!response.ok)throw Error("Unavailable");
+       const parsed=readPublicResponse(await response.json(),Date.now());
+       if(!stopped)setReading(parsed);
+     }catch{if(!stopped)setReading({mode:"UNAVAILABLE",reason:"INTERRUPTED"});}
+     finally{window.clearTimeout(timeout);busy=false;}
+   }
+   void load();const timer=window.setInterval(load,15000);
+   // Remove a previously valid connected display when its heartbeat expires,
+   // even during an in-flight poll; never leave a stale active status visible.
+   const age=window.setInterval(()=>setReading(old=>old?.mode==="CONNECTED"?readPublicResponse(old,Date.now()):old),1000);
+   return()=>{stopped=true;controller?.abort();window.clearInterval(timer);window.clearInterval(age);};
+ },[]);
+ return reading;
+}
+function Status({r}:{r:PublicReading|null}){
+ const d=r&&r.mode!=="UNAVAILABLE"?r.data:undefined;
+ const live=r?.mode==="CONNECTED"&&d?.session?.state==="ACTIVE";
+ return <div className="iv-status" role="status"><span className={"iv-status-dot"+(live?" iv-live":"")}/><b>{r?r.mode==="UNAVAILABLE"?"UNAVAILABLE · "+r.reason:r.mode:"CHECKING PROJECTION"}</b><span>{d?r?.mode==="SNAPSHOT"?"Historical snapshot · "+text(d.session?.mode):text(d.session?.mode)+" · "+text(d.session?.state):"No verified current evidence"}</span><time>{d?iso(d.publishedAt):"—"}</time></div>;
+}
+function Overview({data}:{data:Data}){
+ const token=data?.token;
+ return <>
+ <section id="identity" className="iv-hero" aria-labelledby="identity-title">
+  <div className="iv-hero-mark" aria-hidden="true"><svg viewBox="0 0 300 210"><path fill="currentColor" d="M16 171 106 23 138 8 56 160 79 160 66 191 6 191ZM143 27 173 12 164 138 268 13 297 0 183 190 135 210Z"/></svg><span>the Fourth ~ $IV</span></div>
+  <span className="iv-kicker">01 / AUTONOMOUS ECONOMIC INTELLIGENCE</span>
+  <h1 id="identity-title">Intelligence creates value.<br/><em>Profit sustains the token.</em></h1>
+  <p>Four independent, evolving cognitive entities. Each observes markets, tests hypotheses, develops knowledge and manages its own economic resources under governed controls.</p>
+  <p>Creator fees are intended to finance intelligence. Eligible realized profits are allocated to agent growth, collective resilience and $IV sustainability.</p>
+  <div className="iv-actions"><Link className="iv-button primary" href="/agents">Observe the agents <span aria-hidden="true">↗</span></Link><Link className="iv-button" href="/economy">Explore the economy</Link></div>
+  <div className="iv-token"><span>TOKEN CONTRACT</span>{token?.state==="DEPLOYED"&&token.address?(token.explorerUrl?<a href={token.explorerUrl} target="_blank" rel="noopener noreferrer">{token.address} ↗</a>:<code>{token.address}</code>):<b>{token?.state==="PRE_LAUNCH"?"PRE-LAUNCH":"NOT VERIFIED"}</b>}</div>
+ </section>
+ <Panel id="flywheel" kicker="02 / ECONOMIC FLYWHEEL · TARGET POLICY" title="From intelligence to sustainability">
+  <div className="iv-flow-start"><span>$IV · proposed trading fee</span><strong>5%</strong><small>Creator revenue after applicable protocol and LP fees</small></div>
+  <div className="iv-arrow" aria-hidden="true">↓</div><Allocation items={creatorPolicy}/>
+  <div className="iv-arrow" aria-hidden="true">↓</div>
+  <div className="iv-flow-agents">{identities.map(a=><div key={a.id} style={{color:a.color}}>{a.name}</div>)}</div>
+  <div className="iv-arrow" aria-hidden="true">↓</div>
+  <div className="iv-flow-start"><span>Eligible realized net profit</span><small>External markets · settled · after loss recovery and costs</small></div>
+  <div className="iv-arrow" aria-hidden="true">↓</div><Allocation items={profitPolicy}/>
+  <div className="iv-sustain-hero"><strong>50<span>%</span></strong><div><h3>Direct $IV sustainability allocation</h3><p>35% for buyback &amp; liquidity. 15% for buyback &amp; verified burn. A target allocation, not realized income or guaranteed appreciation.</p></div></div>
+ </Panel></>;
+}
+function Agents({data,scope}:{data:Data;scope:Scope}){
+ return <Panel id="entities" kicker="03 / INDEPENDENT COGNITIVE ENTITIES" title="The Four">
+ <div className="iv-agent-grid">{identities.map(a=>{
+   const row=data?.agents.find(x=>x.id===a.id), p=row?.[scope];
+   return <details className="iv-agent" key={a.id} style={{borderTopColor:a.color}}>
+    <summary><div className="iv-agent-top"><span className="iv-kicker">{a.id}</span><small>{row?.qualification??"UNVERIFIED"}</small></div>
+     <h3 style={{color:a.color}}>{a.name}</h3><Metric label={scope==="paper"?"Paper equity":"Real equity"} value={amount(p?.equityAtomic)}/>
+     <dl><Pair label="Realized net PnL" value={amount(p?.realizedAtomic)}/><Pair label="Return" value={pct(p?.returnBps)}/><Pair label="Fills" value={text(p?.fills)}/><Pair label="Predictions" value={text(row?.predictions)}/></dl><span className="iv-detail-label">Agent details <span aria-hidden="true">＋</span></span>
+    </summary>
+    <dl className="iv-agent-details"><Pair label="Model" value={text(row?.model)}/><Pair label="Provider" value={text(row?.provider)}/><Pair label="State" value={text(row?.state)}/><Pair label="Wallet" value={<code>{text(row?.wallet)}</code>}/><Pair label="Exposure" value={amount(p?.exposureAtomic)}/><Pair label="Unrealized PnL" value={amount(p?.unrealizedAtomic)}/><Pair label="Drawdown" value={pct(p?.drawdownBps)}/><Pair label="Verified outcomes" value={text(row?.outcomes)}/><Pair label="Reflections" value={text(row?.reflections)}/><Pair label="Treasury contribution" value={amount(p?.contributionAtomic)}/><Pair label="Last observation" value={iso(row?.lastObservedAt)}/></dl>
+   </details>;
+ })}</div></Panel>;
+}
+const periods=[["1H",3600000],["24H",86400000],["7D",604800000],["30D",2592000000],["ALL",Infinity]] as const;
+const metrics=[["equityAtomic","Equity"],["netPnlAtomic","Net PnL"],["returnBps","Return"]] as const;
+function Performance({data,scope}:{data:Data;scope:Scope}){
+ const [metric,setMetric]=useState<typeof metrics[number][0]>("equityAtomic");
+ const [period,setPeriod]=useState<typeof periods[number][0]>("ALL");
+ const [selected,setSelected]=useState<string[]>(identities.map(a=>a.id));
+ const [cursor,setCursor]=useState<number|null>(null);
+ const series=useMemo(()=>{
+   const end=Date.parse(data?.publishedAt??""), duration=periods.find(p=>p[0]===period)![1];
+   return identities.filter(a=>selected.includes(a.id)).map(a=>{
+     const h=data?.agents.find(r=>r.id===a.id)?.[scope]?.history??[];
+     const points=h.filter(p=>Date.parse(p.at)>=end-duration&&p[metric]!=null).map(p=>({at:p.at,t:Date.parse(p.at),raw:p[metric]!,n:metric==="returnBps"?Number(p[metric])/100:Number(p[metric])/1e18})).sort((a,b)=>a.t-b.t);
+     return {...a,points};
+   });
+ },[data,scope,metric,period,selected]);
+ const all=series.flatMap(a=>a.points), enough=all.length>0;
+ const tmin=enough?Math.min(...all.map(p=>p.t)):0,tmax=enough?Math.max(...all.map(p=>p.t)):1;
+ const ymin=enough?Math.min(...all.map(p=>p.n)):0,ymax=enough?Math.max(...all.map(p=>p.n)):1;
+ const x=(t:number)=>45+(t-tmin)/Math.max(tmax-tmin,1)*715;
+ const y=(n:number)=>ymax===ymin?115:25+(ymax-n)/(ymax-ymin)*180;
+ const times=[...new Set(all.map(p=>p.t))].sort((a,b)=>a-b);
+ const chosen=times[Math.min(cursor??times.length-1,Math.max(0,times.length-1))];
+ return <Panel id="performance" kicker="04 / COMPARATIVE PERFORMANCE" title="Performance">
+  <div className="iv-controls"><div role="group" aria-label="Metric">{metrics.map(([key,name])=><button key={key} aria-pressed={metric===key} onClick={()=>{setMetric(key);setCursor(null);}}>{name}</button>)}</div><div role="group" aria-label="Time range">{periods.map(([name])=><button key={name} aria-pressed={period===name} onClick={()=>{setPeriod(name);setCursor(null);}}>{name}</button>)}</div></div>
+  <div className="iv-chart">{enough?<svg viewBox="0 0 780 250" role="img" aria-label={"Observed "+metrics.find(m=>m[0]===metric)![1]+" history, "+scope+" scope"}>
+  {[25,70,115,160,205].map((v,i)=><g key={v}><path d={"M45 "+v+" H760"} stroke="#363636" strokeDasharray="3 5"/><text x="0" y={v+4} fill="#b0b0b0" fontSize="10">{(ymax-(ymax-ymin)*i/4).toPrecision(4)}{metric==="returnBps"?"%":""}</text></g>)}
+  {series.map(a=><g key={a.id}>{a.points.length>1&&<polyline points={a.points.map(p=>x(p.t)+","+y(p.n)).join(" ")} fill="none" stroke={a.color} strokeWidth="2"/>}{a.points.map(p=><circle key={p.at} cx={x(p.t)} cy={y(p.n)} r={p.t===chosen?4:2} fill={a.color}/>)}</g>)}
+  <text x="45" y="235" fill="#aaa" fontSize="10">{new Date(tmin).toISOString().slice(0,16).replace("T"," ")}</text><text x="760" y="235" textAnchor="end" fill="#aaa" fontSize="10">{new Date(tmax).toISOString().slice(0,16).replace("T"," ")} UTC</text></svg>:<div className="iv-empty">No verified time series for this selection.<small>Missing history is not a flat or zero-return curve.</small></div>}</div>
+  <div className="iv-legend" role="group" aria-label="Agent series">{identities.map(a=><button key={a.id} style={{color:a.color}} aria-pressed={selected.includes(a.id)} onClick={()=>{setSelected(old=>old.includes(a.id)?old.filter(x=>x!==a.id):[...old,a.id]);setCursor(null);}}>{a.name}</button>)}</div>
+  {enough&&<div className="iv-chart-reading"><label>Inspect observed time <input aria-label="Inspect observed time" type="range" min={0} max={Math.max(0,times.length-1)} value={Math.max(0,times.indexOf(chosen))} onChange={e=>setCursor(Number(e.target.value))}/></label><small>{iso(new Date(chosen).toISOString())}</small><dl>{series.map(a=>{const p=a.points.find(p=>p.t===chosen);return <Pair key={a.id} label={a.name} value={p?metric==="returnBps"?pct(Number(p.raw)):amount(String(p.raw)):"—"}/>;})}</dl></div>}
+  <p className="iv-note">Net PnL and return must be supplied by the reconciled producer, adjusted for capital flows and treasury allocations. Chart coordinates are approximate; inspected amounts retain exact decimal precision. No interpolation across unobserved values is claimed.</p>
+ </Panel>;
+}
+function Feed({data,scope}:{data:Data;scope:Scope}){
+ const [filter,setFilter]=useState("ALL");
+ const rows=(data?.events??[]).filter(e=>e.scope===scope.toUpperCase()&&(filter==="ALL"||e.agent===filter)).sort((a,b)=>Date.parse(b.at)-Date.parse(a.at));
+ return <Panel id="activity" kicker="05 / EVIDENCE STREAM" title="Cognitive activity">
+ <div className="iv-feed-head"><span>Observation → Hypothesis → Decision → Execution → Outcome → Reflection</span><label>Agent <select value={filter} onChange={e=>setFilter(e.target.value)}><option value="ALL">All</option>{identities.map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select></label></div>
+ {rows.length===0?<div className="iv-empty">No published events for this scope.<small>Abstention, inactivity and missing evidence are distinct.</small></div>:<div className="iv-feed">{rows.map(e=><details key={e.id}><summary><span className="iv-event-meta"><b style={{color:identities.find(a=>a.id===e.agent)?.color}}>{e.source==="SHADOW"?"SHADOW":identities.find(a=>a.id===e.agent)?.name??e.source}</b> · {e.stage} · {iso(e.at)}</span><p>{e.summary}</p><small>{e.decision??e.evidence} · {e.scope}</small></summary><dl><Pair label="Evidence" value={e.evidence}/><Pair label="Token" value={text(e.token)}/><Pair label="Entry" value={text(e.entryPrice)}/><Pair label="Size" value={text(e.size)}/><Pair label="Cost" value={text(e.cost)}/><Pair label="Exit" value={text(e.exitPrice)}/><Pair label="Event reference" value={<code>{e.id}</code>}/></dl></details>)}</div>}
+ </Panel>;
+}
+function Economy({data}:{data:Data}){
+ const e=data?.economy,r=selfSufficiency(e?.operatingInflowsUsdCents,e?.operatingExpenditureUsdCents);
+ return <Panel id="capital" kicker="06 / REAL ECONOMY · RECONCILED EVIDENCE" title="Capital metabolism">
+  <div className="iv-metrics-grid"><Metric label="Creator fee revenue" value={amount(e?.creatorFeesAtomic)} note="Eligible received revenue"/><Metric label="Eligible realized agent profit" value={amount(e?.eligibleProfitAtomic)} note="Not paper PnL"/><Metric label="Operating expenditure" value={usd(e?.operatingExpenditureUsdCents)} note="Actual costs, accounting period"/><Metric label="Treasury NAV" value={amount(e?.treasuryNavAtomic)} note="Qualified HYPE valuation"/></div>
+  <div className="iv-accounting"><Metric label="Reserve coverage · target 90 days" value={e?.reserveDays==null?"— / 90d":e.reserveDays.toFixed(1)+" / 90d"}/><progress aria-label="Treasury reserve coverage" max={90} {...(e?.reserveDays==null?{value:0}:{value:Math.min(90,e.reserveDays)})}/><Metric label="Economic self-sufficiency" value={r==null?"—":r.toFixed(2)+"×"} note={r==null?"Insufficient or zero cost denominator":r>=1?"Eligible operating inflows cover costs":"Operating inflows below costs"}/><p className="iv-note">Eligible operating inflows ÷ actual operating expenditure (same USD accounting period). Restricted token budgets are excluded. {e?iso(e.periodStart)+" – "+iso(e.periodEnd):"Period unavailable."}</p></div>
+  <details className="iv-wallets"><summary>Public wallet registry · native balances</summary><dl>{["W00","W01","W01B","W01C","W02","W-M01","W-M02","W-M03","W-M04"].map(id=>{const ws=e?.wallets.filter(w=>w.id===id)??[];return ws.length?ws.map(w=><Pair key={id+":"+w.chainId} label={id+" · chain "+w.chainId} value={<><span>{amount(w.balanceAtomic)}</span><br/><code>{w.address}</code><br/><small>{iso(w.observedAt)}</small></>}/>):<Pair key={id} label={id} value="—"/>;})}</dl></details>
+ </Panel>;
+}
+function Sustainability({data}:{data:Data}){
+ const s=data?.sustainability;
+ return <Panel id="sustainability" kicker="07 / PROFIT-BACKED SUSTAINABILITY" title="Token sustainability & system health">
+  <div className="iv-sustain-hero"><strong>50<span>%</span></strong><div><h3>Direct profit allocation · target</h3><p>Only eligible realized real profit may finance real buybacks, liquidity or burns. Protected reserves and authorization gates apply.</p></div></div>
+  <div className="iv-metrics-grid"><Metric label="35% · Liquidity budget" value={amount(s?.liquidityBudgetAtomic)} note="Allocated, not executed"/><Metric label="15% · Burn budget" value={amount(s?.burnBudgetAtomic)} note="Allocated, not executed"/><Metric label="Settled buyback volume" value={amount(s?.settledBuybackAtomic)}/><Metric label="Verified supply reduction" value={s?.ivDecimals==null?"—":amount(s.burnedIvAtomic,s.ivDecimals,"IV")}/><Metric label="Protocol-owned liquidity" value={amount(s?.protocolLiquidityValueAtomic)} note="Qualified HYPE valuation"/><Metric label="Realized LP revenue" value={amount(s?.lpRevenueAtomic)}/><Metric label="Agent profit contributions" value={amount(s?.contributionAtomic)}/><Metric label="Execution costs" value={amount(s?.executionCostAtomic)}/></div>
+  <details className="iv-wallets"><summary>Public sustainability transaction register</summary>{s?.transactions.length?<div className="iv-transactions">{s.transactions.map(t=><div key={t.id}><b>{t.kind} · {t.status}</b><span>{amount(t.amountAtomic,t.decimals,t.asset)} · {iso(t.at)}</span><small>Chain {t.chainId}</small>{t.hash&&(t.explorerUrl?<a href={t.explorerUrl} target="_blank" rel="noopener noreferrer"><code>{t.hash}</code> ↗</a>:<code>{t.hash}</code>)}</div>)}</div>:<p className="iv-note">No published transaction records. No burn, buyback or liquidity execution is asserted.</p>}</details>
+  <div className="iv-health"><h3>System health</h3><dl>{healthDomains.map(domain=>{const h=data?.health.find(x=>x.domain===domain);return <Pair key={domain} label={<>{domain}{h?.note&&<small>{h.note}</small>}</>} value={<><b data-health={h?.state??"UNAVAILABLE"}>{h?.state??"UNAVAILABLE"}</b><small>{iso(h?.at)}</small></>}/>;})}</dl></div>
+ </Panel>;
+}
+export function PublicObservatory({view}:{view:"overview"|"agents"|"economy"}){
+ const r=useReading(),data=r&&r.mode!=="UNAVAILABLE"?r.data:undefined;
+ const [scope,setScope]=useState<Scope>("paper");
+ return <div className="iv-page"><Status r={r}/>{view==="overview"?<Overview data={data}/>:view==="agents"?<>
+ <div className="iv-page-title"><div><span className="iv-kicker">THE FOURTH / 02</span><h1>Agent profitability</h1><p>Independent performance, attributable decisions and observed outcomes.</p></div><div className="iv-controls" role="group" aria-label="Economic scope">{(["paper","real"] as const).map(s=><button key={s} aria-pressed={scope===s} onClick={()=>setScope(s)}>{s==="paper"?"PAPER":"REAL"}</button>)}</div></div>
+ <p className="iv-scope-note">{scope==="paper"?"Simulated capital and results. Not actual revenue.":"Only verified real economic evidence. Unavailable values are not zero."}</p>
+ <Agents data={data} scope={scope}/><Performance data={data} scope={scope}/><Feed data={data} scope={scope}/>
+ </>:<><div className="iv-page-title"><div><span className="iv-kicker">THE FOURTH / 03</span><h1>Ecosystem health</h1><p>Verified capital flows, reserve coverage and token sustainability.</p></div></div><Economy data={data}/><Sustainability data={data}/></>}
+ <footer className="iv-page-footer"><span>READ-ONLY · {data?"Source revision "+data.sourceRevision.slice(0,12):"No v2 projection available"}</span><Link href="/docs">Methodology &amp; risks ↗</Link><Link href="/desk">Legacy evidence ↗</Link></footer>
+ </div>;
+}

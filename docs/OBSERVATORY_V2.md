@@ -1,0 +1,36 @@
+# Public Observatory v2
+
+The public site is a read-only three-view presentation with seven primary sections:
+Overview (identity, flywheel), Agents (four entities, comparative performance, cognitive activity), Economy (capital metabolism, token sustainability and health). The existing /desk and legacy snapshot remain accessible as archive surfaces. Do not mix their old USD-cent/Solana values with the Elysium/HYPE economic books.
+
+## Target policy, not operational evidence
+
+Planned trading fee 5%; actual eligible creator revenue split 20% developer, 56% trading, 16% intelligence, 8% operations. Eligible realized agent profit after costs and loss recovery: 40% retained, 10% reserve, 35% buyback/liquidity, 15% buyback/burn. W02 receives 60%; the direct token allocation is 50% of total eligible profit, not 50% of W02. The 90-day reserve is a protection threshold; earmarking does not authorize spending. Legacy surplus percentages apply only to genuinely unallocated surplus. No promised appreciation, token-holder profit rights, or return.
+
+## Data boundary
+
+Canonical consumer schema: [lib/public-v2.ts](../lib/public-v2.ts). Exact version tatd.public-observatory.v2. All unlisted fields are rejected, including raw prompt/response, keys and private memory. A valid schema does not attest truth: the private producer must separately review and authorize each public field. Only sanitized summaries and public identifiers are allowed. Never publish reasoning traces, request payloads, private keys or internal paths. Do not read the trading database from the website.
+
+GET /api/overview accepts either:
+* Reviewed immutable artifact public/data/observatory-v2.json and matching lowercase hex SHA-256 digest in public/data/observatory-v2.sha256.
+* Operator-configured HTTPS read-only source via OBSERVATORY_V2_READ_URL and OBSERVATORY_V2_READ_TOKEN (server only; no redirects; 4s timeout; 1 MB maximum). The source returns the raw v2 projection object; the public route returns {mode,data} or {mode,reason}.
+
+The browser polls every 15 seconds. A connected publication/active heartbeat expires after 120 seconds; an active session also expires at its declared endsAt. Historical snapshots never animate an active status. No silent fallback to the legacy snapshot or a fixture. Absent values remain null/omitted, shown as a dash; explicit zero is shown only when published. Empty arrays do not assert zero trades or outcomes. Timestamp and revision identify the projection; snapshot digest proves byte integrity, not origin.
+
+## Producer handoff
+
+The private runtime remains the authoritative source. Codex must implement or bind a reviewed projection adapter to the current canonical runtime, independent of this presentation branch. The current local trial.observatory.json shape is not assumed to be compatible. Do not copy raw reports or the private repository. Until a v2 publisher is approved and connected, the new dashboards intentionally show unavailable data.
+
+- Four stable identities M01 FIRE, M02 WATER, M03 AIR, M04 EARTH. Model/provider are observed dynamic bindings, not identity.
+- Portfolio scope is PAPER or REAL independently for each agent. HYPE atomic values are signed/unsigned base-10 strings (18 decimals); chart geometry is approximate but numeric readout is exact. Return and drawdown are integer basis points. Net PnL/return must be calculated upstream with deposits, withdrawals and treasury allocation treated consistently; do not infer performance from equity. Historical points must be real observations in the stated scope; gaps are not invented. UTC ISO timestamps.
+- Economic aggregates are REAL only. Creator fees, eligible profit, treasury NAV and sustainability values are HYPE atomic strings; use null if asset conversion is unqualified. Operating inflows and actual expenditure are nonnegative USD cents over the same explicitly bounded period. ESSR = eligible unrestricted operating inflows / actual operating expenditure, undefined for zero or missing denominator. Restricted token budgets are excluded. Treasury NAV must be net of liabilities and include only qualified valuations. Reserve days are supplied by the ledger, not computed from assumed costs.
+- Wallets use explicit chain IDs and only public addresses. Balance is native HYPE on the declared chain, not total portfolio NAV. Do not use Solana addresses in this contract.
+- Sustainability allocation and execution are separate. Settled transactions require a chain transaction hash. Explorer links are optional, reviewed HTTPS links ending in the exact transaction hash or contract address; the producer must verify that the explorer actually belongs to the declared chain. IV decimals are explicit, not assumed. Report supply reduction only after verified permanent burn, not a transfer or LP lock. LP NAV is not LP revenue.
+- Health and cognition events carry observation time. Only an independently validated shadow assessment is called accepted. SKIP is not a winning trade. Publish concise approved summaries only. Execution details and evidence state remain attributable.
+
+Minimal blank example (not a production artifact):
+```json
+{"version":"tatd.public-observatory.v2","publishedAt":"2026-12-04T00:00:00.000Z","sourceRevision":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","agents":[],"events":[],"health":[]}
+```
+
+This branch does not authorize token launch, deployment, paid inference, real trades, burns, buybacks, wallet funding, publication of private data, or connection to an unreviewed publisher.

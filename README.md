@@ -1,6 +1,6 @@
 # THE FOURTH ~ $IV
 
-**Intelligence Made Matter.**
+**Intelligence creates value. Profit sustains the token.**
 
 The public documentation and presentation repository for THE FOURTH: an experimental cognitive economy with four independent AI entities, persistent learning and governed papertrading.
 
@@ -14,7 +14,7 @@ The initial goal is observable Montra papertrading before a separately authorize
 - [Security boundary](docs/SECURITY_BOUNDARY.md)
 - [Deployment guide](docs/DEPLOYMENT.md)
 
-The Next.js app provides a landing page at `/`, an Observatory at `/desk` and a living whitepaper at `/docs`.
+The three primary views are `/` (mission and economic flywheel), `/agents` (profitability, comparative performance, cognitive activity) and `/economy` (capital metabolism, sustainability and system health). The living whitepaper is at `/docs`. The previous `/desk` and its data contract remain available as legacy evidence, not current Genesis data. See [Public Observatory v2](docs/OBSERVATORY_V2.md) for the read-only producer contract.
 
 ## Local presentation development
 

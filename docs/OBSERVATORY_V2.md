@@ -34,3 +34,9 @@ Minimal blank example (not a production artifact):
 ```
 
 This branch does not authorize token launch, deployment, paid inference, real trades, burns, buybacks, wallet funding, publication of private data, or connection to an unreviewed publisher.
+
+## Treasury cycle extension
+
+Optional `treasury` carries a scoped UTC schedule, observation time, operational state, exact HYPE capital fields, lifetime evidence, and up to 48 cycle summaries. `intervalSeconds` is exactly 10800. Every scheduled timestamp aligns to a three-hour UTC boundary. PAPER cannot carry a real native wallet balance, verified on-chain cycle evidence or transaction references. Any published REAL transaction proof supplies a chain ID and matching hash.
+
+An authenticated connected response and current Treasury observation are required for an active countdown. A snapshot retains history without an active timer. Future evaluation times describe scheduled checks only. Missing cycle or financial evidence remains unavailable.

@@ -52,6 +52,44 @@ function matchesExplorer(url:string|null|undefined, value:string|null|undefined)
   try { return Boolean(value && new URL(url).pathname.split("/").pop()?.toLowerCase()===value.toLowerCase()); }
   catch { return false; }
 }
+const cycleState = z.enum(["DISABLED","STANDBY","RECONCILING","EVALUATING","EXECUTING","WAITING_FOR_SETTLEMENT",
+  "COMPLETED","NO_ACTION","DEFERRED","BLOCKED","FAILED"]);
+const terminalCycleState = z.enum(["COMPLETED","NO_ACTION","DEFERRED","BLOCKED","FAILED"]);
+const nativeHype = z.literal("HYPE");
+const settlementRef = z.object({chainId: count, hash, explorerUrl:optional(explorerUrl)}).strict()
+  .refine(v=>matchesExplorer(v.explorerUrl,v.hash));
+const cycle = z.object({
+  id, scheduledAt: at, evaluatedAt: at, completedAt: optional(at), outcome: cycleState,
+  evidence: z.enum(["SIMULATED","OBSERVED","PENDING","VERIFIED","UNAVAILABLE"]), reason:optional(label),
+  reserveAllocatedAtomic:optional(positive), liquidityAllocatedAtomic:optional(positive), burnAllocatedAtomic:optional(positive),
+  action:optional(label), deferredAtomic:optional(positive), costAtomic:optional(positive),
+  transactions:z.array(settlementRef).max(12).default([]),
+}).strict().refine(v=>Date.parse(v.scheduledAt)%10800000===0 && Date.parse(v.scheduledAt)<=Date.parse(v.evaluatedAt)
+  && (!v.completedAt || Date.parse(v.evaluatedAt)<=Date.parse(v.completedAt))
+  && (v.transactions.length===0 || v.evidence==="VERIFIED"));
+const treasuryCycle = z.object({
+  scope:z.enum(["PAPER","REAL"]), state:cycleState, observedAt:at, intervalSeconds:z.literal(10800),
+  schedule:z.enum(["UNAVAILABLE","HISTORICAL","CURRENT"]), nextEvaluationAt:optional(at), lastCompletedAt:optional(at),
+  lastOutcome:optional(terminalCycleState), completed:optional(count), deferred:optional(count), blocked:optional(count),
+  capital:optional(z.object({asset:nativeHype,decimals:z.literal(18),nativeBalanceAtomic:optional(positive),
+    protectedReserveAtomic:optional(positive),reserveDays:optional(z.number().finite().nonnegative().max(100000)),
+    liquidityBudgetAtomic:optional(positive),burnBudgetAtomic:optional(positive),reservedAtomic:optional(positive),
+    pendingAtomic:optional(positive),carryLiquidityAtomic:optional(positive),carryBurnAtomic:optional(positive)}).strict()),
+  lifetime:optional(z.object({asset:nativeHype,decimals:z.literal(18),contributionAtomic:optional(positive),
+    buybackAtomic:optional(positive),burnedIvAtomic:optional(positive),ivDecimals:optional(count.max(36)),
+    liquidityValueAtomic:optional(positive),liquidityDeployedAtomic:optional(positive),lpRevenueAtomic:optional(positive),
+    costAtomic:optional(positive)}).strict().refine(v=>v.burnedIvAtomic==null||v.ivDecimals!=null)),
+  history:z.array(cycle).max(48).default([]),
+}).strict().superRefine((v,ctx)=>{
+  const observed=Date.parse(v.observedAt), next=v.nextEvaluationAt?Date.parse(v.nextEvaluationAt):null;
+  if ((next!==null && next%10800000!==0) ||
+    (v.schedule==="CURRENT" && (next===null || next<=observed || next-observed>10800000 || v.state==="DISABLED")) ||
+    (v.scope==="PAPER"&&(v.capital?.nativeBalanceAtomic!=null||v.history.some(row=>row.transactions.length>0||row.evidence==="VERIFIED"))) ||
+    (v.scope==="REAL"&&v.history.some(row=>row.evidence==="SIMULATED")) ||
+    new Set(v.history.map(row=>row.id)).size!==v.history.length ||
+    (v.completed!=null&&v.deferred!=null&&v.blocked!=null&&v.deferred+v.blocked>v.completed))
+    ctx.addIssue({code:"custom",message:"Invalid scoped Treasury schedule or evidence"});
+});
 export const publicProjection = z.object({
   version: z.literal("tatd.public-observatory.v2"),
   publishedAt: at, sourceRevision: z.string().regex(/^[a-f0-9]{40}$/),
@@ -107,6 +145,7 @@ export const publicProjection = z.object({
       .refine(v => matchesExplorer(v.explorerUrl,v.hash))
     ).max(100).default([]),
   }).strict().refine(v => v.burnedIvAtomic == null || v.ivDecimals != null)),
+  treasury: optional(treasuryCycle),
   health: z.array(z.object({
     domain: z.enum(["Native cognition","Decision intelligence","Market acquisition","Financial reconciliation","Paper execution","Real economic activity"]),
     state: z.enum(["QUALIFIED","HEALTHY","DEGRADED","BLOCKED","PENDING","UNAVAILABLE","NOT_ACTIVATED"]),
@@ -114,7 +153,9 @@ export const publicProjection = z.object({
   }).strict()).max(6).default([]),
 }).strict().superRefine((v, ctx) => {
   const end = Date.parse(v.publishedAt);
-  const times = [v.session?.startedAt,v.session?.heartbeatAt,v.economy?.periodStart,v.economy?.periodEnd,
+  const times = [v.treasury?.observedAt,v.treasury?.lastCompletedAt,
+    ...(v.treasury?.history??[]).flatMap(row=>[row.scheduledAt,row.evaluatedAt,row.completedAt]),
+    v.session?.startedAt,v.session?.heartbeatAt,v.economy?.periodStart,v.economy?.periodEnd,
     ...v.agents.flatMap(a=>[a.lastObservedAt,...(a.paper?.history ?? []).map(p=>p.at),...(a.real?.history ?? []).map(p=>p.at)]),
     ...v.events.map(e=>e.at),...v.health.map(h=>h.at),...(v.economy?.wallets ?? []).map(w=>w.observedAt),
     ...(v.sustainability?.transactions ?? []).map(t=>t.at)];

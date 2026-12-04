@@ -13,6 +13,7 @@ test("primary navigation, seven components and no fabricated data",async({page})
  await expect(page.locator(".iv-scope-note")).toContainText("Only verified real");
  await page.getByRole("navigation",{name:"Main navigation"}).getByRole("link",{name:"Economy"}).click();
  for(const id of ["capital","sustainability"])await expect(page.locator("#"+id)).toBeVisible();
+ await page.getByText("Public sustainability transaction register",{exact:true}).click();
  await expect(page.getByText("No published transaction records.",{exact:false})).toBeVisible();
  await expect(page.locator("main")).toHaveCount(1);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);

@@ -79,3 +79,7 @@ them to the browser bundle.
 Deployments are immutable on Vercel. Roll back by promoting the previous
 deployment. Because the site is static, a rollback also reverts the published
 snapshot — so re-check the digest after rolling back.
+
+## Observatory v2 Treasury Preview
+
+Deploy the exact reviewed feature commit to **Preview**. Verify three public views with missing data, then exercise controlled PAPER cycle evidence using local browser interception or a separately authenticated read-only test publisher. The site accepts only the v2 projection or a matched immutable JSON/SHA-256 snapshot. Keep private ledgers and signing material outside the public tree. Production promotion and connecting a live publisher remain separate approvals.

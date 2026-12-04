@@ -88,6 +88,14 @@ function Agents({data,scope}:{data:Data;scope:Scope}){
      <dl><Pair label="Realized net PnL" value={amount(p?.realizedAtomic)}/><Pair label="Return" value={pct(p?.returnBps)}/><Pair label="Fills" value={text(p?.fills)}/><Pair label="Predictions" value={text(row?.predictions)}/></dl><span className="iv-detail-label">Agent details <span aria-hidden="true">＋</span></span>
     </summary>
     <dl className="iv-agent-details"><Pair label="Model" value={text(row?.model)}/><Pair label="Provider" value={text(row?.provider)}/><Pair label="State" value={text(row?.state)}/><Pair label="Wallet" value={<code>{text(row?.wallet)}</code>}/><Pair label="Exposure" value={amount(p?.exposureAtomic)}/><Pair label="Unrealized PnL" value={amount(p?.unrealizedAtomic)}/><Pair label="Drawdown" value={pct(p?.drawdownBps)}/><Pair label="Verified outcomes" value={text(row?.outcomes)}/><Pair label="Reflections" value={text(row?.reflections)}/><Pair label="Treasury contribution" value={amount(p?.contributionAtomic)}/><Pair label="Last observation" value={iso(row?.lastObservedAt)}/></dl>
+    {p?.openPositions?.length ? <div className="iv-transactions" aria-label="Open positions">
+      {p.openPositions.map(position => <div key={position.id}>
+        <strong>Open position</strong><code>{position.token}</code>
+        <span>{amount(position.unitsAtomic, position.decimals, "")} token units</span>
+        <span>Entry cost {amount(position.entryCostAtomic)}</span>
+        <span>{iso(position.openedAt)}</span>
+      </div>)}
+    </div> : null}
    </details>;
  })}</div></Panel>;
 }

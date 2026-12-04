@@ -38,6 +38,8 @@ const portfolio = z.object({
   exposureAtomic: optional(positive), returnBps: optional(cents),
   drawdownBps: optional(count.max(10000)), fills: optional(count),
   contributionAtomic: optional(positive),
+  openPositions: z.array(z.object({id, token: address, openedAt: at, unitsAtomic: positive,
+    decimals: count.max(36), entryCostAtomic: positive}).strict()).max(24).optional(),
   history: z.array(z.object({
     at, equityAtomic: optional(atomic), netPnlAtomic: optional(atomic),
     returnBps: optional(cents),
@@ -185,6 +187,15 @@ export function readPublic(raw:unknown, mode:"CONNECTED"|"SNAPSHOT", now:number)
     (now-Date.parse(s.heartbeatAt!)>120000 || now>=Date.parse(s.endsAt!))))
     return {mode:"UNAVAILABLE",reason:"STALE"};
   return {mode,data};
+}
+export function readHostedProjection(raw:unknown, now:number):PublicReading {
+  const live = readPublic(raw, "CONNECTED", now);
+  const snapshot = live.mode === "UNAVAILABLE" && live.reason === "STALE" ? readPublic(raw, "SNAPSHOT", now) : live;
+  if (snapshot.mode !== "UNAVAILABLE" && snapshot.data.session &&
+      ["EXPIRED", "COMPLETED", "ABORTED"].includes(snapshot.data.session.state)) {
+    return {mode:"SNAPSHOT", data:snapshot.data};
+  }
+  return live;
 }
 export function readPublicResponse(raw:unknown, now:number):PublicReading {
   const r=z.discriminatedUnion("mode",[

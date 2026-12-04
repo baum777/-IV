@@ -5,7 +5,7 @@ import test from "node:test";
 import ts from "typescript";
 const compiled=ts.transpileModule(readFileSync(new URL("../../lib/public-v2.ts",import.meta.url),"utf8"),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}});
 const exports={};new Function("exports","require",compiled.outputText)(exports,createRequire(import.meta.url));
-const {readPublic,readPublicResponse,amount,selfSufficiency,creatorPolicy,profitPolicy}=exports;
+const {readHostedProjection,readPublic,readPublicResponse,amount,selfSufficiency,creatorPolicy,profitPolicy}=exports;
 const now=Date.parse("2026-12-04T12:00:00Z");
 const at=n=>new Date(now+n).toISOString();
 const blank={version:"tatd.public-observatory.v2",publishedAt:at(0),sourceRevision:"a".repeat(40)};
@@ -66,4 +66,23 @@ test("Treasury is optional, UTC-aligned and scope-safe",()=>{
   transactions:[{chainId:99901,hash:"0x"+"a".repeat(64)}]};
  assert.equal(readPublic({...snapshot,treasury:{...treasury,history:[row]}},"SNAPSHOT",now).reason,"INVALID");
  assert.equal(readPublic({...snapshot,treasury:{...treasury,history:[{...row,evidence:"SIMULATED",transactions:[]} ]}},"SNAPSHOT",now).mode,"SNAPSHOT");
+});
+
+test("hosted interruptions stay stale and the next valid update reconnects",()=>{
+ const session={id:"field",mode:"PAPER_ONLY",state:"ACTIVE",startedAt:at(-60000),heartbeatAt:at(0),endsAt:at(600000)};
+ assert.equal(readHostedProjection({...blank,session},now).mode,"CONNECTED");
+ assert.equal(readHostedProjection({...blank,session},now+121000).reason,"STALE");
+ assert.equal(readHostedProjection({...blank,publishedAt:at(121000),session:{...session,heartbeatAt:at(121000)}},now+121000).mode,"CONNECTED");
+ const terminal={...blank,publishedAt:at(600000),session:{...session,state:"EXPIRED",heartbeatAt:null}};
+ assert.equal(readHostedProjection(terminal,now+900000).mode,"SNAPSHOT");
+ assert.equal(readHostedProjection({...terminal,privatePrompt:"never"},now+900000).reason,"INVALID");
+});
+test("open paper positions carry exact units and costs without a fabricated mark",()=>{
+ const position={id:"position",openedAt:at(0),token:"0x"+"a".repeat(40),unitsAtomic:"7",decimals:6,entryCostAtomic:"10000000000000000001"};
+ const agent={id:"M03",qualification:"QUALIFIED",paper:{openPositions:[position]}};
+ const result=readPublic({...blank,agents:[agent]},"SNAPSHOT",now);
+ assert.equal(result.data.agents[0].paper.openPositions[0].entryCostAtomic,"10000000000000000001");
+ assert.equal(result.data.agents[0].paper.equityAtomic,undefined);
+ assert.equal(result.data.agents[0].real,undefined);
+ assert.equal(readPublic({...blank,agents:[{...agent,paper:{openPositions:[{...position,privateMemory:"x"}]}}]},"SNAPSHOT",now).reason,"INVALID");
 });

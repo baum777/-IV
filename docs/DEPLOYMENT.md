@@ -83,3 +83,9 @@ snapshot — so re-check the digest after rolling back.
 ## Observatory v2 Treasury Preview
 
 Deploy the exact reviewed feature commit to **Preview**. Verify three public views with missing data, then exercise controlled PAPER cycle evidence using local browser interception or a separately authenticated read-only test publisher. The site accepts only the v2 projection or a matched immutable JSON/SHA-256 snapshot. Keep private ledgers and signing material outside the public tree. Production promotion and connecting a live publisher remain separate approvals.
+
+## Connected Genesis Preview
+
+Point `OBSERVATORY_V2_READ_URL` at a dedicated HTTPS publisher and configure `OBSERVATORY_V2_READ_TOKEN` as a server-side Preview secret. For the dedicated Vercel private Blob option, use the fixed `observatory-v2.json` pathname under the store's `*.private.blob.vercel-storage.com` origin. The consumer requests a consistent Blob read. Keep these variables scoped to the feature branch's protected Preview during qualification. The private publisher overwrites one sanitized object every 45 seconds during the authorized window and records local checksums and interruption events. The storage token must be scoped to that dedicated store. Its write permissions never reach browser code or the private financial runtime.
+
+Qualification follows an authenticated read of a terminal historical projection, rejection of a write to `/api/overview`, expiration of an interrupted active heartbeat, recovery after the next valid update and preservation of the final read-only snapshot. An expired active heartbeat is unavailable. A verified terminal field record stays historical even after the update loop ends. Keep the Treasury countdown disabled for historical data. [Vercel private Blob](https://vercel.com/docs/vercel-blob/private-storage) · [Consistent private reads](https://vercel.com/changelog/vercel-blob-now-supports-consistent-reads-on-private-storage)

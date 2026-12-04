@@ -86,3 +86,13 @@ test("open paper positions carry exact units and costs without a fabricated mark
  assert.equal(result.data.agents[0].real,undefined);
  assert.equal(readPublic({...blank,agents:[{...agent,paper:{openPositions:[{...position,privateMemory:"x"}]}}]},"SNAPSHOT",now).reason,"INVALID");
 });
+
+
+test("signed scheduled time stays distinct from a worker heartbeat and terminal evidence",()=>{
+ const session={id:"field",mode:"PAPER_ONLY",state:"NOT_YET_VALID",scheduledStartAt:at(30000),endsAt:at(90000),startedAt:null,heartbeatAt:null};
+ assert.equal(readHostedProjection({...blank,session},now).data.session.state,"NOT_YET_VALID");
+ assert.equal(readHostedProjection({...blank,session:{...session,state:"SCHEDULED"}},now).mode,"CONNECTED");
+ assert.equal(readHostedProjection({...blank,publishedAt:at(30000),session:{...session,state:"SCHEDULED"}},now+90000).reason,"STALE");
+ assert.equal(readPublic({...blank,session:{...session,state:"ACTIVE"}},"SNAPSHOT",now).reason,"INVALID");
+ assert.equal(readHostedProjection({...blank,session:{...session,state:"FAILED"}},now).mode,"SNAPSHOT");
+});

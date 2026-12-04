@@ -47,7 +47,11 @@ function useReading(){
 function Status({r}:{r:PublicReading|null}){
  const d=r&&r.mode!=="UNAVAILABLE"?r.data:undefined;
  const live=r?.mode==="CONNECTED"&&d?.session?.state==="ACTIVE";
- return <div className="iv-status" role="status"><span className={"iv-status-dot"+(live?" iv-live":"")}/><b>{r?r.mode==="UNAVAILABLE"?"UNAVAILABLE · "+r.reason:r.mode:"CHECKING PROJECTION"}</b><span>{d?r?.mode==="SNAPSHOT"?"Historical snapshot · "+text(d.session?.mode):text(d.session?.mode)+" · "+text(d.session?.state):"No verified current evidence"}</span><time>{d?iso(d.publishedAt):"—"}</time></div>;
+ const session=d?.session;
+ const scheduled=session && ["NOT_YET_VALID","READY","SCHEDULED"].includes(session.state);
+ const summary=session ? `${r?.mode==="SNAPSHOT"?"Historical snapshot · ":""}${session.mode} · ${session.state}` :
+   d && r?.mode==="SNAPSHOT" ? "Historical snapshot" : "No verified current evidence";
+ return <div className="iv-status" role="status"><span className={"iv-status-dot"+(live?" iv-live":"")}/><b>{r?r.mode==="UNAVAILABLE"?"UNAVAILABLE · "+r.reason:r.mode:"CHECKING PROJECTION"}</b><span>{summary}</span>{scheduled&&session.scheduledStartAt&&<span>Scheduled start {iso(session.scheduledStartAt)}</span>}<time>{d?iso(d.publishedAt):"—"}</time></div>;
 }
 function Overview({data}:{data:Data}){
  const token=data?.token;

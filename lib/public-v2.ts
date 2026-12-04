@@ -97,8 +97,9 @@ export const publicProjection = z.object({
   publishedAt: at, sourceRevision: z.string().regex(/^[a-f0-9]{40}$/),
   session: optional(z.object({
     id, mode: z.enum(["PAPER_ONLY","REAL","RESEARCH"]),
-    state: z.enum(["STANDBY","ACTIVE","DEGRADED","WAITING_FOR_RECEIPT","EXPIRED","COMPLETED","ABORTED","OFFLINE"]),
-    startedAt: optional(at), heartbeatAt: optional(at), endsAt: optional(at),
+    state: z.enum(["STANDBY","NOT_YET_VALID","READY","SCHEDULED","ACTIVE","DEGRADED","WAITING_FOR_RECEIPT",
+      "EXPIRED","COMPLETED","FAILED","ABORTED","OFFLINE"]),
+    scheduledStartAt: optional(at), startedAt: optional(at), heartbeatAt: optional(at), endsAt: optional(at),
   }).strict()),
   token: optional(z.object({ state: z.enum(["PRE_LAUNCH","DEPLOYED"]), address: optional(address),
     chainId: optional(count), explorerUrl: optional(explorerUrl) }).strict()
@@ -163,6 +164,12 @@ export const publicProjection = z.object({
     ...(v.sustainability?.transactions ?? []).map(t=>t.at)];
   if (times.some(t=>t && Date.parse(t)>end)) ctx.addIssue({code:"custom",message:"Future observation"});
   const s=v.session;
+  if (s && ["NOT_YET_VALID","READY","SCHEDULED"].includes(s.state)) {
+    const start = Date.parse(s.scheduledStartAt ?? ""), deadline = Date.parse(s.endsAt ?? "");
+    if (!Number.isFinite(start) || !Number.isFinite(deadline) || start >= deadline || end >= deadline ||
+        s.startedAt || s.heartbeatAt || (s.state === "NOT_YET_VALID" && end >= start) ||
+        (s.state === "READY" && end < start)) ctx.addIssue({code:"custom",message:"Invalid scheduled session timing"});
+  }
   if (s && ["ACTIVE","DEGRADED","WAITING_FOR_RECEIPT"].includes(s.state) &&
     (!s.startedAt || !s.heartbeatAt || !s.endsAt || Date.parse(s.startedAt)>Date.parse(s.heartbeatAt) ||
     Date.parse(s.heartbeatAt)>=Date.parse(s.endsAt))) ctx.addIssue({code:"custom",message:"Invalid session timing"});
@@ -183,8 +190,10 @@ export function readPublic(raw:unknown, mode:"CONNECTED"|"SNAPSHOT", now:number)
   if (!parsed.success) return {mode:"UNAVAILABLE",reason:"INVALID"};
   const data=parsed.data, s=data.session, published=Date.parse(data.publishedAt);
   if (published>now+5000) return {mode:"UNAVAILABLE",reason:"INVALID"};
-  if (mode==="CONNECTED" && (now-published>120000 || s && ["ACTIVE","DEGRADED","WAITING_FOR_RECEIPT"].includes(s.state) &&
-    (now-Date.parse(s.heartbeatAt!)>120000 || now>=Date.parse(s.endsAt!))))
+  if (mode==="CONNECTED" && (now-published>120000 || s && (
+    ["ACTIVE","DEGRADED","WAITING_FOR_RECEIPT"].includes(s.state) &&
+      (now-Date.parse(s.heartbeatAt!)>120000 || now>=Date.parse(s.endsAt!)) ||
+    ["NOT_YET_VALID","READY","SCHEDULED"].includes(s.state) && now>=Date.parse(s.endsAt!))))
     return {mode:"UNAVAILABLE",reason:"STALE"};
   return {mode,data};
 }
@@ -192,7 +201,7 @@ export function readHostedProjection(raw:unknown, now:number):PublicReading {
   const live = readPublic(raw, "CONNECTED", now);
   const snapshot = live.mode === "UNAVAILABLE" && live.reason === "STALE" ? readPublic(raw, "SNAPSHOT", now) : live;
   if (snapshot.mode !== "UNAVAILABLE" && snapshot.data.session &&
-      ["EXPIRED", "COMPLETED", "ABORTED"].includes(snapshot.data.session.state)) {
+      ["EXPIRED", "COMPLETED", "FAILED", "ABORTED"].includes(snapshot.data.session.state)) {
     return {mode:"SNAPSHOT", data:snapshot.data};
   }
   return live;

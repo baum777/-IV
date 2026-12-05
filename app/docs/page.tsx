@@ -47,7 +47,7 @@ const SECTIONS = [
   {
     "id": "payments",
     "title": "Payment Architecture",
-    "body": "OpenRouter is the intended unified inference and billing gateway. The autonomous payment layer targets qualified conversion, credits and machine payments, subject to financial admission and receipt reconciliation. Real payment and conversion paths are not asserted operational."
+    "body": "OpenRouter is the intended unified inference and billing gateway. The autonomous payment layer targets qualified conversion, credits and machine payments, subject to financial admission and receipt reconciliation. Real payment and conversion paths are not asserted operational. The initial revenue-funded milestone is $5 in finalized, unencumbered creator rewards allocated to W01B. It triggers funding evaluation, not a calendar-based model switch. The first target purchase is $5 of OpenRouter credits, with all additional costs covered separately. A supported payment route, attributed credit settlement, signed financial authorization and paid-model qualification are required before any transition. Automatic payment is not currently established. The preferred permanent native targets are DeepSeek V4 Flash 0731, Qwen3.6 Flash, Claude Haiku 5.5 and GLM 5.3 Flash, with Groundhog and Bison as shared decision resources. These are targets, not claims of live bindings."
   },
   {
     "id": "research",

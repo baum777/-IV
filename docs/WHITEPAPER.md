@@ -40,6 +40,8 @@ The target treasury protects a minimum of 90 days of essential operating expendi
 
 OpenRouter is the intended unified inference and billing gateway. The autonomous payment layer targets qualified conversion, credits and machine payments, subject to financial admission and receipt reconciliation. Real payment and conversion paths are not asserted operational.
 
+The initial revenue-funded milestone is $5 in finalized, unencumbered creator rewards allocated to W01B. It triggers funding evaluation, not a calendar-based model switch. The first target purchase is $5 of OpenRouter credits, with all additional costs covered separately. A supported payment route, attributed credit settlement, signed financial authorization and paid-model qualification are required before any transition. Automatic payment is not currently established. The preferred permanent native targets are DeepSeek V4 Flash 0731, Qwen3.6 Flash, Claude Haiku 5.5 and GLM 5.3 Flash, with Groundhog and Bison as shared decision resources. These are targets, not claims of live bindings.
+
 ## 10 — Research Methodology
 
 Independent agents develop hypotheses and strategies through observation, prospective experiments, paper outcomes and reflection. Historical replay, synthetic, counterfactual and observed evidence remain separate. Individual knowledge is private by default; selective transfer requires provenance and permission.
@@ -76,7 +78,7 @@ These are adopted target allocations, subject to financial protection and reconc
 1. Genesis: separately authorized zero-cost 4+1 functional papertrading.
 2. Public paper runtime: qualified, current, sanitized Observatory projections.
 3. Separately authorized token launch and attributable creator revenue accounting.
-4. Funding-dependent activation of permanent native intelligence and Groundhog/Bison.
+4. First $5 W01B revenue milestone, followed by verified checkout and credit settlement, then authorized qualification of permanent native intelligence and Groundhog/Bison.
 5. Subsequent research, perpetual-market, supplementary provider and payment qualification.
 
 All activations depend on available resources, qualification and authority. The architecture is not a promise of profit or token appreciation.

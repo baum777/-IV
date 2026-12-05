@@ -110,3 +110,28 @@ test("optional intelligence funding preserves exact nano-USD and rejects unsafe 
  assert.equal(readPublic({...blank,intelligence:{...funding,authorizedNusd:"invalid"}},"SNAPSHOT",now).reason,"INVALID");
  assert.equal(readPublic(blank,"SNAPSHOT",now).data.intelligence,undefined);
 });
+
+test("revenue bootstrap preserves missing evidence and guards settlement",()=>{
+ const i={observedAt:at(0),scope:"PAPER_ONLY",profile:"FREE",financialState:"READY"};
+ const b={observedAt:at(0),wallet:"W01B",scope:"REAL",state:"ACCUMULATING_CREATOR_REWARDS",eligibleCreatorNusd:"4999999999"};
+ const read=(bootstrap)=>readPublic({...blank,intelligence:{...i,bootstrap}},"SNAPSHOT",now);
+ assert.equal(read(b).data.intelligence.bootstrap.eligibleCreatorNusd,"4999999999");
+ assert.equal(read({...b,scope:"PAPER"}).reason,"INVALID");
+ assert.equal(read({...b,state:"OWNER_CHECKOUT_REQUIRED",eligibleCreatorNusd:"5000000000",grossQuoteNusd:"5300000000"}).reason,"INVALID");
+ assert.equal(read({...b,state:"OWNER_CHECKOUT_REQUIRED",eligibleCreatorNusd:"5300000000",grossQuoteNusd:"5300000000"}).mode,"SNAPSHOT");
+ assert.equal(read({...b,state:"OWNER_CHECKOUT_REQUIRED",grossQuoteNusd:"garbage"}).reason,"INVALID");
+ assert.equal(read({...b,state:"PAID_QUALIFICATION_REQUIRED",settledCreditsNusd:"5000000000"}).reason,"INVALID");
+ const settled={...b,state:"PAID_QUALIFICATION_REQUIRED",settledCreditsNusd:"5000000000",milestones:[{kind:"CREDITS_SETTLED",at:at(0)}]};
+ assert.equal(read(settled).mode,"SNAPSHOT");
+ assert.equal(read({...settled,state:"PERMANENT_QUALIFIED"}).reason,"INVALID");
+ assert.equal(read({...settled,milestones:[{kind:"CREDITS_SETTLED",at:at(1)}]}).reason,"INVALID");
+});
+test("launch evidence requires matching finalized chain and token",()=>{
+ const address="0x"+"a".repeat(40);
+ const launch={chainId:99901,venue:"MONTRA",tokenAddress:address,launchTx:"0x"+"b".repeat(64),finalizedAt:at(0),verifiedBlock:1,decimals:18,supplyAtomic:"1000000000000000000",poolId:"0x"+"c".repeat(64),feeBps:500};
+ const token={state:"DEPLOYED",address,chainId:99901,launch};
+ assert.equal(readPublic({...blank,token},"SNAPSHOT",now).mode,"SNAPSHOT");
+ assert.equal(readPublic({...blank,token:{...token,address:"0x"+"d".repeat(40)}},"SNAPSHOT",now).reason,"INVALID");
+ assert.equal(readPublic({...blank,token:{...token,launch:{...launch,chainId:999}}},"SNAPSHOT",now).reason,"INVALID");
+ assert.equal(readPublic({...blank,token:{...token,launch:{...launch,finalizedAt:at(1)}}},"SNAPSHOT",now).reason,"INVALID");
+});

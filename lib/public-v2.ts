@@ -94,6 +94,57 @@ const treasuryCycle = z.object({
 });
 // Optional, explicitly approved public aggregates. Actual inference expenses are
 // real operating costs even when all market execution is PAPER_ONLY.
+export const bootstrapThresholdNusd = "5000000000";
+export const preferredIntelligence = [
+  {id:"M01",model:"DeepSeek V4 Flash 0731",provider:"Baidu FP8"},
+  {id:"M02",model:"Qwen3.6 Flash",provider:"Alibaba Cloud"},
+  {id:"M03",model:"Claude Haiku 5.5",provider:"Google Vertex Global"},
+  {id:"M04",model:"GLM 5.3 Flash",provider:"Z.AI FP8"},
+  {id:"D01",model:"Groundhog 1",provider:"Baseten"},
+  {id:"D02",model:"Bison 1",provider:"Baseten"},
+] as const;
+const bootstrapMilestone = z.enum(["FIRST_REVENUE","THRESHOLD_REACHED","CREDITS_SETTLED","PERMANENT_QUALIFIED"]);
+const bootstrap = z.object({
+  observedAt: at,
+  wallet: z.literal("W01B"),
+  scope: z.literal("REAL"),
+  state: z.enum(["CREATOR_REVENUE_EVIDENCE_REQUIRED","ACCUMULATING_CREATOR_REWARDS",
+    "PAYMENT_ROUTE_AND_QUOTE_REQUIRED","ACCUMULATING_CHECKOUT_COSTS","OWNER_CHECKOUT_REQUIRED",
+    "PAYMENT_PENDING","PAYMENT_RECONCILIATION_REQUIRED","CREDIT_RECONCILIATION_REQUIRED",
+    "PAID_QUALIFICATION_REQUIRED","QUALIFYING_PAID","PERMANENT_QUALIFIED","BLOCKED"]),
+  eligibleCreatorNusd: optional(positive),
+  grossQuoteNusd: optional(positive),
+  settledCreditsNusd: optional(positive),
+  milestones: z.array(z.object({kind:bootstrapMilestone,at}).strict()).max(4).default([]),
+}).strict().superRefine((v,ctx)=>{
+  // String shape is validated before arithmetic, even on malformed input.
+  const valid=(n:string|null|undefined)=>n!=null&&/^(0|[1-9][0-9]{0,77})$/.test(n);
+  const ge=(n:string|null|undefined,min:string)=>valid(n)&&BigInt(n!)>=BigInt(min);
+  const kinds=v.milestones.map(m=>m.kind);
+  const rank=["FIRST_REVENUE","THRESHOLD_REACHED","CREDITS_SETTLED","PERMANENT_QUALIFIED"];
+  const settled=kinds.includes("CREDITS_SETTLED");
+  const needsSettlement=["PAID_QUALIFICATION_REQUIRED","QUALIFYING_PAID","PERMANENT_QUALIFIED"].includes(v.state);
+  if (new Set(kinds).size!==kinds.length ||
+      v.milestones.some((m,i)=>Date.parse(m.at)>Date.parse(v.observedAt)||
+        (i>0&&(rank.indexOf(m.kind)<=rank.indexOf(v.milestones[i-1].kind)||Date.parse(m.at)<Date.parse(v.milestones[i-1].at)))) ||
+      (v.grossQuoteNusd!=null&&!ge(v.grossQuoteNusd,bootstrapThresholdNusd)) ||
+      (["PAYMENT_ROUTE_AND_QUOTE_REQUIRED","ACCUMULATING_CHECKOUT_COSTS","OWNER_CHECKOUT_REQUIRED"].includes(v.state)&&!ge(v.eligibleCreatorNusd,bootstrapThresholdNusd)) ||
+      (v.state==="OWNER_CHECKOUT_REQUIRED"&&(!valid(v.grossQuoteNusd)||!ge(v.eligibleCreatorNusd,v.grossQuoteNusd!))) ||
+      ((settled||needsSettlement)&&(!settled||!ge(v.settledCreditsNusd,bootstrapThresholdNusd))) ||
+      (v.settledCreditsNusd!=null&&!settled) ||
+      (v.state==="PERMANENT_QUALIFIED"&&!kinds.includes("PERMANENT_QUALIFIED")) ||
+      (kinds.includes("PERMANENT_QUALIFIED")&&!settled))
+    ctx.addIssue({code:"custom",message:"Invalid bootstrap milestone or funding evidence"});
+});
+export const verifiedLaunch = z.object({
+  chainId:z.literal(99901), venue:z.literal("MONTRA"), tokenAddress:address,
+  launchTx:hash, finalizedAt:at, verifiedBlock:count,
+  decimals:count.max(36), supplyAtomic:positive,
+  poolId:optional(hash), feeBps:optional(count.max(10000)),
+  explorerUrl:optional(explorerUrl), txExplorerUrl:optional(explorerUrl),
+}).strict().refine(v=>!/^0x0{40}$/i.test(v.tokenAddress)&&
+  v.verifiedBlock>0&&v.supplyAtomic!=="0"&&
+  matchesExplorer(v.explorerUrl,v.tokenAddress)&&matchesExplorer(v.txExplorerUrl,v.launchTx));
 const intelligenceFunding = z.object({
   observedAt: at,
   scope: z.enum(["PAPER_ONLY","REAL","RESEARCH"]),
@@ -104,6 +155,7 @@ const intelligenceFunding = z.object({
   reservedNusd: optional(positive),
   unresolvedRequests: optional(count),
   estimatedRunwaySeconds: optional(count),
+  bootstrap: optional(bootstrap),
   decisions: z.array(z.object({
     id: z.enum(["D01","D02","D03"]), model: optional(label), provider: optional(label),
     mode: z.enum(["DISABLED","CONTROL","SHADOW","ON_DEMAND"]),
@@ -111,7 +163,8 @@ const intelligenceFunding = z.object({
     observedAt: optional(at),
   }).strict()).max(3).default([]),
 }).strict().superRefine((v,ctx)=>{
-  if (new Set(v.decisions.map(d=>d.id)).size!==v.decisions.length ||
+  if ((v.bootstrap && Date.parse(v.bootstrap.observedAt)>Date.parse(v.observedAt)) ||
+      new Set(v.decisions.map(d=>d.id)).size!==v.decisions.length ||
       v.decisions.some(d=>d.observedAt && Date.parse(d.observedAt)>Date.parse(v.observedAt)) ||
       (v.profile==="FREE" && v.authorizedNusd!=null && v.authorizedNusd!=="0") ||
       (v.estimatedRunwaySeconds!=null && (v.profile!=="PAID" || v.unresolvedRequests!==0 ||
@@ -131,10 +184,11 @@ export const publicProjection = z.object({
     scheduledStartAt: optional(at), startedAt: optional(at), heartbeatAt: optional(at), endsAt: optional(at),
   }).strict()),
   token: optional(z.object({ state: z.enum(["PRE_LAUNCH","DEPLOYED"]), address: optional(address),
-    chainId: optional(count), explorerUrl: optional(explorerUrl) }).strict()
+    chainId: optional(count), explorerUrl: optional(explorerUrl), launch:optional(verifiedLaunch) }).strict()
     .refine(v => v.state !== "DEPLOYED" || Boolean(v.address && v.chainId))
     .refine(v => v.state !== "PRE_LAUNCH" || !v.address)
-    .refine(v => matchesExplorer(v.explorerUrl,v.address))),
+    .refine(v => matchesExplorer(v.explorerUrl,v.address))
+    .refine(v=>!v.launch||(v.state==="DEPLOYED"&&v.chainId===99901&&v.address?.toLowerCase()===v.launch.tokenAddress.toLowerCase()))),
   agents: z.array(z.object({
     id: agentId, qualification: z.enum(["QUALIFIED","PARTIAL","PENDING","BLOCKED","UNVERIFIED"]),
     state: optional(label), model: optional(label), provider: optional(label),
@@ -186,7 +240,7 @@ export const publicProjection = z.object({
   }).strict()).max(6).default([]),
 }).strict().superRefine((v, ctx) => {
   const end = Date.parse(v.publishedAt);
-  const times = [v.intelligence?.observedAt,v.treasury?.observedAt,v.treasury?.lastCompletedAt,
+  const times = [v.token?.launch?.finalizedAt,v.intelligence?.observedAt,v.treasury?.observedAt,v.treasury?.lastCompletedAt,
     ...(v.treasury?.history??[]).flatMap(row=>[row.scheduledAt,row.evaluatedAt,row.completedAt]),
     v.session?.startedAt,v.session?.heartbeatAt,v.economy?.periodStart,v.economy?.periodEnd,
     ...v.agents.flatMap(a=>[a.lastObservedAt,...(a.paper?.history ?? []).map(p=>p.at),...(a.real?.history ?? []).map(p=>p.at)]),

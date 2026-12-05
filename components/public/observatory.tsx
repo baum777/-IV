@@ -2,7 +2,8 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import {TreasuryCycle} from "./treasury-cycle";
-import { amount, creatorPolicy, identities, profitPolicy, readPublicResponse, selfSufficiency, type PublicReading, type PublicProjectionV2 } from "@/lib/public-v2";
+import { amount, creatorPolicy, identities, profitPolicy, readPublicResponse, selfSufficiency, bootstrapThresholdNusd, preferredIntelligence, verifiedLaunch, type PublicReading, type PublicProjectionV2 } from "@/lib/public-v2";
+import launchRecord from "@/lib/launch-record.json";
 
 type Data=PublicProjectionV2|undefined;
 type Scope="paper"|"real";
@@ -55,6 +56,12 @@ function Status({r}:{r:PublicReading|null}){
 }
 function Overview({data}:{data:Data}){
  const token=data?.token;
+ const staticResult=verifiedLaunch.safeParse(launchRecord);
+ const staticLaunch=staticResult.success?staticResult.data:undefined;
+ const conflict=Boolean(staticLaunch&&token?.state==="DEPLOYED"&&token.address?.toLowerCase()!==staticLaunch.tokenAddress.toLowerCase());
+ const launch=conflict?undefined:token?.launch??staticLaunch;
+ const ca=conflict?undefined:launch?.tokenAddress??(token?.state==="DEPLOYED"?token.address:undefined);
+ const explorer=launch?.explorerUrl??token?.explorerUrl;
  return <>
  <section id="identity" className="iv-hero" aria-labelledby="identity-title">
   <div className="iv-hero-mark" aria-hidden="true"><svg viewBox="0 0 300 210"><path fill="currentColor" d="M16 171 106 23 138 8 56 160 79 160 66 191 6 191ZM143 27 173 12 164 138 268 13 297 0 183 190 135 210Z"/></svg><span>the Fourth ~ $IV</span></div>
@@ -67,7 +74,8 @@ function Overview({data}:{data:Data}){
    <Metric label="Cognitive qualification" value={data?.agents.length===4?data.agents.filter(a=>a.qualification==="QUALIFIED").length+" / 4":"— / 4"} note="Published qualification only"/>
    <Metric label="Token sustainability" value="50%" note="Target profit allocation"/>
    <Metric label="Treasury reserve" value={data?.economy?.reserveDays==null?"— / 90d":data.economy.reserveDays.toFixed(1)+" / 90d"} note="Real economy"/>
-  </div><div className="iv-token"><span>TOKEN CONTRACT</span>{token?.state==="DEPLOYED"&&token.address?(token.explorerUrl?<a href={token.explorerUrl} target="_blank" rel="noopener noreferrer">{token.address} ↗</a>:<code>{token.address}</code>):<b>{token?.state==="PRE_LAUNCH"?"PRE-LAUNCH":"NOT VERIFIED"}</b>}</div>
+  </div><div className="iv-token"><span>TOKEN CONTRACT</span>{ca?(explorer?<a href={explorer} target="_blank" rel="noopener noreferrer">{ca} ↗</a>:<code>{ca}</code>):<b>{conflict?"EVIDENCE CONFLICT":token?.state==="PRE_LAUNCH"?"PRE-LAUNCH":"NOT VERIFIED"}</b>}</div>
+  {launch&&<details className="iv-wallets"><summary>Verified launch record · Elysium / Montra</summary><dl><Pair label="Chain" value={launch.chainId}/><Pair label="Finalized observation" value={iso(launch.finalizedAt)}/><Pair label="Launch transaction" value={launch.txExplorerUrl?<a href={launch.txExplorerUrl} target="_blank" rel="noopener noreferrer"><code>{launch.launchTx}</code></a>:<code>{launch.launchTx}</code>}/><Pair label="Canonical pool ID" value={<code>{text(launch.poolId)}</code>}/><Pair label="Supply at verification" value={amount(launch.supplyAtomic,launch.decimals,"IV")}/><Pair label="Verified trading fee" value={pct(launch.feeBps)}/><Pair label="Verified block" value={launch.verifiedBlock}/></dl><p className="iv-note">Historical on-chain launch evidence, not current liquidity or live runtime status.</p></details>}
  </section>
  <Panel id="flywheel" kicker="02 / ECONOMIC FLYWHEEL · TARGET POLICY" title="From intelligence to sustainability">
   <div className="iv-flow-start"><span>$IV · proposed trading fee</span><strong>5%</strong><small>Creator revenue after applicable protocol and LP fees</small></div>
@@ -148,6 +156,27 @@ function Feed({data,scope}:{data:Data;scope:Scope}){
  {rows.length===0?<div className="iv-empty">No published events for this scope.<small>Abstention, inactivity and missing evidence are distinct.</small></div>:<div className="iv-feed">{rows.map(e=><details key={e.id}><summary><span className="iv-event-meta"><b style={{color:identities.find(a=>a.id===e.agent)?.color}}>{e.source==="SHADOW"?"SHADOW":identities.find(a=>a.id===e.agent)?.name??e.source}</b> · {e.stage} · {iso(e.at)}</span><p>{e.summary}</p><small>{e.decision??e.evidence} · {e.scope}</small></summary><dl><Pair label="Evidence" value={e.evidence}/><Pair label="Token" value={text(e.token)}/><Pair label="Entry" value={text(e.entryPrice)}/><Pair label="Size" value={text(e.size)}/><Pair label="Cost" value={text(e.cost)}/><Pair label="Exit" value={text(e.exitPrice)}/><Pair label="Event reference" value={<code>{e.id}</code>}/></dl></details>)}</div>}
  </Panel>;
 }
+function IntelligenceBootstrap({data}:{data:Data}){
+ const b=data?.intelligence?.bootstrap;
+ const value=b?.eligibleCreatorNusd;
+ const progress=value==null?null:Number(BigInt(value)>BigInt(bootstrapThresholdNusd)?BigInt(bootstrapThresholdNusd):BigInt(value));
+ const status=b?.state.replaceAll("_"," ")??"AWAITING EVIDENCE";
+ const stages=[["FIRST_REVENUE","First creator revenue"],["THRESHOLD_REACHED","First $5 threshold"],["CREDITS_SETTLED","Credits reconciled"],["PERMANENT_QUALIFIED","Permanent intelligence qualified"]] as const;
+ return <div className="iv-accounting">
+  <h3>Genesis · intelligence bootstrap</h3>
+  <Metric label="Verified eligible W01B creator rewards" value={value==null?"—":amount(value,9,"USD")} note="Initial threshold: $5.00 · real creator receipts only"/>
+  {progress==null?<p className="iv-note">Funding progress unavailable.</p>:<progress aria-label="W01B bootstrap funding progress" max={5000000000} value={progress}/>}
+  <Metric label="Bootstrap status" value={status} note={b?"Observation: "+iso(b.observedAt):"No published bootstrap evidence"}/>
+  <Metric label="All-in checkout quote" value={amount(b?.grossQuoteNusd,9,"USD")}/>
+  <Metric label="Reconciled bootstrap credits" value={amount(b?.settledCreditsNusd,9,"USD")}/>
+  <p className="iv-note">The first $5 triggers evaluation, not automatic payment or model activation. Fees, supported checkout, signed budget and route qualification remain required. No fixed activation date.</p>
+  <details className="iv-wallets"><summary>Genesis milestones · verified history</summary><dl>{stages.map(([id,label])=><Pair key={id} label={label} value={iso(b?.milestones.find(m=>m.kind===id)?.at)}/>)}</dl></details>
+  <details className="iv-wallets"><summary>Permanent intelligence · target bindings</summary><dl>{preferredIntelligence.map(t=>{
+   const live=t.id.startsWith("M")?data?.agents.find(a=>a.id===t.id):data?.intelligence?.decisions.find(d=>d.id===t.id);
+   return <Pair key={t.id} label={t.id+" · "+t.model} value={<>{t.provider}<br/><small>Published binding: {text(live?.model)} · {text(live?.provider)}<br/>Qualification: {live?.qualification??"UNVERIFIED"}</small></>}/>;
+  })}</dl><p className="iv-note">Preferred targets are not proof of an active binding. The four identities persist through model changes.</p></details>
+ </div>;
+}
 function IntelligenceFunding({data}:{data:Data}){
  const i=data?.intelligence;
  const money=(v:string|null|undefined)=>amount(v,9,"USD");
@@ -172,6 +201,7 @@ function Economy({data}:{data:Data}){
  return <Panel id="capital" kicker="06 / REAL ECONOMY · RECONCILED EVIDENCE" title="Capital metabolism">
   <div className="iv-metrics-grid"><Metric label="Creator fee revenue" value={amount(e?.creatorFeesAtomic)} note="Eligible received revenue"/><Metric label="Eligible realized agent profit" value={amount(e?.eligibleProfitAtomic)} note="Not paper PnL"/><Metric label="Operating expenditure" value={usd(e?.operatingExpenditureUsdCents)} note="Actual costs, accounting period"/><Metric label="Treasury NAV" value={amount(e?.treasuryNavAtomic)} note="Qualified HYPE valuation"/></div>
   <div className="iv-accounting"><Metric label="Reserve coverage · target 90 days" value={e?.reserveDays==null?"— / 90d":e.reserveDays.toFixed(1)+" / 90d"}/>{e?.reserveDays==null?<div className="iv-reserve-unknown">Reserve coverage unavailable</div>:<progress aria-label="Treasury reserve coverage" max={90} value={Math.min(90,e.reserveDays)}/>}<Metric label="Economic self-sufficiency" value={r==null?"—":r.toFixed(2)+"×"} note={r==null?"Insufficient or zero cost denominator":r>=1?"Eligible operating inflows cover costs":"Operating inflows below costs"}/><p className="iv-note">Eligible operating inflows ÷ actual operating expenditure (same USD accounting period). Restricted token budgets are excluded. {e?iso(e.periodStart)+" – "+iso(e.periodEnd):"Period unavailable."}</p></div>
+  <IntelligenceBootstrap data={data}/>
   <IntelligenceFunding data={data}/>
   <details className="iv-wallets"><summary>Public wallet registry · native balances</summary><dl>{["W00","W01","W01B","W01C","W02","W-M01","W-M02","W-M03","W-M04"].map(id=>{const ws=e?.wallets.filter(w=>w.id===id)??[];return ws.length?ws.map(w=><Pair key={id+":"+w.chainId} label={id+" · chain "+w.chainId} value={<><span>{amount(w.balanceAtomic)}</span><br/><code>{w.address}</code><br/><small>{iso(w.observedAt)}</small></>}/>):<Pair key={id} label={id} value="—"/>;})}</dl></details>
  </Panel>;

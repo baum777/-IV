@@ -92,6 +92,35 @@ const treasuryCycle = z.object({
     (v.completed!=null&&v.deferred!=null&&v.blocked!=null&&v.deferred+v.blocked>v.completed))
     ctx.addIssue({code:"custom",message:"Invalid scoped Treasury schedule or evidence"});
 });
+// Optional, explicitly approved public aggregates. Actual inference expenses are
+// real operating costs even when all market execution is PAPER_ONLY.
+const intelligenceFunding = z.object({
+  observedAt: at,
+  scope: z.enum(["PAPER_ONLY","REAL","RESEARCH"]),
+  profile: z.enum(["FREE","PAID","UNAVAILABLE"]),
+  financialState: z.enum(["NOT_AUTHORIZED","READY","RUNNING","HALTED","WAITING_FOR_RECEIPT","UNAVAILABLE"]),
+  authorizedNusd: optional(positive),
+  reconciledNusd: optional(positive),
+  reservedNusd: optional(positive),
+  unresolvedRequests: optional(count),
+  estimatedRunwaySeconds: optional(count),
+  decisions: z.array(z.object({
+    id: z.enum(["D01","D02","D03"]), model: optional(label), provider: optional(label),
+    mode: z.enum(["DISABLED","CONTROL","SHADOW","ON_DEMAND"]),
+    qualification: z.enum(["QUALIFIED","PARTIAL","PENDING","BLOCKED","UNVERIFIED"]),
+    observedAt: optional(at),
+  }).strict()).max(3).default([]),
+}).strict().superRefine((v,ctx)=>{
+  if (new Set(v.decisions.map(d=>d.id)).size!==v.decisions.length ||
+      v.decisions.some(d=>d.observedAt && Date.parse(d.observedAt)>Date.parse(v.observedAt)) ||
+      (v.profile==="FREE" && v.authorizedNusd!=null && v.authorizedNusd!=="0") ||
+      (v.estimatedRunwaySeconds!=null && (v.profile!=="PAID" || v.unresolvedRequests!==0 ||
+        v.authorizedNusd==null || v.reconciledNusd==null || v.reservedNusd==null ||
+        ![v.authorizedNusd,v.reconciledNusd,v.reservedNusd].every(n=>/^(0|[1-9][0-9]{0,77})$/.test(n)) ||
+        BigInt(v.authorizedNusd)<=BigInt(v.reconciledNusd)+BigInt(v.reservedNusd) ||
+        !["READY","RUNNING"].includes(v.financialState))))
+    ctx.addIssue({code:"custom",message:"Invalid intelligence funding evidence"});
+});
 export const publicProjection = z.object({
   version: z.literal("tatd.public-observatory.v2"),
   publishedAt: at, sourceRevision: z.string().regex(/^[a-f0-9]{40}$/),
@@ -149,6 +178,7 @@ export const publicProjection = z.object({
     ).max(100).default([]),
   }).strict().refine(v => v.burnedIvAtomic == null || v.ivDecimals != null)),
   treasury: optional(treasuryCycle),
+  intelligence: optional(intelligenceFunding),
   health: z.array(z.object({
     domain: z.enum(["Native cognition","Decision intelligence","Market acquisition","Financial reconciliation","Paper execution","Real economic activity"]),
     state: z.enum(["QUALIFIED","HEALTHY","DEGRADED","BLOCKED","PENDING","UNAVAILABLE","NOT_ACTIVATED"]),
@@ -156,7 +186,7 @@ export const publicProjection = z.object({
   }).strict()).max(6).default([]),
 }).strict().superRefine((v, ctx) => {
   const end = Date.parse(v.publishedAt);
-  const times = [v.treasury?.observedAt,v.treasury?.lastCompletedAt,
+  const times = [v.intelligence?.observedAt,v.treasury?.observedAt,v.treasury?.lastCompletedAt,
     ...(v.treasury?.history??[]).flatMap(row=>[row.scheduledAt,row.evaluatedAt,row.completedAt]),
     v.session?.startedAt,v.session?.heartbeatAt,v.economy?.periodStart,v.economy?.periodEnd,
     ...v.agents.flatMap(a=>[a.lastObservedAt,...(a.paper?.history ?? []).map(p=>p.at),...(a.real?.history ?? []).map(p=>p.at)]),

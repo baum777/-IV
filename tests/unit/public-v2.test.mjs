@@ -96,3 +96,17 @@ test("signed scheduled time stays distinct from a worker heartbeat and terminal 
  assert.equal(readPublic({...blank,session:{...session,state:"ACTIVE"}},"SNAPSHOT",now).reason,"INVALID");
  assert.equal(readHostedProjection({...blank,session:{...session,state:"FAILED"}},now).mode,"SNAPSHOT");
 });
+
+test("optional intelligence funding preserves exact nano-USD and rejects unsafe claims",()=>{
+ const funding={observedAt:at(0),scope:"PAPER_ONLY",profile:"PAID",financialState:"READY",authorizedNusd:"1000000000",reconciledNusd:"10000001",reservedNusd:"0",unresolvedRequests:0,estimatedRunwaySeconds:3600,decisions:[{id:"D01",mode:"SHADOW",qualification:"PENDING"}]};
+ const r=readPublic({...blank,intelligence:funding},"SNAPSHOT",now);
+ assert.equal(r.mode,"SNAPSHOT");
+ assert.equal(amount(r.data.intelligence.reconciledNusd,9,"USD"),"0.010000001 USD");
+ assert.equal(readPublic({...blank,intelligence:{...funding,unresolvedRequests:1}},"SNAPSHOT",now).reason,"INVALID");
+ assert.equal(readPublic({...blank,intelligence:{...funding,observedAt:at(1)}},"SNAPSHOT",now).reason,"INVALID");
+ assert.equal(readPublic({...blank,intelligence:{...funding,apiKey:"secret"}},"SNAPSHOT",now).reason,"INVALID");
+ assert.equal(readPublic({...blank,intelligence:{...funding,decisions:[funding.decisions[0],funding.decisions[0]]}},"SNAPSHOT",now).reason,"INVALID");
+ assert.equal(readPublic({...blank,intelligence:{...funding,profile:"FREE"}},"SNAPSHOT",now).reason,"INVALID");
+ assert.equal(readPublic({...blank,intelligence:{...funding,authorizedNusd:"invalid"}},"SNAPSHOT",now).reason,"INVALID");
+ assert.equal(readPublic(blank,"SNAPSHOT",now).data.intelligence,undefined);
+});

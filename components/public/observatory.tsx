@@ -58,7 +58,7 @@ function Overview({data}:{data:Data}){
  const token=data?.token;
  const staticResult=verifiedLaunch.safeParse(launchRecord);
  const staticLaunch=staticResult.success?staticResult.data:undefined;
- const conflict=Boolean(staticLaunch&&token?.state==="DEPLOYED"&&token.address?.toLowerCase()!==staticLaunch.tokenAddress.toLowerCase());
+ const conflict=Boolean(token?.state==="DEPLOYED"&&(token.chainId!==99901||(staticLaunch&&token.address?.toLowerCase()!==staticLaunch.tokenAddress.toLowerCase())));
  const launch=conflict?undefined:token?.launch??staticLaunch;
  const ca=conflict?undefined:launch?.tokenAddress??(token?.state==="DEPLOYED"?token.address:undefined);
  const explorer=launch?.explorerUrl??token?.explorerUrl;

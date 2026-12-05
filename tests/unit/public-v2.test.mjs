@@ -107,5 +107,6 @@ test("optional intelligence funding preserves exact nano-USD and rejects unsafe 
  assert.equal(readPublic({...blank,intelligence:{...funding,apiKey:"secret"}},"SNAPSHOT",now).reason,"INVALID");
  assert.equal(readPublic({...blank,intelligence:{...funding,decisions:[funding.decisions[0],funding.decisions[0]]}},"SNAPSHOT",now).reason,"INVALID");
  assert.equal(readPublic({...blank,intelligence:{...funding,profile:"FREE"}},"SNAPSHOT",now).reason,"INVALID");
+ assert.equal(readPublic({...blank,intelligence:{...funding,authorizedNusd:"invalid"}},"SNAPSHOT",now).reason,"INVALID");
  assert.equal(readPublic(blank,"SNAPSHOT",now).data.intelligence,undefined);
 });

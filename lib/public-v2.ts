@@ -116,6 +116,7 @@ const intelligenceFunding = z.object({
       (v.profile==="FREE" && v.authorizedNusd!=null && v.authorizedNusd!=="0") ||
       (v.estimatedRunwaySeconds!=null && (v.profile!=="PAID" || v.unresolvedRequests!==0 ||
         v.authorizedNusd==null || v.reconciledNusd==null || v.reservedNusd==null ||
+        ![v.authorizedNusd,v.reconciledNusd,v.reservedNusd].every(n=>/^(0|[1-9][0-9]{0,77})$/.test(n)) ||
         BigInt(v.authorizedNusd)<=BigInt(v.reconciledNusd)+BigInt(v.reservedNusd) ||
         !["READY","RUNNING"].includes(v.financialState))))
     ctx.addIssue({code:"custom",message:"Invalid intelligence funding evidence"});

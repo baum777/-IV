@@ -148,11 +148,31 @@ function Feed({data,scope}:{data:Data;scope:Scope}){
  {rows.length===0?<div className="iv-empty">No published events for this scope.<small>Abstention, inactivity and missing evidence are distinct.</small></div>:<div className="iv-feed">{rows.map(e=><details key={e.id}><summary><span className="iv-event-meta"><b style={{color:identities.find(a=>a.id===e.agent)?.color}}>{e.source==="SHADOW"?"SHADOW":identities.find(a=>a.id===e.agent)?.name??e.source}</b> · {e.stage} · {iso(e.at)}</span><p>{e.summary}</p><small>{e.decision??e.evidence} · {e.scope}</small></summary><dl><Pair label="Evidence" value={e.evidence}/><Pair label="Token" value={text(e.token)}/><Pair label="Entry" value={text(e.entryPrice)}/><Pair label="Size" value={text(e.size)}/><Pair label="Cost" value={text(e.cost)}/><Pair label="Exit" value={text(e.exitPrice)}/><Pair label="Event reference" value={<code>{e.id}</code>}/></dl></details>)}</div>}
  </Panel>;
 }
+function IntelligenceFunding({data}:{data:Data}){
+ const i=data?.intelligence;
+ const money=(v:string|null|undefined)=>amount(v,9,"USD");
+ const remaining=i&&i.unresolvedRequests===0&&i.authorizedNusd!=null&&i.reconciledNusd!=null&&i.reservedNusd!=null
+   ?BigInt(i.authorizedNusd)-BigInt(i.reconciledNusd)-BigInt(i.reservedNusd):null;
+ return <div className="iv-accounting">
+  <h3>Intelligence funding</h3>
+  <p className="iv-note">Approved session aggregates only. Actual inference costs remain real even during paper trading. An account deposit is not an authorized spending budget.</p>
+  <Metric label="Inference profile" value={i?.profile??"UNAVAILABLE"} note={i?i.scope+" · "+i.financialState:"No published funding evidence"}/>
+  <Metric label="Authorized inference budget" value={money(i?.authorizedNusd)}/>
+  <Metric label="Reconciled inference cost" value={money(i?.reconciledNusd)}/>
+  <Metric label="Reserved inference cost" value={money(i?.reservedNusd)}/>
+  <Metric label="Unallocated authorized budget" value={remaining===null?"—":money((remaining<0n?0n:remaining).toString())} note={remaining!==null&&remaining<0n?"Recorded costs exceed authorized budget; inspect financial state.":"Not the OpenRouter account balance or permission to dispatch."}/>
+  <Metric label="Unresolved requests" value={text(i?.unresolvedRequests)}/>
+  <Metric label="Estimated intelligence runway" value={i?.estimatedRunwaySeconds==null?"—":(i.estimatedRunwaySeconds/3600).toFixed(1)+" h"} note="Producer estimate, not guaranteed runtime"/>
+  <p className="iv-note">Observation: {iso(i?.observedAt)}. All figures reflect the published observation, not an independently live account read.</p>
+  <details className="iv-wallets"><summary>Shared decision intelligence</summary><dl>{(["D01","D02","D03"] as const).map(id=>{const d=i?.decisions.find(x=>x.id===id);return <Pair key={id} label={id} value={d?<>{text(d.model)} · {text(d.provider)}<br/>{d.mode} · {d.qualification}<br/>{iso(d.observedAt)}</>:"—"}/>;})}</dl></details>
+ </div>;
+}
 function Economy({data}:{data:Data}){
  const e=data?.economy,r=selfSufficiency(e?.operatingInflowsUsdCents,e?.operatingExpenditureUsdCents);
  return <Panel id="capital" kicker="06 / REAL ECONOMY · RECONCILED EVIDENCE" title="Capital metabolism">
   <div className="iv-metrics-grid"><Metric label="Creator fee revenue" value={amount(e?.creatorFeesAtomic)} note="Eligible received revenue"/><Metric label="Eligible realized agent profit" value={amount(e?.eligibleProfitAtomic)} note="Not paper PnL"/><Metric label="Operating expenditure" value={usd(e?.operatingExpenditureUsdCents)} note="Actual costs, accounting period"/><Metric label="Treasury NAV" value={amount(e?.treasuryNavAtomic)} note="Qualified HYPE valuation"/></div>
   <div className="iv-accounting"><Metric label="Reserve coverage · target 90 days" value={e?.reserveDays==null?"— / 90d":e.reserveDays.toFixed(1)+" / 90d"}/>{e?.reserveDays==null?<div className="iv-reserve-unknown">Reserve coverage unavailable</div>:<progress aria-label="Treasury reserve coverage" max={90} value={Math.min(90,e.reserveDays)}/>}<Metric label="Economic self-sufficiency" value={r==null?"—":r.toFixed(2)+"×"} note={r==null?"Insufficient or zero cost denominator":r>=1?"Eligible operating inflows cover costs":"Operating inflows below costs"}/><p className="iv-note">Eligible operating inflows ÷ actual operating expenditure (same USD accounting period). Restricted token budgets are excluded. {e?iso(e.periodStart)+" – "+iso(e.periodEnd):"Period unavailable."}</p></div>
+  <IntelligenceFunding data={data}/>
   <details className="iv-wallets"><summary>Public wallet registry · native balances</summary><dl>{["W00","W01","W01B","W01C","W02","W-M01","W-M02","W-M03","W-M04"].map(id=>{const ws=e?.wallets.filter(w=>w.id===id)??[];return ws.length?ws.map(w=><Pair key={id+":"+w.chainId} label={id+" · chain "+w.chainId} value={<><span>{amount(w.balanceAtomic)}</span><br/><code>{w.address}</code><br/><small>{iso(w.observedAt)}</small></>}/>):<Pair key={id} label={id} value="—"/>;})}</dl></details>
  </Panel>;
 }

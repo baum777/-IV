@@ -265,6 +265,181 @@ const publicFinance = z.object({
   if (v.blockers.some(b=>b.kind==="NATIVE_QUALIFICATION_INCOMPLETE") !== Boolean(v.qualification && !v.qualification.nativeReady))
     ctx.addIssue({code:"custom",message:"Admission blockers must agree with the qualification state"});
 });
+// ── Financial sovereignty ────────────────────────────────────────────────────────────────────
+// The runtime's own money, published as one summary assembled from sanitized aggregates rather than
+// filtered from a private record. The direction matters: a filter applied to a private structure
+// publishes whatever is added to that structure later unless someone remembers to exclude it, while
+// a summary built from named aggregates can only carry what those aggregates carry.
+//
+// Every amount is an exact integer nano-USD carried as a decimal string. A JSON number would round
+// past 2^53, and a rounded liability is not a liability. Nothing here is re-derived by the consumer:
+// each section carries the basis that produced it, so a figure can be attributed rather than merely
+// read, and the cross-field rules below restate only arithmetic the producing module itself pins.
+//
+// The block is present whether or not a summary exists. `PUBLISHED` carries the nine disclosures;
+// `UNAVAILABLE` carries a reason *instead of* an empty section, because an empty object would read
+// as "the runtime recorded no financial refusals", which is a claim, and "the runtime did not report
+// its financial state" is not that claim. `sections` is present if and only if the state is
+// PUBLISHED, so a reader can never mistake a missing report for a clean one.
+const nusd = positive;
+const nusdSigned = atomic;
+const sovereigntyDisclosure = z.enum([
+  "admission_state","reservation_efficiency","qualification","binding_constraints",
+  "campaign_authorization","historical_expenditure","outstanding_obligations",
+  "consumer_consumption","protected_reserve_integrity"]);
+// The eight lifecycle states. All eight are required rather than optional, so a reader can tell
+// "no attempt was made for this role" from "this role's attempt was not classified".
+const qualificationCounts = z.object({
+  NOT_REQUESTED: count, ADMISSION_REFUSED: count, DEFINITIVE_PROVIDER_REJECTION: count,
+  TEMPORARILY_UNAVAILABLE: count, DISPATCHED: count, FINANCIALLY_UNRESOLVED: count,
+  SETTLED_BUT_COGNITIVELY_REJECTED: count, SUCCESSFULLY_QUALIFIED: count,
+}).strict();
+// The closed vocabulary a refusal is attributed to. A refusal names which constraint bound it, which
+// is why these are enumerated rather than free text: "there was not enough money" is not an
+// operational fact, and "the balance less the protected reserve could not carry the hold" is.
+const bindingConstraint = z.enum(["account_available_less_protected","key_remaining",
+  "foreign_consumer_exposure","qualification_authorization","session_authorization","fleet_reserve",
+  "consumer_isolation_gate","provider_route","route_isolation","qualification_lifecycle",
+  "account_readback_freshness","ledger_binding","session_state"]);
+// Refusal *rules* are owned by the admission and lifecycle modules and are added there, so they are
+// constrained by shape rather than enumerated here; a rule that drifted into free text is refused.
+const ruleName = z.string().regex(/^[a-z][a-z0-9_]{0,63}$/);
+const sovereigntySections = z.object({
+  // Did the runtime refuse, and is it halted. A refusal is an operational fact, not a failure.
+  admission_state: z.object({
+    state: z.enum(["ADMITTED","HALTED"]), execution_mode: label,
+    refusals: count, refusal_records: count, transitions: count,
+    interval_seconds: optional(count), inference_attempts_created_by_refusals: count,
+    basis: label,
+  }).strict().refine(v => v.refusal_records <= v.refusals),
+  // What the request-bound hold costs against the ceiling basis it replaced. Both figures are
+  // published, because the ratio alone would hide which basis produced it and the two bases are the
+  // difference between an identity that can be dispatched and one that cannot.
+  reservation_efficiency: z.object({
+    routes: z.array(z.object({
+      role: routeId, ceiling_hold_nusd: nusd, request_hold_nusd: nusd,
+      reduction_ratio: z.number().finite().nonnegative().max(100000),
+    }).strict().refine(v => BigInt(v.ceiling_hold_nusd) >= BigInt(v.request_hold_nusd))).min(1).max(6),
+    largest_ceiling_hold_nusd: nusd, largest_request_hold_nusd: nusd,
+    fleet_reduction_ratio: z.number().finite().nonnegative().max(100000),
+    basis: label,
+  }).strict()
+    .refine(v => new Set(v.routes.map(r => r.role)).size === v.routes.length)
+    .refine(v => v.largest_ceiling_hold_nusd === v.routes.reduce(
+      (a,r) => BigInt(r.ceiling_hold_nusd) > BigInt(a) ? r.ceiling_hold_nusd : a, "0"))
+    .refine(v => v.largest_request_hold_nusd === v.routes.reduce(
+      (a,r) => BigInt(r.request_hold_nusd) > BigInt(a) ? r.request_hold_nusd : a, "0")),
+  // How each role's attempt stands, and how many were repeated. Every state is present so a reader
+  // can tell "no attempt was made" from "the attempt was not classified".
+  qualification: z.object({
+    counts: qualificationCounts, total: count, native_ready: z.boolean(),
+    expired_roles: z.array(routeId).max(6), recoveries: count, basis: label,
+  }).strict()
+    .refine(v => v.total === Object.values(v.counts).reduce((a,b) => a+b, 0))
+    .refine(v => new Set(v.expired_roles).size === v.expired_roles.length),
+  // Which financial condition actually refused, and how often.
+  binding_constraints: z.object({
+    by_constraint: z.record(bindingConstraint, count), by_rule: z.record(ruleName, count),
+    basis: label,
+  }).strict(),
+  // The ceiling, what was inherited, what was granted, and what is left. Creating a successor
+  // session never replenishes the campaign, so an increment is visible as its own figure.
+  campaign_authorization: z.object({
+    campaign_id: id, authorized_nusd: nusd, inherited_nusd: nusd,
+    granted_incremental_nusd: nusd, remaining_authorization_nusd: nusdSigned,
+    spendable_nusd: nusd, state: z.enum(["FUNDED","INSUFFICIENT"]),
+    sessions_authorized: z.array(id).max(64), unreported_sessions: z.array(id).max(64),
+    basis: label,
+  }).strict()
+    .refine(v => BigInt(v.authorized_nusd) === BigInt(v.inherited_nusd) + BigInt(v.granted_incremental_nusd))
+    .refine(v => v.unreported_sessions.every(s => v.sessions_authorized.includes(s)))
+    .refine(v => new Set(v.sessions_authorized).size === v.sessions_authorized.length),
+  // Settled, live and unknown, kept apart. An unpriced charge is carried at the reservation that
+  // bounds it and the count of unpriced charges travels beside it, so a bound is never read as the
+  // obligation itself and an unknown is never read as a zero.
+  historical_expenditure: z.object({
+    settled_nusd: nusd, outstanding_nusd: nusd, unknown_nusd: nusd,
+    unknown_charges_unpriced: count, contingent_nusd: nusd, ledgers: z.array(id).max(64),
+    // All four classes are required. The three charged to the campaign are the runtime's own
+    // liability; unrelated consumption is another consumer's spending on a shared balance, and it is
+    // reported rather than charged, because charging it would both overstate the runtime's
+    // expenditure and hide whose it was.
+    classes: z.object({
+      CONFIRMED_EXPENDITURE: z.object({ amount_nusd: nusd, charged_to_the_campaign: z.boolean() }).strict(),
+      RESERVED_EXPOSURE: z.object({ amount_nusd: nusd, charged_to_the_campaign: z.boolean() }).strict(),
+      UNKNOWN_OBLIGATION: z.object({ amount_nusd: nusd, charged_to_the_campaign: z.boolean() }).strict(),
+      UNRELATED_CONSUMPTION: z.object({ amount_nusd: nusd, charged_to_the_campaign: z.boolean() }).strict(),
+    }).strict(),
+    basis: label,
+  }).strict()
+    .refine(v => v.settled_nusd === v.classes.CONFIRMED_EXPENDITURE.amount_nusd)
+    .refine(v => v.outstanding_nusd === v.classes.RESERVED_EXPOSURE.amount_nusd)
+    .refine(v => v.unknown_nusd === v.classes.UNKNOWN_OBLIGATION.amount_nusd)
+    .refine(v => v.classes.CONFIRMED_EXPENDITURE.charged_to_the_campaign === true)
+    .refine(v => v.classes.UNRELATED_CONSUMPTION.charged_to_the_campaign === false)
+    .refine(v => new Set(v.ledgers).size === v.ledgers.length),
+  // The named obligations, priced or unpriced. An obligation that disappears from a report because
+  // it has no figure is the obligation nobody will ever close, so it is reported CARRIED instead.
+  outstanding_obligations: z.object({
+    obligations: z.array(z.object({
+      obligation_id: id, ledger: id, state: z.enum(["SETTLED","CARRIED"]), priced: z.boolean(),
+      amount_nusd: optional(nusd), why: label,
+    }).strict()).max(64),
+    unpriced: z.array(id).max(64), basis: label,
+  }).strict()
+    .refine(v => new Set(v.obligations.map(o => o.obligation_id)).size === v.obligations.length)
+    .refine(v => v.obligations.every(o => o.priced === (o.amount_nusd != null)))
+    .refine(v => v.obligations.every(o => o.state === "SETTLED" || !o.priced))
+    .refine(v => v.unpriced.every(x => v.obligations.some(o => o.obligation_id === x && !o.priced)))
+    // And the converse: an obligation carried without a figure must appear in `unpriced`, so the
+    // summary of what is unpriced cannot be emptied while the obligations themselves remain.
+    .refine(v => v.obligations.every(o => o.priced || v.unpriced.includes(o.obligation_id))),
+  // The runtime's own draw against another consumer's. A key's own limit bounds what that key may be
+  // *billed*; it says nothing about whether the money is still there when the runtime needs it, which
+  // is why the reserve flag is published rather than left for a reader to infer from the class.
+  consumer_consumption: z.object({
+    runtime_isolation: z.enum(["DEDICATED_ACCOUNT","DEDICATED_CREDENTIAL","SHARED_CREDENTIAL",
+      "NO_EXTERNAL_SPEND"]),
+    runtime_hold_is_an_independent_reserve: z.boolean(),
+    attested_foreign_consumer_exposure_nusd: nusd,
+    unrelated_account_consumption_nusd: optional(nusd),
+    basis: label,
+  }).strict()
+    .refine(v => v.runtime_hold_is_an_independent_reserve === (v.runtime_isolation === "DEDICATED_ACCOUNT")),
+  // Whether the reserve is still intact, reported as both figures rather than as a verdict alone, so
+  // a negative headroom is readable as another consumer having spent into the floor.
+  protected_reserve_integrity: z.object({
+    protected_nusd: nusd, available_nusd: nusd, headroom_above_reserve_nusd: nusdSigned,
+    intact: z.boolean(), basis: label,
+  }).strict()
+    .refine(v => v.intact === (BigInt(v.available_nusd) >= BigInt(v.protected_nusd)))
+    .refine(v => BigInt(v.headroom_above_reserve_nusd) === BigInt(v.available_nusd) - BigInt(v.protected_nusd)),
+}).strict();
+const publicSovereignty = z.object({
+  state: z.enum(["PUBLISHED","UNAVAILABLE"]),
+  revision: optional(label),
+  // The input the runtime has not published. It names a missing *source*, never a cause, so an
+  // absent summary is attributable to the thing that is absent rather than to a guess about why.
+  reason: optional(z.enum(["NO_FINANCIAL_SUMMARY_PUBLISHED","ADMISSION_AGGREGATE_MISSING",
+    "RESERVATION_COMPARISON_MISSING","QUALIFICATION_SUMMARY_MISSING","CAMPAIGN_POSITION_MISSING",
+    "RECONCILIATION_MISSING","OBLIGATIONS_MISSING","ACCOUNT_READBACK_UNAVAILABLE",
+    "CONSUMER_REGISTRY_UNAVAILABLE"])),
+  disclosures: z.array(sovereigntyDisclosure).max(9).default([]),
+  sections: optional(sovereigntySections),
+  basis: label,
+}).strict().superRefine((v, ctx) => {
+  if (v.state === "PUBLISHED") {
+    if (!v.revision) ctx.addIssue({code:"custom",message:"A published summary requires its revision"});
+    if (!v.sections) ctx.addIssue({code:"custom",message:"A published summary requires its sections"});
+    else if (v.disclosures.length !== 9 || new Set(v.disclosures).size !== 9)
+      ctx.addIssue({code:"custom",message:"A published summary requires every disclosure exactly once"});
+    if (v.reason) ctx.addIssue({code:"custom",message:"A published summary carries no reason"});
+  } else {
+    if (v.sections) ctx.addIssue({code:"custom",message:"An unavailable summary carries no sections"});
+    if (v.disclosures.length) ctx.addIssue({code:"custom",message:"An unavailable summary discloses nothing"});
+    if (!v.reason) ctx.addIssue({code:"custom",message:"An unavailable summary requires its reason"});
+  }
+});
 const paperOrder = z.object({
   id, at, agent: agentId, side: z.enum(["ENTER","EXIT"]),
   state: z.enum(["INTENT","REFUSED","FILLED","OPEN","CLOSED"]),
@@ -348,6 +523,10 @@ export const publicProjection = z.object({
   sessions: z.array(sessionSummary).max(24).default([]),
   market: optional(publicMarket),
   finance: optional(publicFinance),
+  // The runtime's own financial facts, kept beside `finance` rather than folded into it: `finance`
+  // answers "may a window execute", which is about the field, while this answers "what did the
+  // runtime's money do", which is about the campaign that outlives any one window.
+  sovereignty: optional(publicSovereignty),
   orders: z.array(paperOrder).max(40).default([]),
 }).strict().superRefine((v, ctx) => {
   const end = Date.parse(v.publishedAt);

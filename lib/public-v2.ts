@@ -200,8 +200,29 @@ const publicMarket = z.object({
   acquisition: optional(z.object({
     observations: count, lanes: count, degradedLanes: count,
     kinds: z.array(counter).max(8).default([]),
-  }).strict().refine(v => v.degradedLanes <= v.lanes)),
-  hypercore: optional(z.object({ contexts: count, assets: count, observedAt: optional(at) }).strict()),
+    // Per-lane operational evidence. A lane count says nothing about whether a lane is failing, and
+    // a degraded lane that cannot say why is not actionable. `lastError` is the lane's own recorded
+    // code, never an inferred cause.
+    laneDetail: z.array(z.object({
+      lane: z.string().regex(/^[A-Za-z0-9_.-]{1,40}$/),
+      state: z.enum(["ACTIVE","DEGRADED","DUE","STOPPED"]),
+      failures: count, lastAt: optional(at), lastError: optional(label),
+    }).strict()).max(8).default([]),
+    // Continuity, not volume: the span actually covered by stored observations.
+    continuity: optional(z.object({
+      oldestObservationAt: optional(at), newestObservationAt: optional(at),
+    }).strict()),
+  }).strict().refine(v => v.degradedLanes <= v.lanes)
+    .refine(v => new Set(v.laneDetail.map(l => l.lane)).size === v.laneDetail.length)),
+  // `contexts` counts markets and `assets` counts instruments; both are distinct counts of what was
+  // observed, never the number of readings taken. Acquisition is read-only perception, so the
+  // classification states that plainly: a venue under acquisition is not an execution engine.
+  hypercore: optional(z.object({
+    contexts: count, assets: count, observedAt: optional(at),
+    classification: optional(z.literal("ACQUISITION_ONLY")),
+  }).strict()),
+  // Distinct launch pools observed, which the 24-entry `launches` window cannot express.
+  launchPools: optional(count),
   launches: z.array(z.object({
     at, token: address, poolId: optional(hash), evidence: z.enum(["PROVISIONAL","SAFE","FINALIZED"]),
   }).strict()).max(24).default([]),
@@ -315,8 +336,14 @@ export const publicProjection = z.object({
   }).strict()).max(6).default([]),
   // Additive, strictly validated operational evidence. Each block is optional so a reader that
   // predates it keeps working, and each carries its own source observation timestamp.
+  //
+  // Every subsystem that can run or idle on its own gets its own lifecycle. They are deliberately
+  // not collapsed: a live publisher says nothing about cognition, and cognition being live says
+  // nothing about decision intelligence or learning, which are separate stages with separate
+  // evidence. The four original keys stay required so a reader written against them is unaffected.
   lifecycles: optional(z.object({
     market: lifecycle, cognition: lifecycle, economy: lifecycle, publication: lifecycle,
+    decision: optional(lifecycle), knowledge: optional(lifecycle), finance: optional(lifecycle),
   }).strict()),
   sessions: z.array(sessionSummary).max(24).default([]),
   market: optional(publicMarket),
@@ -330,7 +357,7 @@ export const publicProjection = z.object({
     ...v.agents.flatMap(a=>[a.lastObservedAt,...(a.paper?.history ?? []).map(p=>p.at),...(a.real?.history ?? []).map(p=>p.at)]),
     ...v.events.map(e=>e.at),...v.health.map(h=>h.at),...(v.economy?.wallets ?? []).map(w=>w.observedAt),
     ...(v.sustainability?.transactions ?? []).map(t=>t.at),
-    ...Object.values(v.lifecycles ?? {}).map(l=>l.observedAt), v.market?.observedAt,
+    ...Object.values(v.lifecycles ?? {}).flatMap(l=>l?[l.observedAt]:[]), v.market?.observedAt,
     v.market?.chain?.finalizedAt, v.market?.hypercore?.observedAt,
     ...(v.market?.launches ?? []).map(l=>l.at), v.finance?.observedAt,
     ...(v.finance?.quarantine ?? []).map(q=>q.since),

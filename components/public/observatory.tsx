@@ -252,7 +252,10 @@ function Settlement({data}:{data:Data}){
    <Metric label="Remaining authorization" value={amount(f?.remainingNusd,9,"USD")}/>
    <Metric label="Financial halt" value={f?.halted==null?"—":(f.halted?"RAISED":"NONE")}/>
    <Metric label="Unresolved requests" value={text(f?.unresolvedRequests)}/>
+   <Metric label="Native qualification" value={f?.qualification?(f.qualification.nativeReady?"COMPLETE":"INCOMPLETE"):"—"} note={f?.qualification?f.qualification.qualified.join(", ")+" qualified"+(f.qualification.missing.length?" · missing "+f.qualification.missing.join(", "):""):"Not published"}/>
+   <Metric label="Field window" value={f?.qualification?(f.qualification.fieldOpen?"OPEN":"NOT OPEN"):"—"} note="Activation requires four settled native qualifications and a fresh field grant"/>
   </div>
+  {f&&f.blockers.length?<div className="iv-transactions" aria-label="Financial admission blockers">{f.blockers.map(b=><div key={b.id}><b>ADMISSION BLOCKER · {b.kind}</b><span>{b.detail}</span>{b.role&&<small>Route {b.role}</small>}</div>)}</div>:<p className="iv-note">No financial admission blocker is published for this observation.</p>}
   {f&&f.quarantine.length?<div className="iv-transactions" aria-label="Route quarantine">{f.quarantine.map(q=><div key={q.id}><b>{q.role} · {text(q.provider)}</b><span>{amount(q.reservedNusd,9,"USD")} held</span><small>{q.reason} · since {iso(q.since)}</small></div>)}</div>:<p className="iv-note">No route is quarantined in the published observation.</p>}
   {f&&f.recoveries.length?<details className="iv-wallets" open><summary>Autonomous recoveries</summary><div className="iv-transactions">{f.recoveries.map(r=><div key={r.id}><b>{r.role} recovered</b><span>Released {amount(r.releasedNusd,9,"USD")} · charged {amount(r.chargeNusd,9,"USD")}</span><small>{r.basis} · {iso(r.at)}</small></div>)}</div></details>:null}
   <p className="iv-note">Source observation {iso(f?.observedAt)}. A quarantined route keeps its whole reservation committed until the provider's own generation record is read back and settles it exactly once; the reservation is an upper bound, never a charge.</p>

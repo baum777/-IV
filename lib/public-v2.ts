@@ -211,6 +211,19 @@ const publicFinance = z.object({
   authorizedNusd: optional(positive), settledNusd: optional(positive),
   reservedNusd: optional(positive), remainingNusd: optional(positive),
   unresolvedRequests: optional(count), halted: optional(z.boolean()),
+  // Financial admission is published independently of whether cognition is running, so a reader
+  // can see why a window is not executing without inferring it from a missing session state.
+  // Qualification is about the four native identities; the Decision Layer is not part of the gate.
+  qualification: optional(z.object({
+    fieldOpen: z.boolean(), nativeReady: z.boolean(),
+    qualified: z.array(agentId).max(4).default([]), missing: z.array(agentId).max(4).default([]),
+  }).strict().refine(v => v.qualified.length + v.missing.length === 4 &&
+    v.qualified.every(r => !v.missing.includes(r)) && v.nativeReady === (v.qualified.length === 4))),
+  blockers: z.array(z.object({
+    id, kind: z.enum(["NATIVE_QUALIFICATION_INCOMPLETE", "FINANCIAL_HALT", "UNRESOLVED_RECEIPT",
+      "FIELD_NOT_OPEN", "ACCOUNT_HEADROOM_EXHAUSTED", "PROTECTED_RESERVE_HELD"]),
+    role: optional(routeId), detail: label,
+  }).strict()).max(12).default([]),
   quarantine: z.array(z.object({
     id, role: routeId, provider: optional(label), reservedNusd: positive,
     reason: label, since: optional(at),
@@ -225,6 +238,11 @@ const publicFinance = z.object({
   if (v.quarantine.length + v.recoveries.length + v.settlements.length > 0 &&
       v.unresolvedRequests == null && v.quarantine.length > 0)
     ctx.addIssue({code:"custom",message:"Unresolved quarantine requires an unresolved request count"});
+  const unique=(items:string[])=>new Set(items).size===items.length;
+  if (!unique(v.blockers.map(b=>b.id)) || v.blockers.some(b=>b.kind!=="NATIVE_QUALIFICATION_INCOMPLETE" && b.role))
+    ctx.addIssue({code:"custom",message:"Duplicate or misattributed admission blocker"});
+  if (v.blockers.some(b=>b.kind==="NATIVE_QUALIFICATION_INCOMPLETE") !== Boolean(v.qualification && !v.qualification.nativeReady))
+    ctx.addIssue({code:"custom",message:"Admission blockers must agree with the qualification state"});
 });
 const paperOrder = z.object({
   id, at, agent: agentId, side: z.enum(["ENTER","EXIT"]),
@@ -334,6 +352,11 @@ export const publicProjection = z.object({
   const cognition=v.lifecycles?.cognition;
   if (cognition && cognition.state==="LIVE" && !(s && ["ACTIVE","DEGRADED","WAITING_FOR_RECEIPT"].includes(s.state)))
     ctx.addIssue({code:"custom",message:"Cognition cannot be live without a live session"});
+  // Activation is a fact of the runtime, not of the clock: a session may only be ACTIVE with both
+  // an activation time and a heartbeat (the rule above), and never while its own qualification is
+  // financially incomplete. Elapsed scheduled time alone can never make a window active.
+  if (v.finance?.qualification && !v.finance.qualification.nativeReady && s?.state === "ACTIVE")
+    ctx.addIssue({code:"custom",message:"An incomplete qualification cannot be active"});
   if (cognition && cognition.state==="HISTORICAL" &&
       s && !["EXPIRED","COMPLETED","FAILED","ABORTED","OFFLINE","STANDBY"].includes(s.state))
     ctx.addIssue({code:"custom",message:"Historical cognition requires a terminal session"});

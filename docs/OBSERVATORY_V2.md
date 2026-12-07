@@ -1,7 +1,7 @@
 # Public Observatory v2
 
-The public site is a read-only three-view presentation with seven primary sections:
-Overview (identity, flywheel), Agents (four entities, comparative performance, cognitive activity), Economy (capital metabolism, token sustainability and health). The existing /desk and legacy snapshot remain accessible as archive surfaces. Do not mix their old USD-cent/Solana values with the Elysium/HYPE economic books.
+The public site is a read-only three-view presentation with eight primary sections:
+Overview (identity, flywheel, ecosystem expansion), Agents (four entities, comparative performance, cognitive activity), Economy (capital metabolism, token sustainability and health). The existing /desk and legacy snapshot remain accessible as archive surfaces. Do not mix their old USD-cent/Solana values with the Elysium/HYPE economic books.
 
 ## Target policy, not operational evidence
 
@@ -13,7 +13,9 @@ Canonical consumer schema: [lib/public-v2.ts](../lib/public-v2.ts). Exact versio
 
 GET /api/overview accepts either:
 * Reviewed immutable artifact public/data/observatory-v2.json and matching lowercase hex SHA-256 digest in public/data/observatory-v2.sha256.
-* Operator-configured HTTPS read-only source via OBSERVATORY_V2_READ_URL and OBSERVATORY_V2_READ_TOKEN (server only; no redirects; 4s timeout; 1 MB maximum). The source returns the raw v2 projection object; the public route returns {mode,data} or {mode,reason}.
+* Storage-bound read of the single published object. The object key is a frozen constant (`observatory-v2.json`) and the store is resolved from the credential by the official Vercel Blob SDK, whose origin is fixed. The adapter exposes no destination parameter, so there is no arbitrary URL, no request-derived destination, no configurable hostname and no configurable path. Requires the server-side `OBSERVATORY_V2_READ_TOKEN` only; reads pass `access: private` and `useCache: false` so a replaced object is never masked by a cached copy. Payload is bounded at 1 MB on the stream, the published object reports size 0 so object metadata is never trusted as the bound, and only a complete HTTP 200 with a body is accepted — a 304, a redirect or any other status fails closed rather than being followed. Failures are classified `MISSING`, `INVALID` or `INTERRUPTED` and never surface provider text, the credential or the raw body.
+* Credential scope. The available store credential is a read-write Blob token (`vercel_blob_rw_…`); Vercel issues no read-only static Blob token, so the read carries more authority than it uses. The compensating control is that the store holds one sanitized public projection object and nothing else, the key is a constant, and the credential is read only from a server-side environment variable.
+* The v1 archive route carries no remote read. Its connected source was never configured in any deployment and no v1 object exists in the store, so its former arbitrary-destination fetch was removed rather than re-pointed. It serves only the digest-paired local artifact.
 
 The browser polls every 15 seconds. A connected publication/active heartbeat expires after 120 seconds; an active session also expires at its declared endsAt. Historical snapshots never animate an active status. No silent fallback to the legacy snapshot or a fixture. Absent values remain null/omitted, shown as a dash; explicit zero is shown only when published. Empty arrays do not assert zero trades or outcomes. Timestamp and revision identify the projection; snapshot digest proves byte integrity, not origin.
 

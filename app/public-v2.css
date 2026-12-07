@@ -6,7 +6,7 @@ body{background:#090909;color:#f4f4f4}
 .iv-header nav{display:flex;gap:24px;flex-wrap:wrap;font-size:13px;color:#a3a3a3}.iv-header nav a{padding:9px 0;border-bottom:1px solid transparent}.iv-header nav a[aria-current=page]{color:#fff;border-color:#fff}.iv-header a:hover{color:#fff}
 .iv-archive{max-width:1280px;margin:auto;padding:12px 24px;color:#b8b8b8;font-size:12px;border-bottom:1px solid #333}.iv-archive a{text-decoration:underline}
 .iv-page{--iv-muted:#a3a3a3;max-width:1200px;margin:0 auto;padding:24px 36px 64px;display:grid;gap:22px;min-width:0;color:#f4f4f4}
-.iv-page *{box-sizing:border-box;min-width:0}.iv-page h1,.iv-page h2,.iv-page h3{font-family:var(--font-display);font-weight:500;line-height:1.13;letter-spacing:-.035em;margin:0}.iv-page p{line-height:1.65}.iv-page small,.iv-muted,.iv-note{color:var(--iv-muted);font-size:12px}.iv-page code{font-family:var(--font-mono);font-size:11px;overflow-wrap:anywhere;white-space:normal}.iv-kicker{font-family:var(--font-mono);font-size:10px;letter-spacing:.15em;color:#a3a3a3;text-transform:uppercase}.iv-page a:hover{text-decoration:underline;text-underline-offset:4px}.iv-page :focus-visible,.iv-header :focus-visible{outline:2px solid #fff;outline-offset:3px}
+.iv-page *{box-sizing:border-box;min-width:0}.iv-page h1,.iv-page h2,.iv-page h3,.iv-page h4{font-family:var(--font-display);font-weight:500;line-height:1.13;letter-spacing:-.035em;margin:0}.iv-page p{line-height:1.65}.iv-page small,.iv-muted,.iv-note{color:var(--iv-muted);font-size:12px}.iv-page code{font-family:var(--font-mono);font-size:11px;overflow-wrap:anywhere;white-space:normal}.iv-kicker{font-family:var(--font-mono);font-size:10px;letter-spacing:.15em;color:#a3a3a3;text-transform:uppercase}.iv-page a:hover{text-decoration:underline;text-underline-offset:4px}.iv-page :focus-visible,.iv-header :focus-visible{outline:2px solid #fff;outline-offset:3px}
 .iv-status{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-family:var(--font-mono);font-size:10px;color:#b5b5b5;border-bottom:1px solid #303030;padding:0 0 15px}.iv-status b{font-weight:500;color:#e5e5e5}.iv-status time{margin-left:auto}.iv-status-dot{height:6px;width:6px;background:#888;border-radius:50%;flex:none}.iv-live{background:#8baf83;animation:iv-pulse 2s infinite}@keyframes iv-pulse{50%{opacity:.45}}
 .iv-hero{position:relative;text-align:center;padding:56px 10px 38px;display:flex;flex-direction:column;align-items:center;gap:18px;border-bottom:1px solid #303030}.iv-hero-mark{display:grid;justify-items:center;gap:5px;margin-bottom:12px}.iv-hero-mark svg{width:128px;height:90px;filter:drop-shadow(0 0 30px #ffffff18)}.iv-hero-mark span{font-family:var(--font-display);font-size:21px;font-style:italic;letter-spacing:-.05em}.iv-hero h1{font-size:clamp(34px,6.6vw,82px);max-width:1000px}.iv-hero h1 em{font-style:normal;color:#a3a3a3}.iv-hero p{max-width:650px;font-size:15px;color:#bcbcbc;margin:0}.iv-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:10px 0 4px}.iv-button{border:1px solid #656565;padding:12px 18px;font-size:13px;display:inline-flex;gap:15px;align-items:center}.iv-button.primary{background:#efefef;color:#090909;border-color:#efefef}.iv-token{font:10px var(--font-mono);color:#aaa;display:flex;flex-wrap:wrap;justify-content:center;gap:12px;max-width:100%;overflow-wrap:anywhere}.iv-token b{color:#eee;font-weight:500}
 .iv-panel{padding:26px;border:1px solid #343434;background:#111;border-radius:3px;display:grid;gap:20px}.iv-section-head{display:grid;gap:6px}.iv-section-head h2{font-size:clamp(22px,3vw,32px)}.iv-flow-start{border:1px solid #424242;text-align:center;padding:14px;display:grid;gap:4px}.iv-flow-start strong{font:500 32px var(--font-display)}.iv-flow-start span{font-size:14px}.iv-arrow{text-align:center;color:#aaa;font:20px var(--font-mono);line-height:1}.iv-allocation{display:grid;gap:12px}.iv-bar{display:flex;height:8px;gap:3px;overflow:hidden}.iv-allocation-labels{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.iv-allocation-labels div{display:grid;gap:3px}.iv-allocation-labels b{font:500 24px var(--font-display)}.iv-allocation-labels span{font-size:12px;color:#bbb}.iv-flow-agents{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.iv-flow-agents div{border:1px solid #424242;padding:12px 4px;text-align:center;font:12px var(--font-mono);letter-spacing:.08em}.iv-sustain-hero{display:flex;gap:24px;align-items:center;border-top:1px solid #383838;padding:20px 0 0}.iv-sustain-hero>strong{flex:none;font:500 clamp(52px,8vw,95px)/1 var(--font-display);letter-spacing:-.08em;white-space:nowrap}.iv-sustain-hero>strong span{font-size:.5em;letter-spacing:-.04em}.iv-sustain-hero h3{font-size:20px}.iv-sustain-hero p{color:#b4b4b4;font-size:13px;margin:6px 0 0}
@@ -31,3 +31,69 @@ body{background:#090909;color:#f4f4f4}
 .iv-cycle-rhythm{margin:1.4rem 0;color:#e4e4e4;font-size:.88rem;line-height:1.7}
 .iv-cycle-rhythm span{color:#bdbdbd}
 @media(max-width:620px){.iv-cycle-status{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Ecosystem expansion: the market universe map and the capability horizons. Distance from the
+   core encodes how far a venue has actually been reached, so the map reads as a horizon rather
+   than a ranking. Classes are distinguished in monochrome by brightness and stroke style only. */
+.iv-expansion-statement{margin:0;font-family:var(--font-display);font-size:clamp(24px,4vw,42px);line-height:1.1;letter-spacing:-.04em}
+.iv-expansion-statement em{font-style:italic;color:#9a9a9a}
+.iv-class{display:inline-flex;align-items:center;gap:6px;border:1px solid #4a4a4a;padding:4px 8px;font:9px var(--font-mono);letter-spacing:.14em;text-transform:uppercase;color:#c8c8c8;white-space:nowrap}
+.iv-class::before{content:"";width:6px;height:6px;border:1px solid currentColor;transform:rotate(45deg);flex:none}
+.iv-class[data-class=OBSERVED]{color:#ededed;border-color:#7d7d7d}.iv-class[data-class=OBSERVED]::before{background:currentColor}
+.iv-class[data-class=QUALIFIED]{color:#c4c4c4;border-color:#5f5f5f}
+.iv-class[data-class=PARTIAL]{color:#9a9a9a;border-color:#4d4d4d}.iv-class[data-class=PARTIAL]::before{border-style:dashed}
+.iv-class[data-class=PLANNED]{color:#767676;border-color:#3d3d3d}.iv-class[data-class=PLANNED]::before{border-style:dotted}
+.iv-map{background:#0d0d0d;border:1px solid #2f2f2f;padding:10px;display:grid}
+.iv-map svg{width:100%;height:auto;display:block;max-width:460px;margin:auto}
+.iv-map-core{filter:drop-shadow(0 0 22px #ffffff22)}
+.iv-map-node{color:#ededed}
+.iv-map-node[data-class=QUALIFIED]{color:#bdbdbd}
+.iv-map-node[data-class=PARTIAL]{color:#8f8f8f}.iv-map-node[data-class=PARTIAL] rect{stroke-dasharray:3 3}
+.iv-map-node[data-class=PLANNED]{color:#5f5f5f}.iv-map-node[data-class=PLANNED] rect{stroke-dasharray:1 3}.iv-map-node[data-class=PLANNED] circle{fill:none;stroke:currentColor}
+.iv-map-node[data-active]{filter:drop-shadow(0 0 10px #ffffff40)}
+.iv-map-orbit{animation:iv-map-drift 120s linear infinite}
+.iv-map-link[data-class=OBSERVED] line{animation:iv-map-flow 3.4s linear infinite}
+.iv-map-pulse{animation:iv-map-breathe 3s ease-in-out infinite}
+@keyframes iv-map-flow{to{stroke-dashoffset:-18}}
+@keyframes iv-map-drift{to{stroke-dashoffset:-264}}
+@keyframes iv-map-breathe{0%,100%{opacity:.55}50%{opacity:.12}}
+.iv-class-key{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.iv-class-item{display:grid;gap:6px;align-content:start}
+.iv-class-item p{margin:0;font-size:11px;line-height:1.5;color:#9e9e9e}
+.iv-venues{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:16px;align-items:start}
+.iv-venue-picker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.iv-venue-picker button{align-items:flex-start;text-align:left;line-height:1.35;padding:8px 11px;flex-direction:column;gap:3px}
+.iv-venue-picker button[aria-pressed=false]{opacity:.62;text-decoration:none}
+.iv-venue-picker button small{display:flex;align-items:center;gap:5px;font:9px var(--font-mono);letter-spacing:.13em;text-transform:uppercase;color:#8f8f8f}
+.iv-venue-picker button small::before{content:"";width:5px;height:5px;border:1px solid currentColor;transform:rotate(45deg);flex:none}
+.iv-venue-picker button[data-class=OBSERVED] small{color:#d2d2d2}.iv-venue-picker button[data-class=OBSERVED] small::before{background:currentColor}
+.iv-venue-picker button[data-class=PARTIAL] small::before{border-style:dashed}
+.iv-venue-picker button[data-class=PLANNED] small::before{border-style:dotted}
+.iv-venue{border:1px solid #383838;background:#151515;padding:16px;display:grid;gap:12px}
+.iv-venue-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.iv-venue-head h3{font-size:16px}
+.iv-venue-scope{margin:0;font-size:13px;color:#c6c6c6}
+.iv-venue-basis .iv-pair{display:grid;gap:4px}
+.iv-venue-basis .iv-pair dd{text-align:left;max-width:100%;font-family:var(--font-sans);font-size:12px;line-height:1.55}
+.iv-horizon-block{display:grid;gap:12px;border-top:1px solid #383838;padding-top:18px}
+.iv-horizon-block h3{font-size:20px}
+.iv-horizons{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.iv-horizons li{border:1px solid #363636;border-top:2px solid #4f4f4f;background:#151515;padding:14px;display:grid;gap:8px;align-content:start}
+.iv-horizons li[data-class=OBSERVED]{border-top-color:#ededed}
+.iv-horizons li[data-class=QUALIFIED]{border-top-color:#c4c4c4}
+.iv-horizons li[data-class=PARTIAL]{border-top-color:#8f8f8f}
+.iv-horizons h4{font-size:15px}
+.iv-horizons p{margin:0;font-size:11px;line-height:1.55;color:#a8a8a8}
+.iv-chain-block{display:grid;gap:12px;border-top:1px solid #383838;padding-top:18px}
+.iv-chain-block h3{font-size:20px}
+.iv-chain{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px 0}
+.iv-chain li{position:relative;margin-right:20px;border:1px solid #3d3d3d;background:#151515;padding:7px 9px;font:9px var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:#d6d6d6}
+.iv-chain li:not(:last-child)::after{content:"→";position:absolute;right:-15px;top:50%;transform:translateY(-50%);color:#6f6f6f;font-size:10px}
+@media(max-width:950px){.iv-class-key{grid-template-columns:repeat(2,minmax(0,1fr))}.iv-venues{grid-template-columns:1fr}.iv-venue-picker{grid-template-columns:repeat(2,minmax(0,1fr))}.iv-horizons{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.iv-class-key{grid-template-columns:1fr}.iv-horizons{grid-template-columns:1fr}.iv-venue-picker{grid-template-columns:1fr}.iv-venue{padding:12px}
+/* Stacked, the flywheel reads downward instead of dangling an arrow at a wrap point. */
+.iv-chain{flex-direction:column;align-items:flex-start;gap:0}
+.iv-chain li{margin:0 0 24px}
+.iv-chain li:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-20px;transform:translateX(-50%)}}
+/* Declared after the map rules so the cascade actually removes the motion. */
+@media(prefers-reduced-motion:reduce){.iv-map-orbit,.iv-map-link[data-class=OBSERVED] line,.iv-map-pulse{animation:none}}

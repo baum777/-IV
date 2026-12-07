@@ -17,7 +17,17 @@ const SECTIONS = [
   {
     "id": "market",
     "title": "Market Intelligence",
-    "body": "The initial field scope is Montra spot on Elysium. HyperCore perpetual markets are a subsequent qualification scope. Native market data provides the primary evidence; Bitquery, Nansen and LunarCrush are selective target enrichment providers, not required for Genesis. Quotes, costs, freshness and outcome provenance must remain explicit."
+    "body": "The Genesis field scope is Montra spot on Elysium, which is the starting environment and not the architectural boundary. HyperCore perpetual market data is acquired read-only alongside it. Native market data provides the primary evidence; Bitquery, Nansen and LunarCrush are selective target enrichment providers, not required for Genesis. Quotes, costs, freshness and outcome provenance must remain explicit."
+  },
+  {
+    "id": "expansion",
+    "title": "Ecosystem Expansion",
+    "body": "The architecture is built to address a wider market universe than one launchpad: Montra launches and their secondary markets, additional Elysium launchpads, Elysium decentralized spot markets, HyperCore perpetual markets, cross-market opportunity discovery and multi-venue portfolio intelligence. Every venue is published with its highest reached capability stage. Currently observed means a live published observation exists now and only those venues display current numbers. Operationally qualified means a controlled, independently qualification-tested scope; qualification is neither a field result nor a live metric. Partially implemented means acquisition or structural integration exists while execution and field qualification remain outstanding. Planned means an architectural target with no integration, coverage, activity or metric asserted. HyperCore acquisition is live, but perpetual execution is not operationally qualified and no position, funding, margin, liquidation or PnL is claimed. No launchpad integration, partnership, market coverage or trading activity is asserted beyond what the published projection shows."
+  },
+  {
+    "id": "horizons",
+    "title": "Evolution Horizons",
+    "body": "GENESIS is single-venue intelligence: one launchpad environment under governed controls. EXPANSION is Elysium launchpad intelligence across additional launchpads. DIMENSION is perpetual market intelligence, where HyperCore data is already acquired but perpetual execution stays unqualified until its own margin, funding, fee, liquidation and valuation evidence exists. CONVERGENCE is cross-market cognition, where the signed paired read scope supplies observation evidence only. AUTONOMY is adaptive economic intelligence that reallocates its own attention and resources as its environment changes. These are capability stages, not delivery dates, and each records how far it has actually been reached rather than when it is promised."
   },
   {
     "id": "memetic",
@@ -37,7 +47,7 @@ const SECTIONS = [
   {
     "id": "economy",
     "title": "Economic Architecture",
-    "body": "The adopted target allocation of eligible creator revenue is 20% developer, 56% trading, 16% intelligence and 8% operations. The operating share is split 70:20:10. Authorized agent resource pools use 70% protected equal base and 30% qualified variable allocation. Eligible realized, settled and reconciled net agent profits, after prior loss recovery and obligations, are allocated 40% individual compounding, 10% treasury reserve, 35% $IV buyback and protocol-owned liquidity, and 15% buyback and verified permanent supply reduction. W02 receives 60% of eligible profit, including the 50% direct token sustainability allocation. Paper profits are not revenue. The proposed 5% trading fee and 20/56/16/8 creator revenue split are separate target policies."
+    "body": "The adopted target allocation of eligible creator revenue is 20% developer, 56% trading, 16% intelligence and 8% operations. The operating share is split 70:20:10. Authorized agent resource pools use 70% protected equal base and 30% qualified variable allocation. Eligible realized, settled and reconciled net agent profits, after prior loss recovery and obligations, are allocated 40% individual compounding, 10% treasury reserve, 35% $IV buyback and protocol-owned liquidity, and 15% buyback and verified permanent supply reduction. W02 receives 60% of eligible profit, including the 50% direct token sustainability allocation. Paper profits are not revenue. The proposed 5% trading fee and 20/56/16/8 creator revenue split are separate target policies. The wider compounding flywheel runs from creator revenue to infrastructure funding, market expansion, diverse learning environments, agent evolution, public evidence and organic awareness. It is a causal target, not a forecast: no revenue, profitability, token appreciation or self-sustainability is guaranteed or implied."
   },
   {
     "id": "wallets",
@@ -84,7 +94,7 @@ export default async function DocsPage() {
         eyebrow="Living Whitepaper"
         title="THE FOURTH — Living Whitepaper"
         description="The adopted target architecture, Genesis launch objective and observed qualification are distinct."
-        action={<StatusPill tone="border-border text-text-muted">v3.0</StatusPill>}
+        action={<StatusPill tone="border-border text-text-muted">v3.1</StatusPill>}
       />
 
       <div className="grid gap-4 xl:grid-cols-[240px_1fr]">

@@ -67,7 +67,7 @@ them to the browser bundle.
 
 ## 5. Post-deploy checks
 
-1. Load `/`, `/agents` and `/economy` and confirm the seven components, evidence mode, missing states and responsive navigation.
+1. Load `/`, `/agents` and `/economy` and confirm the eight components, evidence mode, missing states and responsive navigation.
 2. Confirm every `/desk`, `/explorer`, `/economy`, `/research`, `/system`,
    `/treasury`, `/docs` route responds.
 3. Confirm response headers include the CSP from `next.config.ts`.
@@ -86,6 +86,6 @@ Deploy the exact reviewed feature commit to **Preview**. Verify three public vie
 
 ## Connected Genesis Preview
 
-Point `OBSERVATORY_V2_READ_URL` at a dedicated HTTPS publisher and configure `OBSERVATORY_V2_READ_TOKEN` as a server-side Preview secret. For the dedicated Vercel private Blob option, use the fixed `observatory-v2.json` pathname under the store's `*.private.blob.vercel-storage.com` origin. The consumer requests a consistent Blob read. Keep these variables scoped to the feature branch's protected Preview during qualification. The private publisher overwrites one sanitized object every 45 seconds during the authorized window and records local checksums and interruption events. The storage token must be scoped to that dedicated store. Its write permissions never reach browser code or the private financial runtime.
+Configure `OBSERVATORY_V2_READ_TOKEN` as a server-side secret. That is the only setting the connected read needs: the object key is a frozen constant in `lib/projection-store.ts` and the store is resolved from the credential by the official Vercel Blob SDK, so there is no URL to configure and no destination that can be pointed elsewhere. The credential is a read-write Blob token, which is the only static Blob credential Vercel issues; the store holds one sanitized projection object and nothing else. `OBSERVATORY_V2_READ_URL` is no longer read by the application and can be removed at the owner's discretion. The consumer requests a consistent Blob read. Keep these variables scoped to the feature branch's protected Preview during qualification. The private publisher overwrites one sanitized object every 45 seconds during the authorized window and records local checksums and interruption events. The storage token must be scoped to that dedicated store. Its write permissions never reach browser code or the private financial runtime.
 
 Qualification follows an authenticated read of a terminal historical projection, rejection of a write to `/api/overview`, expiration of an interrupted active heartbeat, recovery after the next valid update and preservation of the final read-only snapshot. An expired active heartbeat is unavailable. A verified terminal field record stays historical even after the update loop ends. Keep the Treasury countdown disabled for historical data. [Vercel private Blob](https://vercel.com/docs/vercel-blob/private-storage) · [Consistent private reads](https://vercel.com/changelog/vercel-blob-now-supports-consistent-reads-on-private-storage)

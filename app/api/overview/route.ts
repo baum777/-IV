@@ -1,38 +1,40 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
+import { MAX_PROJECTION_BYTES, readPublishedProjection } from "@/lib/projection-store";
 import { readHostedProjection, readPublic, type PublicReading } from "@/lib/public-v2";
+
 export const dynamic = "force-dynamic";
-const maxBytes=1_000_000;
-async function snapshot():Promise<PublicReading>{
-  try{
-    const [bytes,digest]=await Promise.all([readFile("public/data/observatory-v2.json"),readFile("public/data/observatory-v2.sha256","utf8")]);
-    if(bytes.length>maxBytes || createHash("sha256").update(bytes).digest("hex")!==digest.trim()) return {mode:"UNAVAILABLE",reason:"INVALID"};
-    return readPublic(JSON.parse(bytes.toString("utf8")),"SNAPSHOT",Date.now());
-  }catch(e){return {mode:"UNAVAILABLE",reason:(e as NodeJS.ErrnoException).code==="ENOENT"?"MISSING":"INVALID"};}
+
+// Digest-paired static artifact. The documented alternative to the connected read, and the only
+// other input this route has ever accepted. It is a local file, so it adds no network surface.
+async function snapshot(): Promise<PublicReading> {
+  try {
+    const [bytes, digest] = await Promise.all([
+      readFile("public/data/observatory-v2.json"),
+      readFile("public/data/observatory-v2.sha256", "utf8"),
+    ]);
+    if (bytes.length > MAX_PROJECTION_BYTES || createHash("sha256").update(bytes).digest("hex") !== digest.trim()) {
+      return { mode: "UNAVAILABLE", reason: "INVALID" };
+    }
+    return readPublic(JSON.parse(bytes.toString("utf8")), "SNAPSHOT", Date.now());
+  } catch (error) {
+    return { mode: "UNAVAILABLE", reason: (error as NodeJS.ErrnoException).code === "ENOENT" ? "MISSING" : "INVALID" };
+  }
 }
-async function connected(endpoint:string):Promise<PublicReading>{
-  try{
-    const url=new URL(endpoint), token=process.env.OBSERVATORY_V2_READ_TOKEN;
-    if(url.protocol!=="https:" || url.username || url.password || url.search || url.hash || !token) return {mode:"UNAVAILABLE",reason:"INVALID"};
-    if (/^[a-z0-9-]+\.private\.blob\.vercel-storage\.com$/.test(url.hostname) &&
-        url.port === "" && url.pathname === "/observatory-v2.json") url.searchParams.set("cache", "0");
-    const r=await fetch(url,{headers:{Accept:"application/json",Authorization:"Bearer "+token},cache:"no-store",redirect:"error",signal:AbortSignal.timeout(4000)});
-    if(!r.ok)return {mode:"UNAVAILABLE",reason:"INTERRUPTED"};
-    if(!r.headers.get("content-type")?.includes("application/json") || !r.body)return {mode:"UNAVAILABLE",reason:"INVALID"};
-    const reader=r.body.getReader(), decoder=new TextDecoder("utf-8",{fatal:true});
-    let body="", size=0;
-    try{
-      for(;;){const {done,value}=await reader.read();if(done)break;
-        size+=value.length;if(size>maxBytes){await reader.cancel();return {mode:"UNAVAILABLE",reason:"INVALID"};}
-        body+=decoder.decode(value,{stream:true});
-      }
-      return readHostedProjection(JSON.parse(body+decoder.decode()),Date.now());
-    }catch(e){return {mode:"UNAVAILABLE",reason:e instanceof SyntaxError || e instanceof TypeError?"INVALID":"INTERRUPTED"};}
-    finally{reader.releaseLock();}
-  }catch{return {mode:"UNAVAILABLE",reason:"INTERRUPTED"};}
-}
-export async function GET(){
-  const url=process.env.OBSERVATORY_V2_READ_URL;
-  const r=url?await connected(url):await snapshot();
-  return Response.json(r,{headers:{"Cache-Control":"no-store"}});
+
+// The connected read is storage-bound: the object key and the store are fixed by the adapter, so
+// this route cannot be pointed anywhere. The consumer contract is unchanged — a published
+// projection is still validated, freshness-checked and classified by readHostedProjection, and a
+// successful read never upgrades a lifecycle or a session state.
+export async function GET() {
+  // A configured store credential means the connected projection is the intended source. A failure
+  // is then reported as a failure; it is never silently replaced by a historical artifact.
+  if (process.env.OBSERVATORY_V2_READ_TOKEN) {
+    const read = await readPublishedProjection();
+    const result = read.ok
+      ? readHostedProjection(read.value, Date.now())
+      : { mode: "UNAVAILABLE" as const, reason: read.reason };
+    return Response.json(result, { headers: { "Cache-Control": "no-store" } });
+  }
+  return Response.json(await snapshot(), { headers: { "Cache-Control": "no-store" } });
 }

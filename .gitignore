@@ -235,6 +235,9 @@ test-results/
 .env.local
 .env*.local
 
+# Local agent hook state written into the working directory, never repository content
+.mimosa/
+
 # Private runtime artifacts never belong in the public repo
 .tatd-cache/
 *.sqlite3

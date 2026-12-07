@@ -14,6 +14,7 @@
     "export:snapshot": "python3 -m public_projection --db \"${TATD_DB:-.tatd-cache/demo.sqlite3}\" --out public/data"
   },
   "dependencies": {
+    "@vercel/blob": "^2.9.0",
     "clsx": "2.1.1",
     "lucide-react": "0.468.0",
     "motion": "12.0.0",

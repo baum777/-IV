@@ -174,6 +174,63 @@ const intelligenceFunding = z.object({
         !["READY","RUNNING"].includes(v.financialState))))
     ctx.addIssue({code:"custom",message:"Invalid intelligence funding evidence"});
 });
+// Operational lifecycles are observed independently of one another. A live publisher never makes a
+// silent market or an ended session live, so every lifecycle carries its own state *and* its own
+// source observation timestamp, and the consumer refuses to call historical evidence current.
+export const lifecycleState = z.enum(["LIVE","DEGRADED","STALE","HISTORICAL","WAITING","BLOCKED","UNAVAILABLE","NOT_ACTIVATED"]);
+const lifecycle = z.object({ state: lifecycleState, observedAt: optional(at), note: optional(label) }).strict();
+const routeId = z.enum(["M01","M02","M03","M04","D01","D02"]);
+const counter = z.object({ name: z.string().regex(/^[A-Za-z0-9_.-]{1,40}$/), value: count }).strict();
+const sessionSummary = z.object({
+  id, mode: z.enum(["PAPER_ONLY","REAL","RESEARCH"]),
+  state: z.enum(["STANDBY","NOT_YET_VALID","READY","SCHEDULED","ACTIVE","DEGRADED","WAITING_FOR_RECEIPT",
+    "EXPIRED","COMPLETED","FAILED","ABORTED","OFFLINE"]),
+  sourceRevision: optional(z.string().regex(/^[a-f0-9]{40}$/)),
+  startedAt: optional(at), endsAt: optional(at), heartbeatAt: optional(at), publishedAt: at,
+  accepted: optional(count), settledNusd: optional(positive),
+  classification: z.enum(["OPERATIONAL","CONTROLLED"]),
+}).strict().refine(v => !v.startedAt || !v.heartbeatAt || Date.parse(v.startedAt) <= Date.parse(v.heartbeatAt));
+const marketEvidence = z.enum(["CORROBORATED","COARSE_JUMP_CADENCE","ENDPOINT_STALE","SINGLE_SOURCE","UNAVAILABLE"]);
+const publicMarket = z.object({
+  observedAt: at,
+  chain: optional(z.object({
+    chainId: count, height: optional(count), finalizedHeight: optional(count),
+    finalizedAt: optional(at), lagBlocks: optional(count), evidence: marketEvidence,
+  }).strict().refine(v => v.finalizedAt == null || v.finalizedHeight != null)),
+  acquisition: optional(z.object({
+    observations: count, lanes: count, degradedLanes: count,
+    kinds: z.array(counter).max(8).default([]),
+  }).strict().refine(v => v.degradedLanes <= v.lanes)),
+  hypercore: optional(z.object({ contexts: count, assets: count, observedAt: optional(at) }).strict()),
+  launches: z.array(z.object({
+    at, token: address, poolId: optional(hash), evidence: z.enum(["PROVISIONAL","SAFE","FINALIZED"]),
+  }).strict()).max(24).default([]),
+}).strict();
+const publicFinance = z.object({
+  observedAt: at,
+  authorizedNusd: optional(positive), settledNusd: optional(positive),
+  reservedNusd: optional(positive), remainingNusd: optional(positive),
+  unresolvedRequests: optional(count), halted: optional(z.boolean()),
+  quarantine: z.array(z.object({
+    id, role: routeId, provider: optional(label), reservedNusd: positive,
+    reason: label, since: optional(at),
+  }).strict()).max(12).default([]),
+  recoveries: z.array(z.object({
+    id, role: routeId, at, releasedNusd: positive, chargeNusd: positive, basis: label,
+  }).strict()).max(24).default([]),
+  settlements: z.array(z.object({
+    id, role: routeId, at, nusd: positive, state: z.enum(["SETTLED","UNRESOLVED"]),
+  }).strict()).max(40).default([]),
+}).strict().superRefine((v,ctx)=>{
+  if (v.quarantine.length + v.recoveries.length + v.settlements.length > 0 &&
+      v.unresolvedRequests == null && v.quarantine.length > 0)
+    ctx.addIssue({code:"custom",message:"Unresolved quarantine requires an unresolved request count"});
+});
+const paperOrder = z.object({
+  id, at, agent: agentId, side: z.enum(["ENTER","EXIT"]),
+  state: z.enum(["INTENT","REFUSED","FILLED","OPEN","CLOSED"]),
+  pool: optional(hash), reason: optional(label), sizeAtomic: optional(positive), priceLabel: optional(label),
+}).strict();
 export const publicProjection = z.object({
   version: z.literal("tatd.public-observatory.v2"),
   publishedAt: at, sourceRevision: z.string().regex(/^[a-f0-9]{40}$/),
@@ -238,6 +295,15 @@ export const publicProjection = z.object({
     state: z.enum(["QUALIFIED","HEALTHY","DEGRADED","BLOCKED","PENDING","UNAVAILABLE","NOT_ACTIVATED"]),
     at, note: optional(label),
   }).strict()).max(6).default([]),
+  // Additive, strictly validated operational evidence. Each block is optional so a reader that
+  // predates it keeps working, and each carries its own source observation timestamp.
+  lifecycles: optional(z.object({
+    market: lifecycle, cognition: lifecycle, economy: lifecycle, publication: lifecycle,
+  }).strict()),
+  sessions: z.array(sessionSummary).max(24).default([]),
+  market: optional(publicMarket),
+  finance: optional(publicFinance),
+  orders: z.array(paperOrder).max(40).default([]),
 }).strict().superRefine((v, ctx) => {
   const end = Date.parse(v.publishedAt);
   const times = [v.token?.launch?.finalizedAt,v.intelligence?.observedAt,v.treasury?.observedAt,v.treasury?.lastCompletedAt,
@@ -245,7 +311,13 @@ export const publicProjection = z.object({
     v.session?.startedAt,v.session?.heartbeatAt,v.economy?.periodStart,v.economy?.periodEnd,
     ...v.agents.flatMap(a=>[a.lastObservedAt,...(a.paper?.history ?? []).map(p=>p.at),...(a.real?.history ?? []).map(p=>p.at)]),
     ...v.events.map(e=>e.at),...v.health.map(h=>h.at),...(v.economy?.wallets ?? []).map(w=>w.observedAt),
-    ...(v.sustainability?.transactions ?? []).map(t=>t.at)];
+    ...(v.sustainability?.transactions ?? []).map(t=>t.at),
+    ...Object.values(v.lifecycles ?? {}).map(l=>l.observedAt), v.market?.observedAt,
+    v.market?.chain?.finalizedAt, v.market?.hypercore?.observedAt,
+    ...(v.market?.launches ?? []).map(l=>l.at), v.finance?.observedAt,
+    ...(v.finance?.quarantine ?? []).map(q=>q.since),
+    ...(v.finance?.recoveries ?? []).map(r=>r.at), ...(v.finance?.settlements ?? []).map(s=>s.at),
+    ...v.sessions.flatMap(s=>[s.startedAt,s.heartbeatAt,s.publishedAt]), ...v.orders.map(o=>o.at)];
   if (times.some(t=>t && Date.parse(t)>end)) ctx.addIssue({code:"custom",message:"Future observation"});
   const s=v.session;
   if (s && ["NOT_YET_VALID","READY","SCHEDULED"].includes(s.state)) {
@@ -257,12 +329,25 @@ export const publicProjection = z.object({
   if (s && ["ACTIVE","DEGRADED","WAITING_FOR_RECEIPT"].includes(s.state) &&
     (!s.startedAt || !s.heartbeatAt || !s.endsAt || Date.parse(s.startedAt)>Date.parse(s.heartbeatAt) ||
     Date.parse(s.heartbeatAt)>=Date.parse(s.endsAt))) ctx.addIssue({code:"custom",message:"Invalid session timing"});
+  // A lifecycle may only be current while its own source evidence is current. The publisher being
+  // operational is not evidence that cognition, the market or the economy is.
+  const cognition=v.lifecycles?.cognition;
+  if (cognition && cognition.state==="LIVE" && !(s && ["ACTIVE","DEGRADED","WAITING_FOR_RECEIPT"].includes(s.state)))
+    ctx.addIssue({code:"custom",message:"Cognition cannot be live without a live session"});
+  if (cognition && cognition.state==="HISTORICAL" &&
+      s && !["EXPIRED","COMPLETED","FAILED","ABORTED","OFFLINE","STANDBY"].includes(s.state))
+    ctx.addIssue({code:"custom",message:"Historical cognition requires a terminal session"});
+  if (v.lifecycles?.publication.state==="LIVE" && end-Date.parse(v.publishedAt)>120000)
+    ctx.addIssue({code:"custom",message:"A publication lifecycle cannot be live when stale"});
   if (v.economy && Date.parse(v.economy.periodStart)>=Date.parse(v.economy.periodEnd))
     ctx.addIssue({code:"custom",message:"Invalid accounting period"});
   const unique=(items:string[])=>new Set(items).size===items.length;
   if (!unique(v.agents.map(a=>a.id)) || !unique(v.events.map(e=>e.id)) ||
     !unique(v.health.map(h=>h.domain)) || !unique((v.economy?.wallets ?? []).map(w=>w.id+":"+w.chainId)) ||
-    !unique((v.sustainability?.transactions ?? []).map(t=>t.id)) ||
+    !unique((v.sustainability?.transactions ?? []).map(t=>t.id)) || !unique(v.sessions.map(x=>x.id)) ||
+    !unique(v.orders.map(o=>o.id)) || !unique((v.finance?.quarantine ?? []).map(q=>q.id)) ||
+    !unique((v.finance?.recoveries ?? []).map(r=>r.id)) || !unique((v.finance?.settlements ?? []).map(x=>x.id)) ||
+    !unique((v.market?.acquisition?.kinds ?? []).map(k=>k.name)) ||
     v.agents.some(a=>[a.paper,a.real].some(p=>p && !unique(p.history.map(x=>x.at)))))
     ctx.addIssue({code:"custom",message:"Duplicate record"});
 });

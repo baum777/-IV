@@ -216,10 +216,60 @@ function Sustainability({data,connected}:{data:Data;connected:boolean}){
   <div className="iv-health"><h3>System health</h3><dl>{healthDomains.map(domain=>{const h=data?.health.find(x=>x.domain===domain);return <Pair key={domain} label={<>{domain}{h?.note&&<small>{h.note}</small>}</>} value={<><b data-health={h?.state??"UNAVAILABLE"}>{h?.state??"UNAVAILABLE"}</b><small>{iso(h?.at)}</small></>}/>;})}</dl></div>
  </Panel>;
 }
+// The four operational lifecycles are observed independently, so they are shown with their own
+// source timestamps. The publisher being operational is not evidence that a subsystem is.
+function Runtime({data}:{data:Data}){
+ const entries:[string,{state:string;observedAt?:string|null;note?:string|null}|undefined][]=[
+  ["Market acquisition",data?.lifecycles?.market],["Cognitive runtime",data?.lifecycles?.cognition],
+  ["Paper economy",data?.lifecycles?.economy],["Publication",data?.lifecycles?.publication]];
+ return <Panel id="runtime" kicker="08 / RUNTIME LIFECYCLES" title="Independently observed subsystems">
+  <div className="iv-health"><dl>{entries.map(([label,l])=><Pair key={label} label={<>{label}{l?.note&&<small>{l.note}</small>}</>} value={<><b data-health={l?.state??"UNAVAILABLE"}>{l?.state??"UNAVAILABLE"}</b><small>Source observation {iso(l?.observedAt)}</small></>}/>)}</dl></div>
+  <p className="iv-note">Publication {iso(data?.publishedAt)} · session heartbeat {iso(data?.session?.heartbeatAt)}. A lifecycle is only current while its own source is current: a running publisher never makes a silent market, an ended session or an idle economy live.</p>
+ </Panel>;
+}
+function Market({data}:{data:Data}){
+ const m=data?.market,a=m?.acquisition,c=m?.chain;
+ return <Panel id="market" kicker="09 / MARKET ACQUISITION" title="Observed market">
+  <div className="iv-metrics-grid">
+   <Metric label="Chain head" value={c?"Chain "+c.chainId:"—"} note={c?.height==null?"Height unavailable":"Height "+c.height}/>
+   <Metric label="Finalized head" value={text(c?.finalizedHeight)} note={c?.finalizedAt?iso(c.finalizedAt):"No finalized observation"}/>
+   <Metric label="Finality lag" value={c?.lagBlocks==null?"—":c.lagBlocks+" blocks"} note={text(c?.evidence)}/>
+   <Metric label="Acquisition observations" value={text(a?.observations)} note={a?a.lanes+" lanes · "+a.degradedLanes+" degraded":"Store unavailable"}/>
+   <Metric label="HyperCore contexts" value={text(m?.hypercore?.contexts)} note={m?.hypercore?m.hypercore.assets+" assets · "+iso(m.hypercore.observedAt):"Unavailable"}/>
+  </div>
+  {a&&a.kinds.length?<details className="iv-wallets"><summary>Observations by kind</summary><dl>{a.kinds.map(k=><Pair key={k.name} label={k.name} value={k.value}/>)}</dl></details>:null}
+  <details className="iv-wallets"><summary>Recent Montra launches</summary>{m&&m.launches.length?<div className="iv-transactions">{m.launches.map(l=><div key={l.at+"-"+l.token}><b>{l.evidence}</b><code>{l.token}</code><span>{iso(l.at)}</span>{l.poolId&&<small>Pool {l.poolId.slice(0,18)}…</small>}</div>)}</div>:<p className="iv-note">No published launch observations.</p>}</details>
+  <p className="iv-note">Source observation {iso(m?.observedAt)}. A launch lead is provisional sequencer evidence until it reaches the finalized class; discovery does not wait for the finalized tag.</p>
+ </Panel>;
+}
+function Settlement({data}:{data:Data}){
+ const f=data?.finance;
+ return <Panel id="settlement" kicker="10 / FINANCIAL RECONCILIATION" title="Settlement and outstanding reservations">
+  <div className="iv-metrics-grid">
+   <Metric label="Authorized ceiling" value={amount(f?.authorizedNusd,9,"USD")}/>
+   <Metric label="Settled expenditure" value={amount(f?.settledNusd,9,"USD")} note="Provider generation records only"/>
+   <Metric label="Outstanding reservations" value={amount(f?.reservedNusd,9,"USD")} note="Bounded upper bound, not a proven charge"/>
+   <Metric label="Remaining authorization" value={amount(f?.remainingNusd,9,"USD")}/>
+   <Metric label="Financial halt" value={f?.halted==null?"—":(f.halted?"RAISED":"NONE")}/>
+   <Metric label="Unresolved requests" value={text(f?.unresolvedRequests)}/>
+  </div>
+  {f&&f.quarantine.length?<div className="iv-transactions" aria-label="Route quarantine">{f.quarantine.map(q=><div key={q.id}><b>{q.role} · {text(q.provider)}</b><span>{amount(q.reservedNusd,9,"USD")} held</span><small>{q.reason} · since {iso(q.since)}</small></div>)}</div>:<p className="iv-note">No route is quarantined in the published observation.</p>}
+  {f&&f.recoveries.length?<details className="iv-wallets" open><summary>Autonomous recoveries</summary><div className="iv-transactions">{f.recoveries.map(r=><div key={r.id}><b>{r.role} recovered</b><span>Released {amount(r.releasedNusd,9,"USD")} · charged {amount(r.chargeNusd,9,"USD")}</span><small>{r.basis} · {iso(r.at)}</small></div>)}</div></details>:null}
+  <p className="iv-note">Source observation {iso(f?.observedAt)}. A quarantined route keeps its whole reservation committed until the provider's own generation record is read back and settles it exactly once; the reservation is an upper bound, never a charge.</p>
+ </Panel>;
+}
+function Sessions({data}:{data:Data}){
+ const rows=data?.sessions??[];
+ return <Panel id="sessions" kicker="11 / SESSION HISTORY" title="Authorized sessions">
+  {rows.length===0?<div className="iv-empty">No published session history.<small>An absent session is not an idle session.</small></div>:<div className="iv-transactions">{rows.map((s,i)=><div key={s.id}><b>{s.state}{i===0?" · current":""}</b><span>{s.accepted==null?"accepted unavailable":s.accepted+" accepted"} · {amount(s.settledNusd,9,"USD")} settled</span><small>{s.sourceRevision?s.sourceRevision.slice(0,12):"revision unavailable"} · {iso(s.startedAt)} → {iso(s.endsAt)}</small><small>{s.classification} · published {iso(s.publishedAt)}</small></div>)}</div>}
+  {data&&data.orders.length?<details className="iv-wallets" open><summary>Paper order intents</summary><div className="iv-transactions">{data.orders.map(o=><div key={o.id}><b>{o.agent} · {o.side} · {o.state}</b><span>{o.sizeAtomic?amount(o.sizeAtomic,18,""):"—"}</span><small>{o.reason??"no refusal recorded"} · {iso(o.at)}</small></div>)}</div></details>:<p className="iv-note">No paper order intent was published for this session.</p>}
+  <p className="iv-note">A completed session stays visible after the next one opens: history is preserved outside the continuously overwritten latest-state object.</p>
+ </Panel>;
+}
 export function PublicObservatory({view}:{view:"overview"|"agents"|"economy"}){
  const r=useReading(),data=r&&r.mode!=="UNAVAILABLE"?r.data:undefined;
  const [scope,setScope]=useState<Scope>("paper");
- return <div className="iv-page"><Status r={r}/>{view==="overview"?<Overview data={data}/>:view==="agents"?<>
+ return <div className="iv-page"><Status r={r}/>{view==="overview"?<><Overview data={data}/><Runtime data={data}/><Market data={data}/><Settlement data={data}/><Sessions data={data}/></>:view==="agents"?<>
  <div className="iv-page-title"><div><span className="iv-kicker">THE FOURTH / 02</span><h1>Agent profitability</h1><p>Independent performance, attributable decisions and observed outcomes.</p></div><div className="iv-controls" role="group" aria-label="Economic scope">{(["paper","real"] as const).map(s=><button key={s} aria-pressed={scope===s} onClick={()=>setScope(s)}>{s==="paper"?"PAPER":"REAL"}</button>)}</div></div>
  <p className="iv-scope-note">{scope==="paper"?"Simulated capital and results. Not actual revenue.":"Only verified real economic evidence. Unavailable values are not zero."}</p>
  <Agents data={data} scope={scope}/><Performance data={data} scope={scope}/><Feed data={data} scope={scope}/>

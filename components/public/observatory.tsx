@@ -274,10 +274,60 @@ function Sessions({data}:{data:Data}){
   <p className="iv-note">A completed session stays visible after the next one opens: history is preserved outside the continuously overwritten latest-state object.</p>
  </Panel>;
 }
+function ScannerResearch({data}:{data:Data}){
+ const s=data?.scanner;
+ const horizon=(n:number)=>n<3600?n/60+"m":n<86400?n/3600+"h":n/86400+"d";
+ const o=s?.opportunities,m=s?.monitoring;
+ return <Panel id="scanner" kicker="13 / ONCHAIN RESEARCH · MONTRA" title="Market perception & scientific research">
+  <p className="iv-note">Read-only research on Elysium. Bounded observed evidence, not the complete market universe. Source and contract qualification remain open; no scanner candidate is authorized for execution.</p>
+  {!s||s.state==="UNAVAILABLE"?<div className="iv-empty">Scanner evidence unavailable.<small>Missing evidence does not mean zero launches or zero risk.</small></div>:<>
+   <div className="iv-metrics-grid">
+    <Metric label="Candidate / profile records" value={text(o?.records)} note="Latest retained frozen records, not global token count"/>
+    <Metric label="Distinct observed candidates" value={text(o?.assets)}/>
+    <Metric label="Watchlist at freeze" value={text(o?.frozenWatchlist)} note="Historical membership; reassessment required"/>
+    <Metric label="Qualified for research ranking" value={text(o?.qualified)} note="No qualified scanner ranks"/>
+    <Metric label="Quarantined records" value={text(o?.quarantined)}/>
+    <Metric label="Expired / archived records" value={text(o?.expired)}/>
+    <Metric label="Reassessment required" value={text(o?.reassessmentRequired)}/>
+    <Metric label="Unknown risk at freeze" value={text(o?.unknownRiskAtFreeze)}/>
+    <Metric label="Paper monitoring obligations" value={text(m?.required)} note="Aggregate only"/>
+    <Metric label="Monitoring quarantine" value={text(m?.quarantined)}/>
+    <Metric label="Monitoring evidence unavailable" value={text(m?.unavailable)}/>
+   </div>
+   <p className="iv-note">Latest frozen evidence {iso(o?.latestFrozenAt)}. {o?.truncated?"Candidate projection truncated.":""} No claims of continuous acquisition or proven strategy performance.</p>
+   <details className="iv-wallets" open><summary>Discovery and evidence freshness</summary>
+    {s.discovery.length?s.discovery.map(d=><dl key={d.finality}>
+      <Pair label={d.finality} value={d.state}/><Pair label="Capture windows" value={text(d.captures)}/>
+      <Pair label="Launch events / distinct assets" value={text(d.events)+" / "+text(d.assets)}/>
+      <Pair label="Market time" value={iso(d.marketAt)}/><Pair label="Observed at" value={iso(d.observedAt)}/>
+      <Pair label="Market age at publication" value={d.ageSeconds==null?"—":d.ageSeconds+"s"}/>
+      <Pair label="Coverage" value={d.truncated?"BOUNDED · TRUNCATED":"BOUNDED"}/>
+    </dl>):<p className="iv-note">No discovery evidence published.</p>}
+    <p className="iv-note">Finalized and sequencer observations are separate; do not sum them.</p>
+   </details>
+   <details className="iv-wallets" open><summary>Prospective outcomes</summary>
+    {s.outcomes?.horizons.length?<div className="iv-transactions">{s.outcomes.horizons.map(row=><div key={row.horizonSeconds}>
+      <b>{horizon(row.horizonSeconds)} horizon</b><span>{row.recorded} archived obligations</span>
+      <small>{row.referenceObserved} reference observations · {row.incomplete} incomplete</small>
+    </div>)}</div>:<p className="iv-note">No terminal outcomes published. Pending and unrecorded obligations are not losses.</p>}
+    <p className="iv-note">{s.outcomes?.truncated?"Bounded outcome page truncated. ":""}Reference prices are not executable paper returns; actual fills and net PnL remain in the existing paper ledger panels.</p>
+   </details>
+   <details className="iv-wallets" open><summary>Persistent knowledge / empirical reports</summary>
+    {s.reports.length?<div className="iv-transactions">{s.reports.map(report=><div key={report.reportRef}>
+      <b>{horizon(report.horizonSeconds)} · {report.sampleSize} sampled assets</b>
+      <span>{report.referenceObserved} observed · {report.primaryReferences} primary</span>
+      <small>{report.incomplete} incomplete · {report.unrecorded} unrecorded · {report.minimumSampleMet?"minimum primary count met":"minimum primary count not met"}</small>
+      <small>{iso(report.recordedAt)}</small><code>{report.reportRef}</code>
+    </div>)}</div>:<p className="iv-note">No empirical report published.</p>}
+    <p className="iv-note">Deterministic research summaries, not learned rules. Strategy promotion is blocked.</p>
+   </details>
+  </>}
+ </Panel>;
+}
 export function PublicObservatory({view}:{view:"overview"|"agents"|"economy"}){
  const r=useReading(),data=r&&r.mode!=="UNAVAILABLE"?r.data:undefined;
  const [scope,setScope]=useState<Scope>("paper");
- return <div className="iv-page"><Status r={r}/>{view==="overview"?<><Overview data={data}/><Runtime data={data}/><Market data={data}/><Settlement data={data}/><Sessions data={data}/></>:view==="agents"?<>
+ return <div className="iv-page"><Status r={r}/>{view==="overview"?<><Overview data={data}/><Runtime data={data}/><Market data={data}/><ScannerResearch data={data}/><Settlement data={data}/><Sessions data={data}/></>:view==="agents"?<>
  <div className="iv-page-title"><div><span className="iv-kicker">THE FOURTH / 02</span><h1>Agent profitability</h1><p>Independent performance, attributable decisions and observed outcomes.</p></div><div className="iv-controls" role="group" aria-label="Economic scope">{(["paper","real"] as const).map(s=><button key={s} aria-pressed={scope===s} onClick={()=>setScope(s)}>{s==="paper"?"PAPER":"REAL"}</button>)}</div></div>
  <p className="iv-scope-note">{scope==="paper"?"Simulated capital and results. Not actual revenue.":"Only verified real economic evidence. Unavailable values are not zero."}</p>
  <Agents data={data} scope={scope}/><Performance data={data} scope={scope}/><Feed data={data} scope={scope}/>

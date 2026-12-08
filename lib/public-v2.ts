@@ -445,6 +445,54 @@ const paperOrder = z.object({
   state: z.enum(["INTENT","REFUSED","FILLED","OPEN","CLOSED"]),
   pool: optional(hash), reason: optional(label), sizeAtomic: optional(positive), priceLabel: optional(label),
 }).strict();
+// SC-08: strictly bounded, aggregate research telemetry. No raw research payloads.
+const scannerHorizon = z.union([z.literal(300),z.literal(900),z.literal(3600),z.literal(21600),z.literal(86400),z.literal(604800)]);
+const scannerDiscovery = z.object({
+  finality:z.enum(["FINALIZED","SEQUENCER_HEAD"]),
+  state:z.enum(["PARTIAL","STALE","CONFLICTING","UNAVAILABLE"]),
+  captures:count.max(8).nullable(), events:count.nullable(), assets:count.nullable(),
+  marketAt:at.nullable(), observedAt:at.nullable(), ageSeconds:count.nullable(), truncated:z.boolean(),
+}).strict().refine(d=>{
+  const usable=d.state==="PARTIAL"||d.state==="STALE";
+  if(usable){
+    return d.captures!=null&&d.captures>0&&d.events!=null&&d.assets!=null&&d.assets<=d.events&&
+      d.marketAt!=null&&d.observedAt!=null&&d.ageSeconds!=null&&
+      Date.parse(d.marketAt)<=Date.parse(d.observedAt)&&(d.state==="STALE")===(d.ageSeconds>300);
+  }
+  return d.captures===null&&d.events===null&&d.assets===null&&
+    (d.marketAt===null?d.observedAt===null&&d.ageSeconds===null:
+      d.state==="CONFLICTING"&&d.observedAt!=null&&d.ageSeconds!=null&&Date.parse(d.marketAt)<=Date.parse(d.observedAt));
+});
+const scannerOpportunity = z.object({
+  records:count.min(1).max(128), assets:count.min(1), frozenWatchlist:count,
+  quarantined:count, expired:count, reassessmentRequired:count, unknownRiskAtFreeze:count,
+  qualified:z.literal(0), latestFrozenAt:at, truncated:z.boolean(),
+}).strict().refine(v=>[v.assets,v.frozenWatchlist,v.quarantined,v.expired,v.reassessmentRequired,v.unknownRiskAtFreeze].every(n=>n<=v.records));
+const scannerMonitor=z.object({required:count.max(32),quarantined:count,unavailable:count}).strict()
+  .refine(v=>v.quarantined+v.unavailable<=v.required);
+const scannerOutcomeRow=z.object({horizonSeconds:scannerHorizon,recorded:count.min(1),
+  referenceObserved:count,incomplete:count}).strict().refine(v=>v.referenceObserved+v.incomplete===v.recorded);
+const scannerOutcomes=z.object({state:z.enum(["PARTIAL","UNAVAILABLE"]),horizons:z.array(scannerOutcomeRow).max(6),
+  truncated:z.boolean(),executableReturnsAvailable:z.literal(false)}).strict()
+  .refine(v=>new Set(v.horizons.map(r=>r.horizonSeconds)).size===v.horizons.length&&
+    v.horizons.reduce((n,r)=>n+r.recorded,0)<=128&&(v.horizons.length>0)===(v.state==="PARTIAL"));
+const scannerReport=z.object({reportRef:z.string().regex(/^[a-f0-9]{64}$/),recordedAt:at,
+  horizonSeconds:scannerHorizon,sampleSize:count,referenceObserved:count,primaryReferences:count,
+  incomplete:count,unrecorded:count,minimumSampleMet:z.boolean()}).strict()
+  .refine(r=>r.primaryReferences<=r.referenceObserved&&
+    r.referenceObserved+r.incomplete+r.unrecorded===r.sampleSize&&r.minimumSampleMet===(r.primaryReferences>=10));
+const publicScanner=z.object({
+  schema:z.literal("tatd.montra.public-scanner.v1"),classification:z.literal("ENDPOINT_OBSERVATION"),
+  scope:z.literal("RESEARCH_ONLY"),chainId:z.literal(99901),venue:z.literal("MONTRA"),
+  state:z.enum(["PARTIAL","UNAVAILABLE"]),sourceQualification:z.literal("NOT_QUALIFIED"),
+  globalUniverseComplete:z.literal(false),decisionEligible:z.literal(false),strategyPromotion:z.literal("BLOCKED"),
+  discovery:z.array(scannerDiscovery).max(2),opportunities:scannerOpportunity.nullable(),
+  monitoring:scannerMonitor.nullable(),outcomes:scannerOutcomes.nullable(),reports:z.array(scannerReport).max(2),
+}).strict().refine(v=>(v.discovery.length===0||(v.discovery.length===2&&v.discovery[0].finality==="FINALIZED"&&
+  v.discovery[1].finality==="SEQUENCER_HEAD"))&&new Set(v.reports.map(r=>r.reportRef)).size===v.reports.length&&
+  (v.state==="PARTIAL")===Boolean(v.discovery.some(d=>d.state!=="UNAVAILABLE")||v.opportunities||v.monitoring||
+    v.reports.length||v.outcomes?.state==="PARTIAL"));
+
 export const publicProjection = z.object({
   version: z.literal("tatd.public-observatory.v2"),
   publishedAt: at, sourceRevision: z.string().regex(/^[a-f0-9]{40}$/),
@@ -522,6 +570,7 @@ export const publicProjection = z.object({
   }).strict()),
   sessions: z.array(sessionSummary).max(24).default([]),
   market: optional(publicMarket),
+  scanner: publicScanner.optional(),
   finance: optional(publicFinance),
   // The runtime's own financial facts, kept beside `finance` rather than folded into it: `finance`
   // answers "may a window execute", which is about the field, while this answers "what did the
@@ -530,7 +579,12 @@ export const publicProjection = z.object({
   orders: z.array(paperOrder).max(40).default([]),
 }).strict().superRefine((v, ctx) => {
   const end = Date.parse(v.publishedAt);
-  const times = [v.token?.launch?.finalizedAt,v.intelligence?.observedAt,v.treasury?.observedAt,v.treasury?.lastCompletedAt,
+  if(v.scanner?.discovery.some(d=>d.marketAt!=null&&d.ageSeconds!==(end-Date.parse(d.marketAt))/1000))
+    ctx.addIssue({code:"custom",message:"Scanner market age differs from publication"});
+  const times = [v.scanner?.opportunities?.latestFrozenAt,
+    ...(v.scanner?.discovery??[]).flatMap(d=>[d.marketAt,d.observedAt]),
+    ...(v.scanner?.reports??[]).map(r=>r.recordedAt),
+    v.token?.launch?.finalizedAt,v.intelligence?.observedAt,v.treasury?.observedAt,v.treasury?.lastCompletedAt,
     ...(v.treasury?.history??[]).flatMap(row=>[row.scheduledAt,row.evaluatedAt,row.completedAt]),
     v.session?.startedAt,v.session?.heartbeatAt,v.economy?.periodStart,v.economy?.periodEnd,
     ...v.agents.flatMap(a=>[a.lastObservedAt,...(a.paper?.history ?? []).map(p=>p.at),...(a.real?.history ?? []).map(p=>p.at)]),

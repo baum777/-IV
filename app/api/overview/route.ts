@@ -27,6 +27,18 @@ async function snapshot(): Promise<PublicReading> {
 // this route cannot be pointed anywhere. The consumer contract is unchanged — a published
 // projection is still validated, freshness-checked and classified by readHostedProjection, and a
 // successful read never upgrades a lifecycle or a session state.
+function observationHeaders(backend: string, result: PublicReading, sha256?: string): Headers {
+  const headers = new Headers({ "Cache-Control": "no-store" });
+  // Public operational evidence only; no keys, endpoints, or private paths.
+  headers.set("X-IV-Projection-Backend", backend);
+  const revision = process.env.VERCEL_GIT_COMMIT_SHA;
+  if (revision && /^[a-f0-9]{40}$/.test(revision)) headers.set("X-IV-Deployment-Revision", revision);
+  if (result.mode !== "UNAVAILABLE" && sha256 && /^[a-f0-9]{64}$/.test(sha256)) {
+    headers.set("X-IV-Projection-SHA256", sha256);
+  }
+  return headers;
+}
+
 export async function GET() {
   // A configured store credential means the connected projection is the intended source. A failure
   // is then reported as a failure; it is never silently replaced by a historical artifact.
@@ -40,7 +52,8 @@ export async function GET() {
       ? readHostedProjection(read.value, Date.now())
       : { mode: "UNAVAILABLE" as const, reason: read.reason };
     if(result.mode==="UNAVAILABLE")console.warn("[iv-projection] "+result.reason);
-    return Response.json(result, { headers: { "Cache-Control": "no-store" } });
+    return Response.json(result, { headers: observationHeaders(backend, result, read.ok ? read.sha256 : undefined) });
   }
-  return Response.json(await snapshot(), { headers: { "Cache-Control": "no-store" } });
+  const result = await snapshot();
+  return Response.json(result, { headers: observationHeaders(backend, result) });
 }

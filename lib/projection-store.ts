@@ -22,7 +22,7 @@ export const PROJECTION_PATHNAME = "observatory-v2.json";
 export const MAX_PROJECTION_BYTES = 1_000_000;
 
 export type ProjectionStoreRead =
-  | { ok: true; value: unknown }
+  | { ok: true; value: unknown; sha256: string }
   | { ok: false; reason: "MISSING" | "INVALID" | "INTERRUPTED" };
 
 /**
@@ -38,7 +38,7 @@ export function isBareObjectKey(pathname: string): boolean {
 }
 
 /** The shape this module needs from a storage read. The SDK's own result satisfies it. */
-export type StoredObject = { statusCode: number; stream: ReadableStream<Uint8Array> | null };
+export type StoredObject = { statusCode: number; stream: ReadableStream<Uint8Array> | null; expectedSha256?: string };
 
 /**
  * The transport is the only place the SDK is used, and it accepts no destination: the pathname it
@@ -102,6 +102,7 @@ async function readObject(transport:ProjectionTransport,token:string,signal:Abor
   signal.addEventListener("abort",abort,{once:true});
   const decoder = new TextDecoder("utf-8", { fatal: true });
   let body = "", size = 0;
+  const hash = createHash("sha256");
   try {
     for (;;) {
       const { done, value } = await reader.read();
@@ -113,10 +114,15 @@ async function readObject(transport:ProjectionTransport,token:string,signal:Abor
         await reader.cancel();
         return { ok: false, reason: "INVALID" };
       }
+      hash.update(value);
       body += decoder.decode(value, { stream: true });
     }
     if(signal.aborted)return {ok:false,reason:"INTERRUPTED"};
-    return { ok: true, value: JSON.parse(body + decoder.decode()) };
+    const sha256 = hash.digest("hex");
+    if (stored.expectedSha256 !== undefined && stored.expectedSha256 !== sha256) {
+      return { ok: false, reason: "INVALID" };
+    }
+    return { ok: true, value: JSON.parse(body + decoder.decode()), sha256 };
   } catch (error) {
     return { ok: false, reason: error instanceof SyntaxError || error instanceof TypeError ? "INVALID" : "INTERRUPTED" };
   } finally {
@@ -210,7 +216,12 @@ export async function readUniteraProjection(
     }
     // The existing streaming reader enforces the actual byte bound and deadline even when
     // content-length is absent or inaccurate. Never accept partial or redirected reads.
-    return { statusCode: 200, stream: response.body };
+    const expectedSha256 = response.headers.get("x-amz-meta-sha256");
+    if (!expectedSha256 || !/^[a-f0-9]{64}$/.test(expectedSha256)) {
+      void response.body.cancel().catch(() => {});
+      throw storageError("BlobPreconditionFailedError");
+    }
+    return { statusCode: 200, stream: response.body, expectedSha256 };
   };
   return readPublishedProjection(transport, accessKey);
 }

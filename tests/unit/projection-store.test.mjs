@@ -216,3 +216,59 @@ test("a stalled transport is bounded and fails closed", async()=>{
  assert.deepEqual(await read(stub),{ok:false,reason:"INTERRUPTED"});
  assert.ok(Date.now()-started<7000);
 });
+
+
+const {configuredProjectionBackend, readUniteraProjection, uniteraReadHeaders, UNITERA_PROJECTION_URL} =
+  load("../../lib/projection-store.ts");
+const readerEnv = {OBSERVATORY_V2_S3_ACCESS_KEY_ID: "fixture-access",
+  OBSERVATORY_V2_S3_SECRET_ACCESS_KEY: "fixture-secret"};
+const fixedClock = () => new Date("2026-12-09T00:00:00Z");
+
+test("UNITERA SigV4 matches an independently calculated fixed vector", () => {
+  const headers = uniteraReadHeaders("fixture-access", "fixture-secret", fixedClock());
+  assert.equal(headers["x-amz-date"], "20261209T000000Z");
+  assert.equal(headers["x-amz-content-sha256"], "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855");
+  assert.equal(headers.authorization, "AWS4-HMAC-SHA256 Credential=fixture-access/20261209/garage/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=53d339309dc7e8f41bffcbdd676aff97beab554ac27fb2551a4aee18ed38df9a");
+});
+
+test("UNITERA only performs the fixed GET and never follows redirects", async () => {
+  const calls = [];
+  const result = await readUniteraProjection(readerEnv, async (url, init) => {
+    calls.push({url, init});
+    return new Response(JSON.stringify(projection(0)));
+  }, fixedClock);
+  assert.equal(result.ok, true);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, UNITERA_PROJECTION_URL);
+  assert.equal(calls[0].url, "https://blob.uniterasystems.com/iv-public-projection/observatory-v2.json");
+  assert.equal(calls[0].init.method, "GET");
+  assert.equal(calls[0].init.redirect, "error");
+  assert.equal(calls[0].init.cache, "no-store");
+  assert.ok(calls[0].init.signal instanceof AbortSignal);
+  assert.equal(calls[0].init.body, undefined);
+});
+
+test("UNITERA distinguishes missing, denied, interrupted and oversized reads without leaking details", async () => {
+  for (const [status, reason] of [[404,"MISSING"],[403,"INVALID"],[302,"INVALID"],[503,"INTERRUPTED"],[206,"INTERRUPTED"]]) {
+    const result = await readUniteraProjection(readerEnv, async () => new Response("private provider text", {status}), fixedClock);
+    assert.deepEqual(result, {ok:false,reason});
+  }
+  const oversized = await readUniteraProjection(readerEnv, async () =>
+    new Response("{}", {headers:{"content-length": String(MAX_PROJECTION_BYTES + 1)}}), fixedClock);
+  assert.deepEqual(oversized, {ok:false,reason:"INVALID"});
+  const interrupted = await readUniteraProjection(readerEnv, async () => {throw Error("fixture-secret");}, fixedClock);
+  assert.deepEqual(interrupted, {ok:false,reason:"INTERRUPTED"});
+  assert.equal(JSON.stringify(interrupted).includes("fixture-secret"), false);
+});
+
+test("UNITERA misconfiguration fails closed and never makes an unauthenticated request", async () => {
+  const noFetch = async () => { assert.fail("unexpected network access"); };
+  assert.deepEqual(await readUniteraProjection({}, noFetch), {ok:false,reason:"MISSING"});
+  assert.deepEqual(await readUniteraProjection({OBSERVATORY_V2_S3_ACCESS_KEY_ID:"fixture-access"}, noFetch), {ok:false,reason:"INVALID"});
+  assert.equal(configuredProjectionBackend({}), "SNAPSHOT");
+  assert.equal(configuredProjectionBackend({OBSERVATORY_V2_READ_TOKEN:TOKEN}), "VERCEL_BLOB");
+  assert.equal(configuredProjectionBackend(readerEnv), "INVALID");
+  assert.equal(configuredProjectionBackend({...readerEnv, OBSERVATORY_V2_STORAGE_BACKEND:"UNITERA", OBSERVATORY_V2_READ_TOKEN:TOKEN}), "UNITERA");
+  assert.equal(configuredProjectionBackend({...readerEnv, OBSERVATORY_V2_STORAGE_BACKEND:"VERCEL_BLOB"}), "VERCEL_BLOB");
+  assert.equal(configuredProjectionBackend({OBSERVATORY_V2_STORAGE_BACKEND:"typo"}), "INVALID");
+});

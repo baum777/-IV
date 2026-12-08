@@ -15,7 +15,7 @@ export type CapabilityClass = "OBSERVED" | "QUALIFIED" | "PARTIAL" | "PLANNED";
 export const CAPABILITY_CLASS_ORDER = ["OBSERVED", "QUALIFIED", "PARTIAL", "PLANNED"] as const;
 
 export const CAPABILITY_CLASS_LABEL: Record<CapabilityClass, string> = {
-  OBSERVED: "Currently observed",
+  OBSERVED: "Observation scope",
   QUALIFIED: "Operationally qualified",
   PARTIAL: "Partially implemented",
   PLANNED: "Planned",
@@ -23,7 +23,7 @@ export const CAPABILITY_CLASS_LABEL: Record<CapabilityClass, string> = {
 
 // Compact form for the venue picker, where the full label would not fit.
 export const CAPABILITY_CLASS_SHORT: Record<CapabilityClass, string> = {
-  OBSERVED: "Observed",
+  OBSERVED: "Observation scope",
   QUALIFIED: "Qualified",
   PARTIAL: "Partial",
   PLANNED: "Planned",

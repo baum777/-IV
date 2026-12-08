@@ -137,3 +137,7 @@ body{background:#090909;color:#f4f4f4}
 @media(max-width:850px){.iv-genesis{grid-template-columns:1fr;min-height:0;gap:24px}.iv-genesis-figure svg{max-width:320px}.iv-narrative-economy{grid-template-columns:1fr}.iv-narrative-minds,.iv-proof-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.iv-genesis{padding:24px 0 36px}.iv-narrative-flow{grid-template-columns:repeat(2,minmax(0,1fr))}.iv-narrative-minds>div,.iv-proof-grid>div,.iv-narrative-flow li,.iv-narrative-allocation{padding:14px}.iv-header nav{gap:12px;font-size:12px}.iv-genesis h1{font-size:clamp(43px,11vw,65px)}.iv-genesis-figure svg{max-width:240px}}
 @media(prefers-reduced-motion:reduce){.iv-genesis-edge{animation:none}}
+
+.iv-evidence-impulse{display:inline-block;width:7px;height:7px;margin-left:10px;vertical-align:middle;border-radius:50%;background:#a7c7a0;animation:iv-evidence-received 480ms ease-out both}
+@keyframes iv-evidence-received{from{opacity:1;transform:scale(1.7);box-shadow:0 0 0 5px #a7c7a033}to{opacity:.7;transform:scale(1);box-shadow:0 0 0 0 transparent}}
+@media(prefers-reduced-motion:reduce){.iv-evidence-impulse{animation:none}}

@@ -51,7 +51,7 @@ function VenueDetail({ venue, data, current }: { venue: EcosystemVenue; data: Pu
   return <div className="iv-venue">
     <div className="iv-venue-head">
       <h3>{venue.name}</h3>
-      <span className="iv-class" data-class={venue.class}>{venue.class==="OBSERVED"&&!current?"Observation scope · not current":CAPABILITY_CLASS_LABEL[venue.class]}</span>
+      <span className="iv-class" data-class={venue.class}>{venue.class==="OBSERVED"?(current?"Current observation":"Observation scope · not current"):CAPABILITY_CLASS_LABEL[venue.class]}</span>
     </div>
     <p className="iv-venue-scope">{venue.scope}</p>
     <p className="iv-note">{current?"Published market evidence; venue-specific source times apply.":"No current venue observation verified. Any numbers below are historical published evidence."}</p><Readings readings={readVenue(venue, data)} />
@@ -65,6 +65,7 @@ function VenueDetail({ venue, data, current }: { venue: EcosystemVenue; data: Pu
 export function EcosystemExpansion({ data, current=false }: { data: PublicProjectionV2 | undefined; current?:boolean }) {
   const [selected, setSelected] = useState<string>(VENUES[0].id);
   const venue = VENUES.find((row) => row.id === selected) ?? VENUES[0];
+  const venueCurrent=(row:EcosystemVenue)=>current&&row.id==="montra"&&!!data&&Boolean(data.market?.acquisition?.laneDetail?.some(l=>l.lane==="montra_launch"&&l.state==="ACTIVE"&&l.lastAt&&Date.parse(l.lastAt)<=Date.parse(data.publishedAt)&&Date.parse(data.publishedAt)-Date.parse(l.lastAt)<=120000));
   return <>
     <p className="iv-expansion-statement">Montra is our genesis. <em>Not our boundary.</em></p>
     <p className="iv-note">Capability rings describe architecture, not current activity. One launchpad is where the intelligence starts, not what it is built to see. The map below separates observation scope from what is qualified, partially implemented or still only planned. Position is a capability horizon, never a ranking, and a planned venue carries no numbers at all.</p>
@@ -81,7 +82,7 @@ export function EcosystemExpansion({ data, current=false }: { data: PublicProjec
         <button key={row.id} aria-pressed={row.id === venue.id} data-class={row.class}
           onClick={() => setSelected(row.id)}>
           <span>{row.name}</span>
-          <small>{row.class==="OBSERVED"&&!current?"Not current":CAPABILITY_CLASS_SHORT[row.class]}</small>
+          <small>{row.class==="OBSERVED"?(venueCurrent(row)?"Current":"Not current"):CAPABILITY_CLASS_SHORT[row.class]}</small>
         </button>
       ))}
     </div>
@@ -116,7 +117,7 @@ export function EcosystemExpansion({ data, current=false }: { data: PublicProjec
           </svg>
         </svg>
       </div>
-      <VenueDetail venue={venue} data={data} current={current}/>
+      <VenueDetail venue={venue} data={data} current={venueCurrent(venue)}/>
     </div>
     <div className="iv-horizon-block">
       <h3>Evolution horizons</h3>

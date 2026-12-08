@@ -46,19 +46,19 @@ function Knowledge({data}:{data:Data}){
  <p className="iv-note">Published reflection counts and research events are not evidence of validated knowledge, strategy promotion or model training.</p>
  <div className="iv-metrics-grid"><Metric label="Predictions" value={sum("predictions")}/><Metric label="Recorded outcomes" value={sum("outcomes")}/><Metric label="Reflections" value={sum("reflections")}/><Metric label="Validated knowledge revisions" value="—" note="Dedicated producer evidence not yet exposed"/></div>
  {rows.length?<div className="iv-feed">{rows.map(e=><details key={e.id}><summary><span className="iv-event-meta">{e.agent??e.source} · {e.stage} · {iso(e.at)}</span><p>{e.summary}</p></summary><dl><Pair label="Evidence" value={e.evidence}/><Pair label="Scope" value={e.scope}/><Pair label="Record" value={e.id}/></dl></details>)}</div>:<div className="iv-empty">No published research or reflection events.</div>}
- <Link href="/research">Research evidence & methodology ↗</Link>
+ <Link href="/docs#research">Research methodology ↗</Link>
  </Panel>;
 }
-function Agents({data,scope}:{data:Data;scope:Scope}){
+function Agents({data,scope,active=false,now=0}:{data:Data;scope:Scope;active?:boolean;now?:number}){
  return <Panel id="entities" kicker="04 / INDEPENDENT COGNITIVE ENTITIES" title="The Four">
  <div className="iv-agent-grid">{identities.map(a=>{
    const row=data?.agents.find(x=>x.id===a.id), p=row?.[scope];
    return <details className="iv-agent" key={a.id} style={{borderTopColor:a.color}}>
     <summary><div className="iv-agent-top"><span className="iv-kicker">{a.id}</span><small>{row?.qualification??"UNVERIFIED"}</small></div>
-     <h3 style={{color:a.color}}>{a.name}</h3><Metric label={scope==="paper"?"Paper equity":"Real equity"} value={amount(p?.equityAtomic)}/>
+     <h3 style={{color:a.color}}>{a.name}{active&&freshAt(row?.lastObservedAt,now)&&<span key={row?.lastObservedAt} className="iv-evidence-impulse" aria-label="Recent published agent observation"/>}</h3><Metric label={scope==="paper"?"Paper equity":"Real equity"} value={amount(p?.equityAtomic)}/>
      <dl><Pair label="Realized net PnL" value={amount(p?.realizedAtomic)}/><Pair label="Return" value={pct(p?.returnBps)}/><Pair label="Fills" value={text(p?.fills)}/><Pair label="Predictions" value={text(row?.predictions)}/></dl><span className="iv-detail-label">Agent details <span aria-hidden="true">＋</span></span>
     </summary>
-    <dl className="iv-agent-details"><Pair label="Model" value={text(row?.model)}/><Pair label="Provider" value={text(row?.provider)}/><Pair label="State" value={text(row?.state)}/><Pair label="Wallet" value={<code>{text(row?.wallet)}</code>}/><Pair label="Exposure" value={amount(p?.exposureAtomic)}/><Pair label="Unrealized PnL" value={amount(p?.unrealizedAtomic)}/><Pair label="Drawdown" value={pct(p?.drawdownBps)}/><Pair label="Verified outcomes" value={text(row?.outcomes)}/><Pair label="Reflections" value={text(row?.reflections)}/><Pair label="Treasury contribution" value={amount(p?.contributionAtomic)}/><Pair label="Last observation" value={iso(row?.lastObservedAt)}/></dl>
+    <dl className="iv-agent-details"><Pair label="Model" value={text(row?.model)}/><Pair label="Provider" value={text(row?.provider)}/><Pair label="Recorded state" value={text(row?.state)}/><Pair label="Wallet" value={<code>{text(row?.wallet)}</code>}/><Pair label="Exposure" value={amount(p?.exposureAtomic)}/><Pair label="Unrealized PnL" value={amount(p?.unrealizedAtomic)}/><Pair label="Drawdown" value={pct(p?.drawdownBps)}/><Pair label="Verified outcomes" value={text(row?.outcomes)}/><Pair label="Reflections" value={text(row?.reflections)}/><Pair label="Treasury contribution" value={amount(p?.contributionAtomic)}/><Pair label="Last observation" value={iso(row?.lastObservedAt)}/></dl>
     {p?.openPositions?.length ? <div className="iv-transactions" aria-label="Open positions">
       {p.openPositions.map(position => <div key={position.id}>
         <strong>Open position</strong><code>{position.token}</code>
@@ -172,7 +172,7 @@ function Sustainability({data,connected}:{data:Data;connected:boolean}){
   <div className="iv-metrics-grid"><Metric label="35% · Liquidity budget" value={amount(s?.liquidityBudgetAtomic)} note="Allocated, not executed"/><Metric label="15% · Burn budget" value={amount(s?.burnBudgetAtomic)} note="Allocated, not executed"/><Metric label="Settled buyback volume" value={amount(s?.settledBuybackAtomic)}/><Metric label="Verified supply reduction" value={s?.ivDecimals==null?"—":amount(s.burnedIvAtomic,s.ivDecimals,"IV")}/><Metric label="Protocol-owned liquidity" value={amount(s?.protocolLiquidityValueAtomic)} note="Qualified HYPE valuation"/><Metric label="Realized LP revenue" value={amount(s?.lpRevenueAtomic)}/><Metric label="Agent profit contributions" value={amount(s?.contributionAtomic)}/><Metric label="Execution costs" value={amount(s?.executionCostAtomic)}/></div>
   <details className="iv-wallets"><summary>Public sustainability transaction register</summary>{s?.transactions.length?<div className="iv-transactions">{s.transactions.map(t=><div key={t.id}><b>{t.kind} · {t.status}</b><span>{amount(t.amountAtomic,t.decimals,t.asset)} · {iso(t.at)}</span><small>Chain {t.chainId}</small>{t.hash&&(t.explorerUrl?<a href={t.explorerUrl} target="_blank" rel="noopener noreferrer"><code>{t.hash}</code> ↗</a>:<code>{t.hash}</code>)}</div>)}</div>:<p className="iv-note">No published transaction records. No burn, buyback or liquidity execution is asserted.</p>}</details>
   <TreasuryCycle data={data?.treasury} connected={connected}/>
-  <div className="iv-health"><h3>System health</h3><dl>{healthDomains.map(domain=>{const h=data?.health.find(x=>x.domain===domain);return <Pair key={domain} label={<>{domain}{h?.note&&<small>{h.note}</small>}</>} value={<><b data-health={h?.state??"UNAVAILABLE"}>{h?.state??"UNAVAILABLE"}</b><small>{iso(h?.at)}</small></>}/>;})}</dl></div>
+  <div className="iv-health"><h3>Recorded health evidence</h3><p className="iv-note">Source-time records, not independently current subsystem states.</p><dl>{healthDomains.map(domain=>{const h=data?.health.find(x=>x.domain===domain);return <Pair key={domain} label={<>{domain}{h?.note&&<small>{h.note}</small>}</>} value={<><b data-health={h?.state??"UNAVAILABLE"}>{h?.state??"UNAVAILABLE"}</b><small>{iso(h?.at)}</small></>}/>;})}</dl></div>
  </Panel>;
 }
 // The four operational lifecycles are observed independently, so they are shown with their own
@@ -192,7 +192,7 @@ function Market({data,current=false}:{data:Data;current?:boolean}){
    <Metric label="Chain head" value={c?"Chain "+c.chainId:"—"} note={c?.height==null?"Height unavailable":"Height "+c.height}/>
    <Metric label="Finalized head" value={text(c?.finalizedHeight)} note={c?.finalizedAt?iso(c.finalizedAt):"No finalized observation"}/>
    <Metric label="Finality lag" value={c?.lagBlocks==null?"—":c.lagBlocks+" blocks"} note={text(c?.evidence)}/>
-   <Metric label="Acquisition observations" value={text(a?.observations)} note={a?a.lanes+" lanes · "+a.degradedLanes+" degraded":"Store unavailable"}/>
+   <Metric label="Acquisition observations" value={<>{text(a?.observations)}{current&&m?.observedAt&&<span key={m.observedAt} className="iv-evidence-impulse" aria-label="New published market observation"/>}</>} note={a?a.lanes+" lanes · "+a.degradedLanes+" degraded":"Store unavailable"}/>
    <Metric label="HyperCore contexts" value={text(m?.hypercore?.contexts)} note={m?.hypercore?m.hypercore.assets+" assets · "+iso(m.hypercore.observedAt):"Unavailable"}/>
   </div>
   {a&&a.kinds.length?<details className="iv-wallets"><summary>Observations by kind</summary><dl>{a.kinds.map(k=><Pair key={k.name} label={k.name} value={k.value}/>)}</dl></details>:null}
@@ -280,7 +280,7 @@ function ScannerResearch({data}:{data:Data}){
 export function PublicObservatory({view}:{view:"overview"|"agents"|"economy"|"research"}){
  const {reading:r,now}=usePublicData(),data=r&&r.mode!=="UNAVAILABLE"?r.data:undefined;
  const [scope,setScope]=useState<Scope>("paper");
- const current=marketIsCurrent(r,now),treasuryCurrent=r?.mode==="CONNECTED"&&freshAt(data?.treasury?.observedAt,now);
+ const current=marketIsCurrent(r,now),cognitionCurrent=lifecycleDisplay(r,"cognition",now)==="LIVE"&&sessionDisplay(r,now)==="ACTIVE",treasuryCurrent=r?.mode==="CONNECTED"&&freshAt(data?.treasury?.observedAt,now);
  const scopeControl=<div className="iv-controls" role="group" aria-label="Economic scope">{(["paper","real"] as const).map(s=><button key={s} aria-pressed={scope===s} onClick={()=>setScope(s)}>{s==="paper"?"PAPER":"REAL"}</button>)}</div>;
  const scopeNote=<p className="iv-scope-note">{scope==="paper"?"Simulated capital and results. Not actual revenue.":"Only verified real economic evidence. Unavailable values are not zero."} · {r?.mode==="CONNECTED"?"Published observations; inspect source times.":"No current publication; historical evidence only if available."}</p>;
  return <div className="iv-page"><Status r={r} now={now}/>{view==="overview"?<>
@@ -288,7 +288,7 @@ export function PublicObservatory({view}:{view:"overview"|"agents"|"economy"|"re
  {scopeNote}
  <nav className="iv-module-nav" aria-label="Observatory modules">{[["system-overview","01 Overview"],["entities","02 The Four"],["market","03 Markets"],["activity","04 Decisions"],["knowledge","05 Knowledge"],["capital","06 Economy"],["runtime","07 Health"]].map(([id,label])=><a key={id} href={"#"+id}>{label}</a>)}</nav>
  <div data-observatory-module="overview"><SystemOverview data={data} r={r} now={now}/></div>
- <div data-observatory-module="agents"><Agents data={data} scope={scope}/><Link className="iv-inline-link" href="/agents">Comparative performance & agent detail ↗</Link></div>
+ <div data-observatory-module="agents"><Agents data={data} scope={scope} active={cognitionCurrent} now={now}/><Link className="iv-inline-link" href="/agents">Comparative performance & agent detail ↗</Link></div>
  <div data-observatory-module="markets"><Market data={data} current={current}/><ScannerResearch data={data}/></div>
  <div data-observatory-module="decisions"><Feed data={data} scope={scope}/><Sessions data={data}/></div>
  <div data-observatory-module="knowledge"><Knowledge data={data}/></div>
@@ -296,7 +296,7 @@ export function PublicObservatory({view}:{view:"overview"|"agents"|"economy"|"re
  <div data-observatory-module="health"><Runtime data={data} r={r} now={now}/><Settlement data={data}/></div>
  </>:view==="agents"?<>
  <div className="iv-page-title"><div><span className="iv-kicker">THE FOURTH / 02</span><h1>Independent cognition</h1><p>Individual identities, performance, attributable decisions and observed outcomes.</p></div>{scopeControl}</div>
- {scopeNote}<Agents data={data} scope={scope}/><Performance data={data} scope={scope}/><Feed data={data} scope={scope}/>
+ {scopeNote}<Agents data={data} scope={scope} active={cognitionCurrent} now={now}/><Performance data={data} scope={scope}/><Feed data={data} scope={scope}/>
  </>:view==="research"?<><div className="iv-page-title"><div><span className="iv-kicker">THE FOURTH / 05</span><h1>Scientific research</h1><p>Published observations and experience, distinct from validated knowledge.</p></div></div><Knowledge data={data}/><ScannerResearch data={data}/><Link href="/desk/research" className="iv-inline-link">Historical research archive ↗</Link></>:<><div className="iv-page-title"><div><span className="iv-kicker">THE FOURTH / 06</span><h1>Ecosystem health</h1><p>Verified capital flows, reserve coverage and token sustainability.</p></div></div><Economy data={data}/><Sustainability data={data} connected={treasuryCurrent}/></>}
  <footer className="iv-page-footer"><span>READ-ONLY · {data?"Source revision "+data.sourceRevision.slice(0,12):"No v2 projection available"}</span><Link href="/docs">Methodology &amp; risks ↗</Link><Link href="/desk">Legacy evidence ↗</Link></footer>
  </div>;

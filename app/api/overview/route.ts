@@ -34,6 +34,7 @@ export async function GET() {
     const result = read.ok
       ? readHostedProjection(read.value, Date.now())
       : { mode: "UNAVAILABLE" as const, reason: read.reason };
+    if(result.mode==="UNAVAILABLE")console.warn("[iv-projection] "+result.reason);
     return Response.json(result, { headers: { "Cache-Control": "no-store" } });
   }
   return Response.json(await snapshot(), { headers: { "Cache-Control": "no-store" } });

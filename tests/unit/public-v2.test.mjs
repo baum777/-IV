@@ -5,7 +5,7 @@ import test from "node:test";
 import ts from "typescript";
 const compiled=ts.transpileModule(readFileSync(new URL("../../lib/public-v2.ts",import.meta.url),"utf8"),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}});
 const exports={};new Function("exports","require",compiled.outputText)(exports,createRequire(import.meta.url));
-const {readHostedProjection,readPublic,readPublicResponse,amount,selfSufficiency,creatorPolicy,profitPolicy}=exports;
+const {readHostedProjection,readPublic,readPublicResponse,sessionDisplay,lifecycleDisplay,marketIsCurrent,amount,selfSufficiency,creatorPolicy,profitPolicy}=exports;
 const now=Date.parse("2026-12-04T12:00:00Z");
 const at=n=>new Date(now+n).toISOString();
 const blank={version:"tatd.public-observatory.v2",publishedAt:at(0),sourceRevision:"a".repeat(40)};
@@ -32,8 +32,8 @@ test("empty, invalid, stale and historical projection behavior",()=>{
 test("active heartbeat and authorization deadline expire independently",()=>{
  const session={id:"test",mode:"PAPER_ONLY",state:"ACTIVE",startedAt:at(-60000),heartbeatAt:at(0),endsAt:at(60000)};
  assert.equal(readPublic({...blank,session},"CONNECTED",now).mode,"CONNECTED");
- assert.equal(readPublic({...blank,session},"CONNECTED",now+60000).reason,"STALE");
- assert.equal(readPublic({...blank,session:{...session,startedAt:at(-180000),heartbeatAt:at(-130000)}},"CONNECTED",now).reason,"STALE");
+ assert.equal(sessionDisplay(readPublic({...blank,session},"CONNECTED",now+60000),now+60000),"STALE");
+ assert.equal(sessionDisplay(readPublic({...blank,session:{...session,startedAt:at(-180000),heartbeatAt:at(-130000)}},"CONNECTED",now),now),"STALE");
 });
 test("rejects duplicate identities and unknown fields and preserves paper/real separation",()=>{
  const a={id:"M01",qualification:"QUALIFIED",paper:{equityAtomic:"10000000000000000000"}};
@@ -92,9 +92,9 @@ test("signed scheduled time stays distinct from a worker heartbeat and terminal 
  const session={id:"field",mode:"PAPER_ONLY",state:"NOT_YET_VALID",scheduledStartAt:at(30000),endsAt:at(90000),startedAt:null,heartbeatAt:null};
  assert.equal(readHostedProjection({...blank,session},now).data.session.state,"NOT_YET_VALID");
  assert.equal(readHostedProjection({...blank,session:{...session,state:"SCHEDULED"}},now).mode,"CONNECTED");
- assert.equal(readHostedProjection({...blank,publishedAt:at(30000),session:{...session,state:"SCHEDULED"}},now+90000).reason,"STALE");
+ assert.equal(sessionDisplay(readHostedProjection({...blank,publishedAt:at(30000),session:{...session,state:"SCHEDULED"}},now+90000),now+90000),"STALE");
  assert.equal(readPublic({...blank,session:{...session,state:"ACTIVE"}},"SNAPSHOT",now).reason,"INVALID");
- assert.equal(readHostedProjection({...blank,session:{...session,state:"FAILED"}},now).mode,"SNAPSHOT");
+ assert.equal(sessionDisplay(readHostedProjection({...blank,session:{...session,state:"FAILED"}},now),now),"HISTORICAL · FAILED");
 });
 
 test("optional intelligence funding preserves exact nano-USD and rejects unsafe claims",()=>{
@@ -134,4 +134,17 @@ test("launch evidence requires matching finalized chain and token",()=>{
  assert.equal(readPublic({...blank,token:{...token,address:"0x"+"d".repeat(40)}},"SNAPSHOT",now).reason,"INVALID");
  assert.equal(readPublic({...blank,token:{...token,launch:{...launch,chainId:999}}},"SNAPSHOT",now).reason,"INVALID");
  assert.equal(readPublic({...blank,token:{...token,launch:{...launch,finalizedAt:at(1)}}},"SNAPSHOT",now).reason,"INVALID");
+});
+
+test("fresh market and publication remain connected after terminal cognition; source time is independent",()=>{
+ const l={state:"LIVE",observedAt:at(0)},session={id:"closed",mode:"PAPER_ONLY",state:"COMPLETED"};
+ const input={...blank,session,market:{observedAt:at(0)},lifecycles:{market:l,publication:l,cognition:{state:"HISTORICAL",observedAt:at(0)},economy:{state:"WAITING",observedAt:at(0)}}};
+ const r=readHostedProjection(input,now);
+ assert.equal(r.mode,"CONNECTED");assert.equal(sessionDisplay(r,now),"HISTORICAL · COMPLETED");
+ assert.equal(marketIsCurrent(r,now),true);
+ assert.equal(marketIsCurrent(r,now+120001),false);
+ const stale=readHostedProjection({...input,market:{observedAt:at(-180000)}},now);
+ assert.equal(stale.mode,"CONNECTED");assert.equal(lifecycleDisplay(stale,"market",now),"STALE");
+ assert.equal(marketIsCurrent(stale,now),false);
+ assert.equal(lifecycleDisplay({mode:"UNAVAILABLE",reason:"INTERRUPTED"},"cognition",now),"UNAVAILABLE");
 });

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 
 import { PublicNavigation } from "@/components/public/navigation";
+import { PublicDataProvider } from "@/components/public/public-data";
 import "./globals.css";
 import "./public-v2.css";
 
@@ -32,7 +33,7 @@ const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://tatd-observatory.verc
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl),
   title: {
-    default: "THE FOURTH — Intelligence creates value. Profit sustains the token.",
+    default: "THE FOURTH — Intelligence Made Matter.",
     template: "%s · THE FOURTH",
   },
   description:
@@ -42,15 +43,15 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: "THE FOURTH Observatory",
-    title: "THE FOURTH — Intelligence creates value. Profit sustains the token.",
-    description: "Four instances. One economic system. The narrative is the invitation; the observatory is the evidence.",
+    title: "THE FOURTH — Intelligence Made Matter.",
+    description: "Four minds. One evolving economy. The narrative is the invitation; the observatory is the evidence.",
     url: appUrl,
-    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "THE FOURTH — Intelligence creates value. Profit sustains the token." }],
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "THE FOURTH — Intelligence Made Matter." }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "THE FOURTH — Intelligence creates value. Profit sustains the token.",
-    description: "Four instances. One economic system. A public read-only observatory.",
+    title: "THE FOURTH — Intelligence Made Matter.",
+    description: "Four minds. One evolving economy. A public read-only observatory.",
     images: ["/opengraph-image"],
   },
   icons: { icon: "/brand/favicon.svg" },
@@ -69,7 +70,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <body className="min-h-dvh antialiased">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-surface-raised focus:px-3 focus:py-2 focus:text-sm">Skip to content</a>
       <PublicNavigation/>
-      <main id="main" className="min-w-0 mx-auto w-full max-w-[1440px]">{children}</main>
+      <PublicDataProvider><main id="main" className="min-w-0 mx-auto w-full max-w-[1440px]">{children}</main></PublicDataProvider>
       <footer className="iv-global-footer">Experimental system · Read-only public evidence · No guaranteed returns or token-holder profit rights.</footer>
     </body>
   </html>;

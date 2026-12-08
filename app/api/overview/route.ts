@@ -1,9 +1,10 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import { MAX_PROJECTION_BYTES, readPublishedProjection } from "@/lib/projection-store";
+import { configuredProjectionBackend, MAX_PROJECTION_BYTES, readPublishedProjection, readUniteraProjection } from "@/lib/projection-store";
 import { readHostedProjection, readPublic, type PublicReading } from "@/lib/public-v2";
 
 export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
 
 // Digest-paired static artifact. The documented alternative to the connected read, and the only
 // other input this route has ever accepted. It is a local file, so it adds no network surface.
@@ -29,8 +30,12 @@ async function snapshot(): Promise<PublicReading> {
 export async function GET() {
   // A configured store credential means the connected projection is the intended source. A failure
   // is then reported as a failure; it is never silently replaced by a historical artifact.
-  if (process.env.OBSERVATORY_V2_READ_TOKEN) {
-    const read = await readPublishedProjection();
+  const backend = configuredProjectionBackend();
+  if (backend === "INVALID") {
+    return Response.json({ mode: "UNAVAILABLE", reason: "INVALID" }, { headers: { "Cache-Control": "no-store" } });
+  }
+  if (backend !== "SNAPSHOT") {
+    const read = backend === "UNITERA" ? await readUniteraProjection() : await readPublishedProjection();
     const result = read.ok
       ? readHostedProjection(read.value, Date.now())
       : { mode: "UNAVAILABLE" as const, reason: read.reason };

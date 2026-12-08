@@ -81,16 +81,27 @@ export async function readPublishedProjection(
 ): Promise<ProjectionStoreRead> {
   if (!token) return { ok: false, reason: "MISSING" };
   if (!isBareObjectKey(PROJECTION_PATHNAME)) return { ok: false, reason: "INVALID" };
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),4500);
+  let onAbort:()=>void=()=>{};
+  const deadline=new Promise<ProjectionStoreRead>(resolve=>{onAbort=()=>resolve({ok:false,reason:"INTERRUPTED"});controller.signal.addEventListener("abort",onAbort,{once:true});});
+  try{return await Promise.race([readObject(transport,token,controller.signal),deadline]);}
+  finally{clearTimeout(timer);controller.signal.removeEventListener("abort",onAbort);}
+}
+async function readObject(transport:ProjectionTransport,token:string,signal:AbortSignal):Promise<ProjectionStoreRead>{
   let stored: StoredObject | null;
   try {
     stored = await transport(PROJECTION_PATHNAME, token);
   } catch (error) {
     return { ok: false, reason: classify(error) };
   }
+  if(signal.aborted){void stored?.stream?.cancel().catch(()=>{});return {ok:false,reason:"INTERRUPTED"};}
   // Only a complete 200 carries a body. A 304, a redirect or any other status fails closed rather
   // than being followed to somewhere else.
   if (!stored || stored.statusCode !== 200 || !stored.stream) return { ok: false, reason: "MISSING" };
   const reader = stored.stream.getReader();
+  const abort=()=>{void reader.cancel().catch(()=>{});};
+  signal.addEventListener("abort",abort,{once:true});
   const decoder = new TextDecoder("utf-8", { fatal: true });
   let body = "", size = 0;
   try {
@@ -106,10 +117,12 @@ export async function readPublishedProjection(
       }
       body += decoder.decode(value, { stream: true });
     }
+    if(signal.aborted)return {ok:false,reason:"INTERRUPTED"};
     return { ok: true, value: JSON.parse(body + decoder.decode()) };
   } catch (error) {
     return { ok: false, reason: error instanceof SyntaxError || error instanceof TypeError ? "INVALID" : "INTERRUPTED" };
   } finally {
+    signal.removeEventListener("abort",abort);
     reader.releaseLock();
   }
 }

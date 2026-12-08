@@ -1,2 +1,2 @@
-import { PublicObservatory } from "@/components/public/observatory";
-export default function Page(){return <PublicObservatory view="overview"/>;}
+import { NarrativeLanding } from "@/components/public/narrative";
+export default function Page(){return <NarrativeLanding/>;}

@@ -7,7 +7,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const snapshot = await getSnapshot();
   const routes = [
     "",
+    "/observatory",
     "/agents",
+    "/desk/research",
     "/desk",
     "/desk/market",
     "/desk/memetic",
@@ -27,7 +29,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
   return [...routes, ...dynamic].map((path) => ({
     url: `${base}${path}`,
-    lastModified: new Date(snapshot.generated_at),
+    lastModified: ["/","/observatory","/agents","/economy","/research","/docs",""].includes(path) ? undefined : new Date(snapshot.generated_at),
     changeFrequency: path === "" ? "daily" : "hourly",
     priority: path === "" ? 1 : 0.7,
   }));

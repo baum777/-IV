@@ -40,7 +40,7 @@ const metric=(page:Page,label:string)=>panel(page).locator(".iv-metric").filter(
   has:page.getByText(label,{exact:true})}).locator("strong");
 async function open(page:Page,response:unknown) {
   await page.route("**/api/overview",r=>r.fulfill({json:response}));
-  await page.goto("/");
+  await page.goto("/observatory");
   await expect(panel(page)).toBeVisible();
   await page.evaluate(()=>document.fonts.ready);
 }
@@ -55,7 +55,7 @@ async function shot(page:Page,name:string) {
 test("legacy and explicit unavailable projections do not invent counts",async({page})=>{
   let data:unknown=base();
   await page.route("**/api/overview",r=>r.fulfill({json:{mode:"SNAPSHOT",data}}));
-  await page.goto("/");
+  await page.goto("/observatory");
   await expect(page.locator(".iv-status")).toContainText("SNAPSHOT");
   await expect(panel(page)).toContainText("Scanner evidence unavailable.");
   await expect(panel(page).locator(".iv-metric")).toHaveCount(0);
@@ -122,7 +122,7 @@ test("invalid authority fails closed and next valid polling response recovers",a
     if(invalid) data.scanner.decisionEligible=true;
     return r.fulfill({json:{mode:"SNAPSHOT",data}});
   });
-  await page.goto("/");
+  await page.goto("/observatory");
   await expect(page.locator(".iv-status")).toContainText("UNAVAILABLE · INVALID");
   await expect(panel(page).locator(".iv-metric")).toHaveCount(0);
   invalid=false;await page.clock.fastForward(15000);

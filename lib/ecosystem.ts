@@ -15,7 +15,7 @@ export type CapabilityClass = "OBSERVED" | "QUALIFIED" | "PARTIAL" | "PLANNED";
 export const CAPABILITY_CLASS_ORDER = ["OBSERVED", "QUALIFIED", "PARTIAL", "PLANNED"] as const;
 
 export const CAPABILITY_CLASS_LABEL: Record<CapabilityClass, string> = {
-  OBSERVED: "Currently observed",
+  OBSERVED: "Observation scope",
   QUALIFIED: "Operationally qualified",
   PARTIAL: "Partially implemented",
   PLANNED: "Planned",
@@ -23,7 +23,7 @@ export const CAPABILITY_CLASS_LABEL: Record<CapabilityClass, string> = {
 
 // Compact form for the venue picker, where the full label would not fit.
 export const CAPABILITY_CLASS_SHORT: Record<CapabilityClass, string> = {
-  OBSERVED: "Observed",
+  OBSERVED: "Observation scope",
   QUALIFIED: "Qualified",
   PARTIAL: "Partial",
   PLANNED: "Planned",
@@ -32,7 +32,7 @@ export const CAPABILITY_CLASS_SHORT: Record<CapabilityClass, string> = {
 // Shown verbatim next to the map so a reader can never mistake the ring position for a
 // performance ranking, and never reads a target as an operating capability.
 export const CAPABILITY_CLASS_DEFINITION: Record<CapabilityClass, string> = {
-  OBSERVED: "A live published observation exists for this venue now. Only observed venues display current numbers.",
+  OBSERVED: "Observation-capable scope. Current observations require a fresh published source; historical readings remain historical.",
   QUALIFIED: "Inside a controlled, independently qualification-tested operational scope. Qualification is not a field result and not a live metric.",
   PARTIAL: "Acquisition or structural integration exists; execution and field qualification are outstanding.",
   PLANNED: "Architectural target. No integration, coverage, activity or metric is asserted.",
@@ -71,7 +71,7 @@ export const VENUES: readonly EcosystemVenue[] = [
     name: "Montra launches & secondary markets",
     class: "OBSERVED",
     scope: "Montra launches on Elysium and the secondary market that forms around them. The Genesis field scope.",
-    basis: "Independent acquisition lanes observe the launch stream and the chain continuously, and finalized launch evidence is recorded in the public launch registry.",
+    basis: "The architecture includes independent launch and chain acquisition lanes. Current acquisition requires fresh public evidence.",
     boundary: "A published launch lead is sequencer evidence, not a qualified trade. Coverage is limited to what the lanes actually observe; no listing, liquidity or volume claim is made.",
     read: (market) => {
       const readings: VenueReading[] = [];
@@ -113,7 +113,7 @@ export const VENUES: readonly EcosystemVenue[] = [
     name: "HyperCore perpetual markets",
     class: "PARTIAL",
     scope: "HyperCore perpetual market data today, and perpetual execution only if it is separately qualified later.",
-    basis: "Read-only market acquisition is live: a dedicated lane observes HyperCore contexts and assets continuously alongside the chain and launch lanes.",
+    basis: "Read-only HyperCore acquisition is structurally integrated alongside chain and launch lanes; current activity requires fresh evidence.",
     boundary: "Acquisition is not execution. Live-data HyperCore paper orders remain unimplemented in the signed paired field scope, and perpetual execution is not operationally qualified. No position, funding, margin, liquidation or PnL is claimed.",
     read: (market) => {
       const readings: VenueReading[] = [];
@@ -135,7 +135,7 @@ export const VENUES: readonly EcosystemVenue[] = [
     name: "Cross-market opportunity discovery",
     class: "PARTIAL",
     scope: "Comparing observations across venues instead of inside a single one.",
-    basis: "Acquisition already runs several independent lanes, and the signed paired read scope covers one additional HyperCore read alongside the Montra scope.",
+    basis: "Several independent acquisition lanes are structurally integrated; the signed paired read scope covers an additional HyperCore read alongside Montra.",
     boundary: "A paired observation run supplies observation evidence only. No cross-market cognition, arbitrage, routing or execution is qualified.",
     read: (market) => {
       const acquisition = market.acquisition;
@@ -192,7 +192,7 @@ export const EVOLUTION_HORIZONS: readonly EvolutionHorizon[] = [
     id: "DIMENSION",
     title: "Perpetual Market Intelligence",
     class: "PARTIAL",
-    position: "HyperCore perpetual market data is already acquired. Perpetual execution stays unqualified until its own margin, funding, fee, liquidation and valuation evidence exists.",
+    position: "HyperCore perpetual market acquisition is structurally integrated. Perpetual execution stays unqualified until its own margin, funding, fee, liquidation and valuation evidence exists.",
   },
   {
     id: "CONVERGENCE",

@@ -209,3 +209,10 @@ test("an unavailable store read cannot become a live status downstream", async (
   assert.equal(asRoute.mode, "UNAVAILABLE");
   assert.equal("data" in asRoute, false, "no data may accompany an unavailable read");
 });
+
+test("a stalled transport is bounded and fails closed", async()=>{
+ const stub=transportOf(()=>new Promise(()=>{}));
+ const started=Date.now();
+ assert.deepEqual(await read(stub),{ok:false,reason:"INTERRUPTED"});
+ assert.ok(Date.now()-started<7000);
+});

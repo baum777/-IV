@@ -214,7 +214,7 @@ export default async function DocsPage() {
           <p className={mono}>THE FOURTH / Living Whitepaper / v4.0</p>
           <h1 className="mt-4 !text-[clamp(36px,6vw,74px)]">Four minds.<br/>One evolving economy.</h1>
           <p className="mt-5 max-w-[64ch] text-base text-[#ccc]">An experimental architecture for independent cognition, empirical learning and bounded economic capability.</p>
-          <div className="mt-6 flex flex-wrap gap-3"><Link href="/" className="iv-button primary">View Observatory <span aria-hidden="true">↗</span></Link><Link href="/economy" className="iv-button">Economic evidence <span aria-hidden="true">↗</span></Link></div>
+          <div className="mt-6 flex flex-wrap gap-3"><Link href="/observatory" className="iv-button primary">View Observatory <span aria-hidden="true">↗</span></Link><Link href="/economy" className="iv-button">Economic evidence <span aria-hidden="true">↗</span></Link></div>
         </div>
         <svg viewBox="0 0 240 210" fill="none" className="mx-auto w-full max-w-[220px]" aria-hidden="true">
           <path d="M120 15 220 145 20 145 120 15 120 195 220 145M20 145 120 195" stroke="#aaa" strokeWidth="1.3"/>
@@ -247,7 +247,7 @@ export default async function DocsPage() {
             <div><dt>Data mode</dt><dd>{snapshot.data_mode}</dd></div>
           </dl>
         </details>
-        <footer className="border-t border-[#383838] pt-6"><p className={mono}>Intelligence made matter.</p><p className="mt-2 text-sm text-[#b8b8b8]">Read the <Link href="/" className="underline">Observatory</Link> for current qualified evidence. $IV ownership confers no equity, treasury access or rights to agent profits.</p></footer>
+        <footer className="border-t border-[#383838] pt-6"><p className={mono}>Intelligence made matter.</p><p className="mt-2 text-sm text-[#b8b8b8]">Read the <Link href="/observatory" className="underline">Observatory</Link> for current qualified evidence. $IV ownership confers no equity, treasury access or rights to agent profits.</p></footer>
       </article>
     </div>
   </div>;

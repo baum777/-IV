@@ -620,8 +620,6 @@ export const publicProjection = z.object({
   if (cognition && cognition.state==="HISTORICAL" &&
       s && !["EXPIRED","COMPLETED","FAILED","ABORTED","OFFLINE","STANDBY"].includes(s.state))
     ctx.addIssue({code:"custom",message:"Historical cognition requires a terminal session"});
-  if (v.lifecycles?.publication.state==="LIVE" && end-Date.parse(v.publishedAt)>120000)
-    ctx.addIssue({code:"custom",message:"A publication lifecycle cannot be live when stale"});
   if (v.economy && Date.parse(v.economy.periodStart)>=Date.parse(v.economy.periodEnd))
     ctx.addIssue({code:"custom",message:"Invalid accounting period"});
   const unique=(items:string[])=>new Set(items).size===items.length;
@@ -640,23 +638,44 @@ export type PublicReading = {mode:"CONNECTED"|"SNAPSHOT"; data:PublicProjectionV
 export function readPublic(raw:unknown, mode:"CONNECTED"|"SNAPSHOT", now:number):PublicReading {
   const parsed=publicProjection.safeParse(raw);
   if (!parsed.success) return {mode:"UNAVAILABLE",reason:"INVALID"};
-  const data=parsed.data, s=data.session, published=Date.parse(data.publishedAt);
+  const data=parsed.data, published=Date.parse(data.publishedAt);
   if (published>now+5000) return {mode:"UNAVAILABLE",reason:"INVALID"};
-  if (mode==="CONNECTED" && (now-published>120000 || s && (
-    ["ACTIVE","DEGRADED","WAITING_FOR_RECEIPT"].includes(s.state) &&
-      (now-Date.parse(s.heartbeatAt!)>120000 || now>=Date.parse(s.endsAt!)) ||
-    ["NOT_YET_VALID","READY","SCHEDULED"].includes(s.state) && now>=Date.parse(s.endsAt!))))
-    return {mode:"UNAVAILABLE",reason:"STALE"};
+  if (mode==="CONNECTED" && now-published>120000) return {mode:"UNAVAILABLE",reason:"STALE"};
   return {mode,data};
 }
 export function readHostedProjection(raw:unknown, now:number):PublicReading {
-  const live = readPublic(raw, "CONNECTED", now);
-  const snapshot = live.mode === "UNAVAILABLE" && live.reason === "STALE" ? readPublic(raw, "SNAPSHOT", now) : live;
-  if (snapshot.mode !== "UNAVAILABLE" && snapshot.data.session &&
-      ["EXPIRED", "COMPLETED", "FAILED", "ABORTED"].includes(snapshot.data.session.state)) {
-    return {mode:"SNAPSHOT", data:snapshot.data};
+  const live=readPublic(raw,"CONNECTED",now);
+  if(live.mode==="UNAVAILABLE"&&live.reason==="STALE"){
+    const historical=readPublic(raw,"SNAPSHOT",now);
+    if(historical.mode!=="UNAVAILABLE"&&historical.data.session&&["EXPIRED","COMPLETED","FAILED","ABORTED"].includes(historical.data.session.state))return historical;
   }
   return live;
+}
+export function freshAt(at:string|null|undefined,now:number):boolean{
+  const time=Date.parse(at??"");
+  return Number.isFinite(time)&&time<=now+5000&&now-time<=120000;
+}
+export function sessionDisplay(r:PublicReading|null,now:number):string{
+ const s=r&&r.mode!=="UNAVAILABLE"?r.data.session:undefined;
+ if(!s)return "UNVERIFIED";
+ if(r?.mode==="SNAPSHOT"||["EXPIRED","COMPLETED","FAILED","ABORTED","OFFLINE"].includes(s.state))return "HISTORICAL · "+s.state;
+ if(["ACTIVE","DEGRADED","WAITING_FOR_RECEIPT"].includes(s.state)&&(!freshAt(s.heartbeatAt,now)||now>=Date.parse(s.endsAt??"")))return "STALE";
+ if(["NOT_YET_VALID","READY","SCHEDULED"].includes(s.state)&&now>=Date.parse(s.endsAt??""))return "STALE";
+ return s.state;
+}
+type LifecycleKey="market"|"cognition"|"economy"|"publication"|"decision"|"knowledge"|"finance";
+export function lifecycleDisplay(r:PublicReading|null,key:LifecycleKey,now:number):string{
+ if(!r||r.mode==="UNAVAILABLE")return key==="publication"&&r?.mode==="UNAVAILABLE"?r.reason:"UNAVAILABLE";
+ const l=r.data.lifecycles?.[key];
+ if(!l)return "UNVERIFIED";
+ if(r.mode==="SNAPSHOT")return "HISTORICAL · "+l.state;
+ if(!freshAt(l.observedAt,now))return "STALE";
+ if(key==="cognition"&&l.state==="LIVE"&&!["ACTIVE","DEGRADED","WAITING_FOR_RECEIPT"].includes(sessionDisplay(r,now)))return "STALE";
+ if(key==="market"&&l.state==="LIVE"&&!freshAt(r.data.market?.observedAt,now))return "STALE";
+ return l.state;
+}
+export function marketIsCurrent(r:PublicReading|null,now:number):boolean{
+ return r?.mode==="CONNECTED"&&freshAt(r.data.publishedAt,now)&&lifecycleDisplay(r,"market",now)==="LIVE"&&freshAt(r.data.market?.observedAt,now);
 }
 export function readPublicResponse(raw:unknown, now:number):PublicReading {
   const r=z.discriminatedUnion("mode",[

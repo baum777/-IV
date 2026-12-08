@@ -1,11 +1,13 @@
 import {expect,test} from "@playwright/test";
-const routes=["/","/agents","/economy","/desk","/desk/decisions","/desk/ecosystem","/desk/market","/desk/memetic","/desk/positions","/docs","/explorer","/research","/system","/treasury"];
+const routes=["/","/observatory","/desk/research","/agents","/economy","/desk","/desk/decisions","/desk/ecosystem","/desk/market","/desk/memetic","/desk/positions","/docs","/explorer","/research","/system","/treasury"];
 test("primary navigation, eight components and no fabricated data",async({page})=>{
  await page.route("**/api/overview",r=>r.fulfill({json:{mode:"UNAVAILABLE",reason:"MISSING"}}));
  await page.goto("/");
- await expect(page.getByRole("heading",{level:1})).toContainText("Intelligence creates value.");
+ await expect(page.getByRole("heading",{level:1})).toContainText(/Intelligence\s*Made Matter\./);
  await expect(page.locator("#identity")).toBeVisible();await expect(page.locator("#flywheel")).toBeVisible();
  await expect(page.locator(".iv-status")).toContainText("UNAVAILABLE");
+ await page.getByRole("navigation",{name:"Main navigation"}).getByRole("link",{name:"Observatory",exact:true}).click();
+ await expect(page.locator("[data-observatory-module]")).toHaveCount(7);
  await page.getByRole("navigation",{name:"Main navigation"}).getByRole("link",{name:"Agents"}).click();
  for(const id of ["entities","performance","activity"])await expect(page.locator("#"+id)).toBeVisible();
  await expect(page.getByText("No verified time series for this selection.")).toBeVisible();
@@ -35,7 +37,7 @@ test("expansion states the genesis boundary and publishes no metric without evid
  // Each venue button also carries its capability stage, so the name is matched as a substring.
  for(const name of venues)await expect(picker.getByRole("button",{name})).toBeVisible();
  // Every stage is labelled, and no venue may show a number while the projection is missing.
- for(const stage of ["Currently observed","Operationally qualified","Partially implemented","Planned"])
+ for(const stage of ["Observation scope","Operationally qualified","Partially implemented","Planned"])
   await expect(expansion.locator(".iv-class").filter({hasText:stage}).first()).toBeVisible();
  const empty="No current published observation for this venue. Qualification and intent are not metrics.";
  await expect(expansion.getByText(empty)).toBeVisible();

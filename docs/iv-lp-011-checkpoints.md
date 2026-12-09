@@ -1,6 +1,6 @@
 # IV-LP-011 / Living Economy — checkpoint ledger
 
-Status: PHASE_8_TARGETED_BROWSER_QUALIFIED / FULL_BROWSER_REGRESSION_PENDING / NOT_RELEASE_QUALIFIED
+Status: PHASE_9_TARGETED_CLOSURE_QUALIFIED / SC08_FIXTURE_AND_PRODUCTION_DEMO_REMOVAL_PENDING / NOT_RELEASE_QUALIFIED
 Phase 6 production baseline: 19f49fd2d13ad61454dc33f5611c1263c045fc40
 Phase 6 reviewed code/test candidate: 9b995f9b3498fb095c6753722fa564c1b9d1095f
 Phase 8 production baseline: 7c7707ad448173a36f749e5cf29298b85891e0f5. Production baseline 10/20. Remediation candidate 2e613c0c0fb7cdcf274391fd99a0fb62ed064032: 13/20 after targeted browser requalification. The three newly checked gates apply only to the candidate; not yet production. Full browser regression and final release gates remain open.
@@ -33,12 +33,12 @@ Do not check a box solely because code exists. Pending gates need tests/readback
 
 ### Epistemic
 - [x] Liveness independent per domain — the actual Living Economy browser regression passed independent market/cognition/knowledge/finance status assertions in desktop and mobile profiles on the exact production application tree (phase 8 build bcd54180).
-- [ ] Duplicate events do not produce duplicate impulses — candidate intake, motion planner and renderer deduplication unit-tested; isolated DOM lifecycle checks pass; authentic-source and full page integration pending (#15/#17)
+- [x] Duplicate events do not produce duplicate impulses — candidate-only: actual Chromium test of intake, native SHA-256 verified batch, planner and DOM renderer passed in both profiles; repeat, outage, backfill, reconnect and cleanup covered. Test-only inputs, not an active L2 source (#15/#17).
 - [x] No automatic replay substitution offline — actual browser playback availability test passed in both profiles; offline policy walkthrough remains static except explicit interaction, and historical snapshot never starts L1/L2. No replay-to-current conversion (#15/#16).
 - [x] Invalid and stale evidence handled correctly — canonical public-v2 browser regression passed in both profiles with independent stale knowledge and invalid projection rejection; static policy retained (#15).
 
 ### Interaction
-- [ ] System Explorer fully operable — native buttons, five views and explicit policy walkthrough implemented; browser qualification pending (#14)
+- [x] System Explorer fully operable — all five views and five walkthroughs keyboard-tested in desktop/mobile profiles; selection continuity regression passes (#14).
 - [x] Evidence Inspector shows provenance — candidate-only: actual published record selection, source revision/scope and agent filtering regression passes in both profiles. No event-level signature or causal lineage inferred (#14).
 - [x] Reduced motion and keyboard operation — candidate-only: explicit reduced-motion policy overlay gate and keyboard explorer tests pass in both browser profiles (#13/#14).
 - [x] No horizontal overflow at 320px — actual whole-page and scene scrollWidth checks passed at 320px in both Playwright profiles (#14).
@@ -46,14 +46,14 @@ Do not check a box solely because code exists. Pending gates need tests/readback
 ### Technical
 - [x] Policy values from canonical source — new scene imports public-v2.ts policy arrays, totals derived; compared with repository policy snapshot; no changes to policy.
 - [x] No runtime or authority change — exact GitHub compare at 09178d0: six files confined to frontend, tests, docs and branch-only CI; no runtime, financial authority, wallet or policy file changed (#18). Revalidate at final release.
-- [ ] No idle rendering loops — finite WAAPI renderer has no idle render loop; replay timer runs only during explicit visible playback; isolated browser cleanup passed, full landing-page measurement pending (#13)
-- [ ] Performance and browser regression measured — not executed (#18)
+- [x] No idle rendering loops — scoped Living Economy: five idle samples per profile show zero running animations and zero inserted motion nodes; finite walkthrough settles; existing data clock is separate. Source review confirms no idle animation scheduler in new renderer (#13).
+- [ ] Performance and browser regression measured — actual scoped frame timings obtained; desktop p95 exceeds 16.7ms on cloud worker. Full suite requires actual SC08 producer fixture; no final performance qualification (#18).
 
 ### Release
-- [ ] No synthetic demo telemetry in production — synthetic records confined to Playwright route fixtures; final bundle audit pending (#18)
+- [ ] No synthetic demo telemetry in production — FAIL on main 35ba3fe: public/data/snapshot.json explicitly SYNTHETIC_DEMO and legacy API serves it. Candidate moved identical blob into tests/fixtures, rejects unqualified legacy data; preview readback and tests pass. Production removal not authorized/performed (#18).
 - [x] L1 and L2 independently qualified or clearly inactive — actual production SSR contains both inactive states, no replay controls or motion markers, UNITERA response is historical and has zero stage/evidence-eligible events (#16/#17). This is inactive-state qualification, not active playback.
-- [ ] Evidence-bound release report — this is preliminary, final report pending (#18)
-- [ ] Owner review prepared — final review pending (#18)
+- [x] Evidence-bound release report — phase 9 revision-bound NO-GO report below, including failures, corrections, scope and remaining blockers (#18).
+- [x] Owner review prepared — phase 9 handoff below; owner approval and merge are not implied (#18).
 
 ## Evidence and limits
 Phase 1 integrated code and ledger previews are READY. Phase 2 integrated UI commit f2cf7f60 is READY on Vercel (deployment dpl_Gh48hP4agAAxGSPua7ro3avvTnqZ). Vercel reports build readiness only; no rendered browser or performance qualification claimed. No production promotion, runtime activation, policy adoption, real settlement or economic result claimed.
@@ -153,3 +153,34 @@ Phase 1 integrated code and ledger previews are READY. Phase 2 integrated UI com
 ### Phase 8 remediation requalification
 - Diagnostic revision b1647f14ae0a7c63335979f0b81aa940fe35af20 completed targeted Playwright **20 passed / 0 failed / 0 skipped**, 34.7s. Logs show IV_TARGETED_BROWSER_PASS and subsequent repositorywide Playwright command start. Chromium 133.0.6943.0. [Run](https://vercel.com/forgedfromwood/tatd-observatory/22Medj32PnMziSFaQedLBWHFVUSW). Both profiles passed all three previously failing cases without test modification. Application component blob 9bc42c67fd13b63d540ddee92343be07e6c744c4 identical to work branch 2e613c0c0fb7cdcf274391fd99a0fb62ed064032; the diagnostic differences are test infrastructure, not application code.
 - Candidate 2e613c0 Vercel normal preview READY ([preview](https://tatd-observatory-ov04ylyp6-forgedfromwood.vercel.app/#flywheel)). Candidate formal checklist advances to **13/20** (production remains 10/20); static architecture, inspector provenance, reduced-motion/keyboard combined gate added. Full repositorywide browser regression not yet complete at this observation. No full WCAG compliance, FPS or release verdict claimed. No merge or production promotion.
+
+
+## Phase 9 — System closure / owner review, 2026-12-09
+### Baseline and actual results
+- Reconciled main 35ba3fe2ded25ce1646c487b499f788be6913c6f (merged PRs #23–#25 and treasury changes); production deployment dpl_2bH8vPFgiNGFZ8JbpDrJ9aRhqsZd READY, 89/89 unit tests, 0 failures/skips. UNITERA GET /api/overview HTTP 200, CONNECTED publication 2026-12-09T06:34:58.000Z from 5ff2d5489b068e3c150c77b2d4442ab0ee6abb0b, session EXPIRED, seven OBSERVED/PAPER/DECISION and three VERIFIED/PAPER/OUTCOME records. Neither L1 nor L2 active or eligible under current contract.
+- Phase 8 full suite on b1647f14 completed 94 passed / 2 failed (1.7m). Both failures: actual local Python cross-contract fixture test requires SC08_FIXTURE, absent in scrubbed environment. Source is private producer 233a31445b713f1ff3c69c7eecd2faf98b8ed831, docs/ONCHAIN_SCANNER_PHASE8.md and tests/test_onchain_public.py. No substitution, publication or skipping of the actual mandatory check in the local full suite. Separate diagnostic explicitly excludes only these two cases; do not call it full regression.
+- Main unexpectedly contains both guarded diagnostic build scripts through merges. Candidate restores normal Vercel build command; scripts remain inert unless deliberately invoked on their diagnostic refs. No production configuration change in this phase.
+### Phase 9 defects and corrections
+- Inspector record selection now bound to projection revision, reading mode and complete record fingerprint; invalid or missing selection cleared, no silent reappearance after interruption/replacement. Regression passes both profiles.
+- Initial expanded browser suite d1edecc: 26/28; two failed because blob import attempted under actual production CSP. Test-only intercepted localhost document fixes harness without changing production CSP.
+- Production audit discovered old bundled asset public/data/snapshot.json (Git blob 7c0e7f2f07ceff6ac2080c9905f57a8f84ad07b0), explicitly SYNTHETIC_DEMO dated 2026-11-24, publicly accessible and consumed by legacy /api/public endpoints. Events=18, decisions=4, research runs=3. This is separate from UNITERA V2. Candidate moves exact unchanged blob to tests/fixtures/legacy-synthetic-demo.json, redirects seven contract tests to that path without weakening assertions, and rejects legacy inputs unless schema 1.0, SNAPSHOT, RUNTIME top-level and overview, PAPER and every event RUNTIME/PAPER. Missing/rejected errors are sanitized. This classification guard is not independent source attestation. Legacy runtime-class archive remains supported; absent snapshot returns null metrics and empty arrays.
+- Candidate d3f45df158cd45b1b7c659976df5c8aec02ba89b, preview READY, 91/91 unit tests (0 failed/skipped), Next build/type validation. Actual preview readback /data/snapshot.json and /tests/fixtures/legacy-synthetic-demo.json HTTP 404; /api/public/{system,events,agents,overview,decisions,research/runs} HTTP 200 UNAVAILABLE, empty records/null capital as applicable; /api/overview HTTP 200 UNITERA CONNECTED, EXPIRED, 10 events. No production promotion performed; old production demo remains until separate owner authorization and readback.
+- Diagnostic 592bfd3b7092d94a9e107211c9794c37023c9da7 matches candidate component, legacy loader, closure tests, legacy tests, contract tests and fixture Git blobs. Actual Chromium 133.0.6943.0 targeted run **30/30 PASS**, 49.2s. Test-only native WebCrypto, actual modules and SVG renderer; dedup and reconnect baseline, all views and walkthroughs, selection identity, idle and legacy endpoints verified in both profiles. No live event source activated. Scoped repository run of 104 cases started; two producer-fixture cases explicitly excluded; result pending at observation.
+- Single-worker frame sample during finite Genesis walkthrough: desktop 1440x900 43 frames, mean 28.2909ms, p95 33.4ms, max 83.4ms; mobile 390x844 73 frames, mean 16.6658ms, p95 16.8ms, max 16.8ms. Both idle samples [0,0,0,0,0], inserted motion elements zero, running animations after completion zero. Desktop does not meet 16.7ms target in this cloud sample. Not device/GPU throughput, WCAG certification or final performance pass.
+### Owner handoff
+Formal checklist **18/20** on reviewed candidate, including preparation of this blocked release report and owner review. Remaining: (1) performance and full browser regression, (2) removal of synthetic production telemetry after explicitly approved deployment. The candidate's legacy remediation is verified in preview, not production. Full application release verdict remains NO-GO.
+- Review exact candidate d3f45df and the documentation-only follow-up. Approve only the scoped frontend correction separately if desired; no trading/runtime/policy/financial authority changes. Full release approval requires actual producer-fixture tests, representative performance validation, visual/accessibility review and post-promotion readback. Do not treat checklist count as an authorization.
+- For local SC08 closure use the documented exact producer revision in an isolated worktree with its qualified Python environment. From producer TATD directory (do not use a running runtime DB), generate a temporary local fixture:
+```bash
+export SC08_FIXTURE="$(mktemp /var/tmp/iv-sc08-XXXXXX.json)"
+PYTHONPATH=.:tests python - <<'PY'
+import os, json
+from pathlib import Path
+from test_onchain_public import synthetic, T0, public, v2
+p={"version":v2.VERSION,"publishedAt":public.utc(T0),"sourceRevision":"a"*40,"agents":[],"scanner":synthetic()}
+v2.validate(p)
+Path(os.environ["SC08_FIXTURE"]).write_text(json.dumps(p))
+PY
+```
+Then use a clean checkout of this frontend candidate and run `SC08_FIXTURE="$SC08_FIXTURE" bash scripts/qualify-iv-lp-011.sh`. The updated runner fails early without the actual file, records/checks its digest and runs the full unfiltered browser suite. No fixture upload or publication; retain evidence locally. Exact producer source inspected, fixture not generated in this session because private repository checkout/Python dependencies are unavailable here.
+- Evidence: [production](https://vercel.com/forgedfromwood/tatd-observatory/2bH8vPFgiNGFZ8JbpDrJ9aRhqsZd), [normal preview](https://vercel.com/forgedfromwood/tatd-observatory/3vw3J5ca9yY4Unf64bWEVmqEA9US), [phase 8 full browser](https://vercel.com/forgedfromwood/tatd-observatory/22Medj32PnMziSFaQedLBWHFVUSW), [phase 9 browser](https://vercel.com/forgedfromwood/tatd-observatory/89qp7V5Dn5Fbg4HkPB21yTZDFoYs).

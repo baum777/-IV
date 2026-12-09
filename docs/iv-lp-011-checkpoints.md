@@ -184,3 +184,6 @@ PY
 ```
 Then use a clean checkout of this frontend candidate and run `SC08_FIXTURE="$SC08_FIXTURE" bash scripts/qualify-iv-lp-011.sh`. The updated runner fails early without the actual file, records/checks its digest and runs the full unfiltered browser suite. No fixture upload or publication; retain evidence locally. Exact producer source inspected, fixture not generated in this session because private repository checkout/Python dependencies are unavailable here.
 - Evidence: [production](https://vercel.com/forgedfromwood/tatd-observatory/2bH8vPFgiNGFZ8JbpDrJ9aRhqsZd), [normal preview](https://vercel.com/forgedfromwood/tatd-observatory/3vw3J5ca9yY4Unf64bWEVmqEA9US), [phase 8 full browser](https://vercel.com/forgedfromwood/tatd-observatory/22Medj32PnMziSFaQedLBWHFVUSW), [phase 9 browser](https://vercel.com/forgedfromwood/tatd-observatory/89qp7V5Dn5Fbg4HkPB21yTZDFoYs).
+
+### Final scoped regression result
+Diagnostic deployment 89qp7V5Dn5Fbg4HkPB21yTZDFoYs READY; logs show **104 passed (1.3m)**, IV_SCOPED_REGRESSION_PASS and IV_FULL_BROWSER_BLOCKED_SC08_FIXTURE. The 104 cases are all browser cases except the two actual Python producer-fixture checks (full denominator 106). No full-suite PASS. Candidate checklist stays 18/20. Owner review prepared in draft PR #26; production remains 35ba3fe and no promotion authorized.

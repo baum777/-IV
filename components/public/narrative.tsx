@@ -3,6 +3,7 @@ import Link from "next/link";
 import {creatorPolicy,profitPolicy,identities,marketIsCurrent,lifecycleDisplay} from "@/lib/public-v2";
 import {usePublicData} from "./public-data";
 import {EcosystemExpansion,SustainabilityChain} from "./ecosystem";
+import {LivingEconomy} from "./living-economy";
 import type {ReactNode} from "react";
 function Section({id,n,title,children}:{id:string;n:string;title:string;children:ReactNode}){
  return <section id={id} className="iv-narrative-section" aria-labelledby={id+"-title"}><div className="iv-kicker">{n}</div><h2 id={id+"-title"}>{title}</h2>{children}</section>;
@@ -45,6 +46,7 @@ export function NarrativeLanding(){
  </Section>
  <Section id="flywheel" n="04 / ECONOMIC METABOLISM · TARGET POLICY" title="A conditional economic flywheel.">
  <p>Two separate flows: settled creator revenue may fund operations; only qualified realized external net profit may enter the sustainability mechanism.</p>
+ <LivingEconomy reading={r} now={now}/>
  <div className="iv-narrative-economy"><Allocation title="01 / Eligible creator revenue" items={creatorPolicy} note="Proposed nominal total trading fee: 5%. The fee is not identical to eligible creator revenue."/><Allocation title="02 / Eligible external net profit" items={profitPolicy} note="After costs, prior losses, high-water mark, obligations and reserve checks. Paper PnL never qualifies."/></div>
  <div className="iv-sustain-hero"><strong>50<span>%</span></strong><div><h3>Conditional $IV sustainability</h3><p>35% buyback and liquidity; 15% buyback and verified burn. 90-day operating reserve target. Three-hour treasury evaluation is not execution or a holder entitlement.</p></div></div>
  <SustainabilityChain/>

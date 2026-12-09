@@ -51,6 +51,9 @@ export function TreasuryCycle({data,connected}:{data:Treasury;connected:boolean}
         <Row name="Treasury native HYPE" value={amount(capital?.nativeBalanceAtomic)}/>
         <Row name="Protected reserve" value={amount(capital?.protectedReserveAtomic)}/>
         <Row name="Reserve coverage" value={capital?.reserveDays==null?"—":capital.reserveDays.toFixed(1)+" days"}/>
+        <Row name="90-day reserve requirement" value={amount(capital?.reserveRequiredAtomic)}/>
+        <Row name="Reserve funding shortfall" value={amount(capital?.reserveShortfallAtomic)}/>
+        <Row name="Sustainability reserve dependency" value={capital?.sustainabilityReserveDependent===false?"Independent of reserve coverage":capital?.sustainabilityReserveDependent===true?"Reserve-dependent (reported)":"—"}/>
         <Row name="Available liquidity budget" value={amount(capital?.liquidityBudgetAtomic)}/>
         <Row name="Available burn budget" value={amount(capital?.burnBudgetAtomic)}/>
         <Row name="Reserved for execution" value={amount(capital?.reservedAtomic)}/>

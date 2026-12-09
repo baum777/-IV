@@ -75,6 +75,8 @@ const treasuryCycle = z.object({
   lastOutcome:optional(terminalCycleState), completed:optional(count), deferred:optional(count), blocked:optional(count),
   capital:optional(z.object({asset:nativeHype,decimals:z.literal(18),nativeBalanceAtomic:optional(positive),
     protectedReserveAtomic:optional(positive),reserveDays:optional(z.number().finite().nonnegative().max(100000)),
+    reserveRequiredAtomic:optional(positive),reserveShortfallAtomic:optional(positive),
+    sustainabilityReserveDependent:optional(z.boolean()),
     liquidityBudgetAtomic:optional(positive),burnBudgetAtomic:optional(positive),reservedAtomic:optional(positive),
     pendingAtomic:optional(positive),carryLiquidityAtomic:optional(positive),carryBurnAtomic:optional(positive)}).strict()),
   lifetime:optional(z.object({asset:nativeHype,decimals:z.literal(18),contributionAtomic:optional(positive),
@@ -88,6 +90,8 @@ const treasuryCycle = z.object({
     (v.schedule==="CURRENT" && (next===null || next<=observed || next-observed>10800000 || v.state==="DISABLED")) ||
     (v.scope==="PAPER"&&(v.capital?.nativeBalanceAtomic!=null||v.history.some(row=>row.transactions.length>0||row.evidence==="VERIFIED"))) ||
     (v.scope==="REAL"&&v.history.some(row=>row.evidence==="SIMULATED")) ||
+    (v.capital?.reserveRequiredAtomic!=null && v.capital.reserveShortfallAtomic!=null &&
+      BigInt(v.capital.reserveShortfallAtomic)>BigInt(v.capital.reserveRequiredAtomic)) ||
     new Set(v.history.map(row=>row.id)).size!==v.history.length ||
     (v.completed!=null&&v.deferred!=null&&v.blocked!=null&&v.deferred+v.blocked>v.completed))
     ctx.addIssue({code:"custom",message:"Invalid scoped Treasury schedule or evidence"});

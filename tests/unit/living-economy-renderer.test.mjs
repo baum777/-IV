@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
-import {verifyVisualRecording,createReplay,replayCommand,replayFrame,seekReplay,setReplaySpeed,isVisualImpulse,createMotionState,currentMotionFrame} from "../../lib/living-economy-playback.mjs";
+import {verifyVisualRecording,createReplay,replayCommand,replayFrame,seekReplay,setReplaySpeed,isVisualImpulse,isVerifiedVisualRecording,createMotionState,currentMotionFrame} from "../../lib/living-economy-playback.mjs";
 import {createMotionRenderer} from "../../lib/living-economy-renderer.mjs";
 const t="2026-12-09T04:30:00.000Z",rev="a".repeat(40);
 const base=Date.parse(t)-10000;
@@ -52,4 +52,13 @@ test("current renderer rejects replay and prevents ID reuse even with a new comm
  const current=()=>currentMotionFrame(createMotionState(),r,[c],{cognition:{status:"CURRENT"}},Date.parse(t),()=>true).impulses;
  const {renderer}=harness("CURRENT");renderer.setEnvironment(environment);assert.equal(renderer.submit(await replayCommands(1)),0);
  assert.equal(renderer.submit(current()),1);renderer.clear();assert.equal(renderer.submit(current()),0);
+});
+
+test("mode guard admits only exact verified recording object and correct kind",async()=>{
+ const replay=await record([event(0)]),batch=await record([event(0)],"CURRENT_BATCH");
+ assert.equal(isVerifiedVisualRecording(replay,"REPLAY"),true);
+ assert.equal(isVerifiedVisualRecording(batch,"CURRENT_BATCH"),true);
+ assert.equal(isVerifiedVisualRecording(replay,"CURRENT_BATCH"),false);
+ assert.equal(isVerifiedVisualRecording({...batch},"CURRENT_BATCH"),false);
+ assert.equal(isVerifiedVisualRecording(null,"CURRENT_BATCH"),false);
 });

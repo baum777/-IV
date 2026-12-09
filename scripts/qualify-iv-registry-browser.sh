@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Isolated qualification only. Do not merge this diagnostic build command into main.
 set -euo pipefail
-if [[ "${VERCEL_ENV:-}" != preview || "${VERCEL_GIT_COMMIT_REF:-}" != "qualification/iv-lp-011-registry-browser-20261209" ]]; then
+if [[ "${VERCEL_ENV:-}" != preview || "${VERCEL_GIT_COMMIT_REF:-}" != "qualification/iv-lp-011-closure-final-20261209" ]]; then
  echo IV_REGISTRY_BROWSER_NOT_REQUESTED
  exit 0
 fi
@@ -28,8 +28,11 @@ env -i PATH="$PATH" HOME="$HOME" CI=true NEXT_TELEMETRY_DISABLED=1 OBSERVATORY_V
  if grep "not found" "$work/ldd.txt"; then exit 3; fi
  "$CHROME_PATH" --version
  echo IV_BROWSER_EXECUTABLE_READY
- timeout 240s npm run test:e2e -- living-economy.spec.ts living-economy-renderer.spec.ts --workers=2
+ timeout 240s npm run test:e2e -- living-economy.spec.ts living-economy-renderer.spec.ts living-economy-closure.spec.ts --workers=1
  echo IV_TARGETED_BROWSER_PASS
- timeout 300s npm run test:e2e -- --workers=2
- echo IV_FULL_BROWSER_PASS
+ # Explicit partial regression only. SC08 fixture is never substituted or marked PASS.
+ echo IV_SCOPED_REGRESSION_BEGIN
+ timeout 300s npm run test:e2e -- --workers=2 --grep-invert "actual local Python cross-contract fixture reaches the browser"
+ echo IV_SCOPED_REGRESSION_PASS
+ echo IV_FULL_BROWSER_BLOCKED_SC08_FIXTURE
 '

@@ -25,3 +25,18 @@ Qualification gates (not executed here):
 - Bind and verify publisher, production cutover and rollback only after owner-approved gates.
   Observe ten uninterrupted minutes of advancing timestamps (<120 s freshness); separately
   qualify failure and recovery. No claims of completed migration or field operation.
+
+
+## Integrity and public readback qualification
+
+The UNITERA writer supplies S3 metadata sha256; the reader requires x-amz-meta-sha256
+and compares it with a streaming SHA-256 of the original bytes before JSON acceptance.
+The gateway must preserve that response header. Existing objects without metadata fail
+closed; do not repair them by arbitrary overwrite. This is integrity consistency, not
+an independent producer signature. Vercel Blob rollback remains compatible.
+The /api/overview response exposes X-IV-Projection-Backend, X-IV-Deployment-Revision
+(when the deployment provides a valid commit SHA), and X-IV-Projection-SHA256 only for
+accepted connected objects. These are service-reported observations, not independent
+attestation. Match the raw digest with the private publisher journal and authenticated
+storage readback, and match the deployment revision with provider metadata before declaring
+cutover qualified. No new public body fields, credentials or private runtime records.

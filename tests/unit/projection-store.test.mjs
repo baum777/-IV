@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import {createHash} from "node:crypto";
 import {readFileSync} from "node:fs";
 import {createRequire} from "node:module";
 import test from "node:test";
@@ -235,7 +236,8 @@ test("UNITERA only performs the fixed GET and never follows redirects", async ()
   const calls = [];
   const result = await readUniteraProjection(readerEnv, async (url, init) => {
     calls.push({url, init});
-    return new Response(JSON.stringify(projection(0)));
+    const body = JSON.stringify(projection(0));
+    return new Response(body, {headers: {"x-amz-meta-sha256": createHash("sha256").update(body).digest("hex")}});
   }, fixedClock);
   assert.equal(result.ok, true);
   assert.equal(calls.length, 1);
@@ -271,4 +273,17 @@ test("UNITERA misconfiguration fails closed and never makes an unauthenticated r
   assert.equal(configuredProjectionBackend({...readerEnv, OBSERVATORY_V2_STORAGE_BACKEND:"UNITERA", OBSERVATORY_V2_READ_TOKEN:TOKEN}), "UNITERA");
   assert.equal(configuredProjectionBackend({...readerEnv, OBSERVATORY_V2_STORAGE_BACKEND:"VERCEL_BLOB"}), "VERCEL_BLOB");
   assert.equal(configuredProjectionBackend({OBSERVATORY_V2_STORAGE_BACKEND:"typo"}), "INVALID");
+});
+
+
+test("UNITERA requires exact payload integrity metadata and rejects valid-JSON corruption", async () => {
+  const body = JSON.stringify(projection(0));
+  const sha256 = createHash("sha256").update(body).digest("hex");
+  const good = await readUniteraProjection(readerEnv, async () => new Response(body, {headers: {"x-amz-meta-sha256": sha256}}), fixedClock);
+  assert.equal(good.ok, true);
+  assert.equal(good.sha256, sha256);
+  for (const [bytes, header] of [[body, null], [body,"not-a-digest"], [body+" ", sha256], [body,"0".repeat(64)]]) {
+    const headers = header === null ? {} : {"x-amz-meta-sha256": header};
+    assert.deepEqual(await readUniteraProjection(readerEnv, async () => new Response(bytes,{headers}), fixedClock), {ok:false,reason:"INVALID"});
+  }
 });

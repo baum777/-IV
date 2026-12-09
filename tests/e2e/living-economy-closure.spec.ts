@@ -75,9 +75,10 @@ test("scene settles at idle; measure finite policy animation frame intervals",as
  // Headless CI measures frame scheduling, not device/GPU throughput. No invented hardware FPS gate.
 });
 test("intake through verified batch and DOM renderer deduplicates and never replays reconnect",async({page})=>{
- await page.goto("/");
  await page.emulateMedia({reducedMotion:"no-preference"});
- await page.setContent('<style>body{margin:0}svg{display:block;width:300px;height:300px}</style><svg viewBox="0 0 360 330"><g id="layer"/></svg>');
+ // Test-only intercepted localhost document; never relax the application's production CSP.
+ await page.route("**/__iv-closure-harness",r=>r.fulfill({contentType:"text/html",body:'<style>body{margin:0}svg{display:block;width:300px;height:300px}</style><svg viewBox="0 0 360 330"><g id="layer"/></svg>'}));
+ await page.goto("/__iv-closure-harness");
  const files={intake:readFileSync("lib/living-economy-evidence.mjs","utf8"),playback:readFileSync("lib/living-economy-playback.mjs","utf8"),renderer:readFileSync("lib/living-economy-renderer.mjs","utf8")};
  const result=await page.evaluate(async ({intake,playback,renderer})=>{
   const url=(s:string)=>URL.createObjectURL(new Blob([s],{type:"text/javascript"}));
@@ -116,4 +117,17 @@ test("intake through verified batch and DOM renderer deduplicates and never repl
   }finally{binding.dispose();}
  },files);
  expect(result.counts).toEqual([0,1,0,0,0,0,1,0]);expect(result.active).toBe(0);expect(result.nodes).toBe(0);
+});
+
+test("legacy public endpoints cannot expose bundled synthetic telemetry",async({request})=>{
+ const asset=await request.get("/data/snapshot.json");expect(asset.status()).toBe(404);
+ for(const path of ["events","agents","market/candidates","positions","trades","decisions","research/runs"]){
+  const res=await request.get("/api/public/"+path);expect(res.status()).toBe(200);
+  const v=await res.json();expect(v.freshness).toBe("UNAVAILABLE");
+  expect(path==="events"?v.data.events:v.data).toEqual([]);
+ }
+ const res=await request.get("/api/public/overview"),v=await res.json();
+ expect(v.data.overview.data_quality).toBe("UNAVAILABLE");
+ expect(v.data.overview.realized_pnl_cents).toBeNull();
+ expect(v.data.overview.operating_capital_cents).toBeNull();
 });

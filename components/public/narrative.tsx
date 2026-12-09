@@ -5,6 +5,7 @@ import {usePublicData} from "./public-data";
 import {SustainabilityChain} from "./ecosystem";
 import {CAPABILITY_CLASS_ORDER,CAPABILITY_CLASS_LABEL,CAPABILITY_CLASS_DEFINITION,EVOLUTION_HORIZONS,VENUES} from "@/lib/ecosystem";
 import {LivingEconomy} from "./living-economy";
+import {LandingAgentCard} from "./landing-agent-card";
 import {useEffect,useRef,type ReactNode} from "react";
 function Section({id,n,title,children}:{id:string;n:string;title:string;children:ReactNode}){
  return <section id={id} className="iv-narrative-section" aria-labelledby={id+"-title"}><div className="iv-kicker">{n}</div><h2 id={id+"-title"} data-iv-architecture-reveal="">{title}</h2>{children}</section>;
@@ -63,7 +64,7 @@ export function NarrativeLanding(){
  </header>
  <Section id="cognition" n="02 / INDEPENDENT COGNITION" title="Shared perception. Independent cognition.">
  <p>Four persistent identities share infrastructure and market evidence, not necessarily conclusions. Each develops individual knowledge, hypotheses, strategies and economic books. Model, provider and wallet are resources, not identity.</p>
- <div className="iv-narrative-minds">{identities.map((a,i)=><div key={a.id}><Geometry variant={i}/><span className="iv-kicker">{a.id} · W-{a.id}</span><h3>{a.name}</h3><small>Independent knowledge &amp; decisions</small></div>)}</div>
+ <div className="iv-narrative-minds">{identities.map((a,i)=><LandingAgentCard key={a.id} identity={a} reading={r} now={now} glyph={<Geometry variant={i}/>}/>)}</div>
  <Link href="/agents" className="iv-inline-link">Explore the four identities →</Link>
  </Section>
  <Section id="engine" n="03 / THE INTELLIGENCE ENGINE" title="Hypotheses change. Evidence remains.">

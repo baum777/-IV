@@ -3,7 +3,7 @@ import type { MetadataRoute } from "next";
 import { getSnapshot } from "@/lib/data";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const base = process.env.NEXT_PUBLIC_APP_URL || "https://tatd-observatory.vercel.app";
+  const base = "https://iv.uniterasystems.com";
   const snapshot = await getSnapshot();
   const routes = [
     "",

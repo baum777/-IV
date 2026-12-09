@@ -25,6 +25,14 @@ run() {
 }
 export CI=true NEXT_TELEMETRY_DISABLED=1 OBSERVATORY_V2_STORAGE_BACKEND=SNAPSHOT
 unset PLAYWRIGHT_BASE_URL PLAYWRIGHT_STORAGE_STATE OBSERVATORY_V2_READ_TOKEN OBSERVATORY_V2_S3_ACCESS_KEY_ID OBSERVATORY_V2_S3_SECRET_ACCESS_KEY
+# The two SC-08 producer/consumer tests require the actual locally generated Python artifact.
+# Never synthesize a replacement or silently skip them.
+if [[ -z "${SC08_FIXTURE:-}" || ! -f "$SC08_FIXTURE" || ! -r "$SC08_FIXTURE" ]]; then
+  echo "BLOCKED_SC08_FIXTURE — generate the fixture from the private Python producer (see docs/iv-lp-011-checkpoints.md)." | tee -a "$evidence/verdict.txt"
+  exit 2
+fi
+export SC08_FIXTURE="$(realpath "$SC08_FIXTURE")"
+sha256sum "$SC08_FIXTURE" > "$evidence/sc08-fixture.sha256"
 run dependency-install npm ci
 run typecheck npm run typecheck
 run unit npm run test:unit
@@ -35,8 +43,9 @@ if [[ -z "${CHROME_PATH:-}" ]]; then
 fi
 test -x "$CHROME_PATH" || { echo "CHROME_PATH is not executable" >&2; exit 2; }
 printf 'chromium=%s\n' "$("$CHROME_PATH" --version)" >> "$evidence/revision.txt"
-run living-economy npm run test:e2e -- living-economy.spec.ts living-economy-renderer.spec.ts
+run living-economy npm run test:e2e -- living-economy.spec.ts living-economy-renderer.spec.ts living-economy-closure.spec.ts
 run browser-regression npm run test:e2e
+sha256sum -c "$evidence/sc08-fixture.sha256" >> "$evidence/verdict.txt"
 if [[ "$(git rev-parse HEAD)" != "$revision" || -n "$(git status --porcelain --untracked-files=no)" ]]; then
   echo "QUALIFICATION_INVALIDATED — revision or tracked files changed during execution." | tee -a "$evidence/verdict.txt"
   exit 2

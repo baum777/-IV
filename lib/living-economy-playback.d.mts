@@ -19,3 +19,4 @@ export function currentMotionFrame(state:MotionState,recording:VerifiedRecording
 export function isVisualImpulse(value:unknown):value is VisualImpulse;
 export function seekReplay(state:ReplayState|null,elapsedMs:number):ReplayState|null;
 export function setReplaySpeed(state:ReplayState|null,speed:number):ReplayState|null;
+export function isVerifiedVisualRecording(value:unknown,kind:"REPLAY"|"CURRENT_BATCH"):value is VerifiedRecording;

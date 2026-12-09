@@ -19,8 +19,13 @@ env -i PATH="$PATH" HOME="$HOME" CI=true NEXT_TELEMETRY_DISABLED=1 OBSERVATORY_V
  # Browser-only diagnostic: the application dependency tree stays unchanged.
  timeout 90s npm install --prefix "$work" --ignore-scripts --no-audit --no-fund --save-exact @sparticuz/chromium@133.0.0
  echo IV_REGISTRY_PACKAGE_INSTALLED
- export CHROME_PATH="$(timeout 60s node -e "require(process.argv[1]).executablePath().then(p=>console.log(p)).catch(e=>{console.error(e.message);process.exit(1)})" "$work/node_modules/@sparticuz/chromium")"
+ export CHROME_PATH="$(VERCEL=1 timeout 60s node -e "require(process.argv[1]).executablePath().then(p=>console.log(p)).catch(e=>{console.error(e.message);process.exit(1)})" "$work/node_modules/@sparticuz/chromium")"
  test -x "$CHROME_PATH"
+ # The pinned package only expands AL2023 libraries when its platform detector is set.
+ export LD_LIBRARY_PATH=/tmp/al2023/lib FONTCONFIG_PATH=/tmp/fonts
+ test -d "$LD_LIBRARY_PATH"
+ ldd "$CHROME_PATH" > "$work/ldd.txt"
+ if grep "not found" "$work/ldd.txt"; then exit 3; fi
  "$CHROME_PATH" --version
  echo IV_BROWSER_EXECUTABLE_READY
  timeout 240s npm run test:e2e -- living-economy.spec.ts living-economy-renderer.spec.ts --workers=2

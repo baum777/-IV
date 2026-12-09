@@ -2,6 +2,7 @@
 import {useId,useRef,useState} from "react";
 import {createReplay,type VerifiedRecording} from "@/lib/living-economy-playback.mjs";
 import {EvidenceReplayControls} from "./evidence-replay-controls";
+import {useCurrentEvidenceMotion} from "./use-current-evidence-motion";
 import {creatorPolicy, profitPolicy, identities, lifecycleDisplay, freshAt, type PublicReading} from "@/lib/public-v2";
 import styles from "./living-economy.module.css";
 import {VISUAL_DOMAINS,resolveVisualDomains} from "@/lib/living-economy-evidence.mjs";
@@ -38,8 +39,9 @@ const total = (a:readonly {pct:number}[])=>a.reduce((sum,row)=>sum+row.pct,0);
 function Rows({items}:{items:readonly {name:string;pct:number;wallet?:string}[]}){
  return <dl className={styles.allocations}>{items.map(row=><div key={row.name}><dt>{row.wallet && <span>{row.wallet} · </span>}{row.name}</dt><dd>{row.pct}%</dd></div>)}</dl>;
 }
-export function LivingEconomy({reading,now,replay=null}:{reading:PublicReading|null;now:number;replay?:VerifiedRecording|null}){
+export function LivingEconomy({reading,now,replay=null,currentBatch=null}:{reading:PublicReading|null;now:number;replay?:VerifiedRecording|null;currentBatch?:VerifiedRecording|null}){
  const evidenceLayer=useRef<SVGGElement>(null);
+ const currentLayer=useRef<SVGGElement>(null);
  const qualifiedReplay=createReplay(replay)!==null;
  const [view,setView]=useState<typeof views[number]["id"]>("system");
  const [explanation,setExplanation]=useState<{kind:Explanation;sequence:number}|null>(null);
@@ -53,6 +55,7 @@ export function LivingEconomy({reading,now,replay=null}:{reading:PublicReading|n
  const active=(id:Organ)=> (selected.organs as readonly string[]).includes(id);
  const data=reading&&reading.mode!=="UNAVAILABLE"?reading.data:null;
  const domains=resolveVisualDomains(reading,now,lifecycleDisplay,freshAt);
+ const qualifiedCurrent=useCurrentEvidenceMotion({reading,now,domains,batch:currentBatch,layerRef:currentLayer,replayActive:qualifiedReplay});
  const events=(data?.events??[]).filter(e=>e.evidence==="VERIFIED"||e.evidence==="OBSERVED").filter(e=>(agent==="ALL"||e.agent===agent)&&(stage==="ALL"||e.stage===stage)).slice().sort((a,b)=>Date.parse(b.at)-Date.parse(a.at)||a.id.localeCompare(b.id));
  const event=events.find(e=>e.id===eventId);
  return <section className={styles.scene} aria-labelledby="living-economy-title">
@@ -84,7 +87,8 @@ export function LivingEconomy({reading,now,replay=null}:{reading:PublicReading|n
       </g>}
       <text x="180" y="195" textAnchor="middle" fontSize="9" fill="#ccc">INDEPENDENT COGNITION</text>
       <text x="180" y="317" textAnchor="middle" fontSize="10" fill="#ccc">PAPER ONLY · NO REAL PROFIT EDGE</text>
-      <g ref={evidenceLayer} aria-hidden="true" pointerEvents="none" data-evidence-layer=""/>
+      <g ref={evidenceLayer} aria-hidden="true" pointerEvents="none" data-evidence-layer="replay"/>
+      <g ref={currentLayer} aria-hidden="true" pointerEvents="none" data-evidence-layer="current"/>
     </svg>
     <figcaption>Solid: defined relationship. Dashed: conditional feedback. Authority: mandatory gate.</figcaption>
     {qualifiedReplay&&replay&&<EvidenceReplayControls key={replay.sha256} recording={replay} layerRef={evidenceLayer}/> }
@@ -111,7 +115,7 @@ export function LivingEconomy({reading,now,replay=null}:{reading:PublicReading|n
    <h4 id="le-playback-title">Evidence playback</h4>
    <div><strong>L0 · POLICY MODEL</strong><p>Available. Explicit architecture walkthroughs only.</p></div>
    <div data-playback="replay" data-state={qualifiedReplay?"available":"inactive"}><strong>{qualifiedReplay?"L1 REPLAY: available":"L1 REPLAY: inactive"}</strong><p>{qualifiedReplay?"Explicit historical playback controls are available beside the diagram.":"No independently qualified recording manifest is integrated. Historical projection records are available for inspection when published, not automatic playback."}</p></div>
-   <div data-playback="current" data-state="inactive"><strong>L2 EVENT MOTION: inactive</strong><p>No qualified current-batch trust source is connected. The bounded renderer remains inactive. Fresh evidence alone does not grant motion admission.</p></div>
+   <div data-playback="current" data-state={qualifiedCurrent?"available":"inactive"}><strong>{qualifiedCurrent?"L2 EVENT MOTION: gated":"L2 EVENT MOTION: inactive"}</strong><p>{qualifiedCurrent?"Only independently verified, current and exactly matched new events may render.":"No qualified current-batch trust source is connected. The bounded renderer remains inactive. Fresh evidence alone does not grant motion admission."}</p></div>
   </section>
  </section>;
 }

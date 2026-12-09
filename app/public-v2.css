@@ -109,8 +109,8 @@ body{background:#090909;color:#f4f4f4}
 .iv-genesis-figure{margin:0;display:grid;gap:12px;justify-items:center}
 .iv-genesis-figure svg{width:100%;max-width:480px}
 .iv-genesis-figure figcaption{font:10px var(--font-mono);letter-spacing:.15em;color:#a0a0a0;text-align:center}
-.iv-genesis-edge{animation:iv-construct 900ms ease-out both}
-@keyframes iv-construct{from{stroke-dasharray:1;stroke-dashoffset:1;fill-opacity:0}to{stroke-dasharray:1;stroke-dashoffset:0;fill-opacity:.025}}
+.iv-genesis-edge{stroke-dasharray:none}
+
 .iv-narrative-section{border-bottom:1px solid #383838;padding:clamp(32px,6vw,80px) 0;display:grid;gap:24px;scroll-margin-top:100px}
 .iv-narrative-section h2{font-size:clamp(30px,5vw,57px);max-width:24ch}
 .iv-narrative-section>p{max-width:75ch;color:#bcbcbc;margin:0}

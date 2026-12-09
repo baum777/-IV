@@ -30,7 +30,7 @@ jobs:
       - name: Living economy browser checkpoints
         run: |
           export CHROME_PATH="$(node -p "require('@playwright/test').chromium.executablePath()")"
-          npm run test:e2e -- living-economy.spec.ts
+          npm run test:e2e -- living-economy.spec.ts living-economy-renderer.spec.ts
       - name: Full browser regression
         run: |
           export CHROME_PATH="$(node -p "require('@playwright/test').chromium.executablePath()")"

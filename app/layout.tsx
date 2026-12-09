@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import Link from "next/link";
 
 import { PublicNavigation } from "@/components/public/navigation";
 import { PublicDataProvider } from "@/components/public/public-data";
@@ -70,7 +71,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-surface-raised focus:px-3 focus:py-2 focus:text-sm">Skip to content</a>
       <PublicNavigation/>
       <PublicDataProvider><main id="main" className="min-w-0 mx-auto w-full max-w-[1440px]">{children}</main></PublicDataProvider>
-      <footer className="iv-global-footer">Experimental system · Read-only public evidence · No guaranteed returns or token-holder profit rights.</footer>
+      <footer className="iv-global-footer"><nav className="iv-footer-nav" aria-label="Footer navigation"><div><h2>Product</h2><Link href="/observatory">Observatory →</Link><Link href="/agents">Agents →</Link><Link href="/economy">Economy →</Link></div><div><h2>Knowledge</h2><Link href="/research">Research →</Link><Link href="/docs">Living Whitepaper →</Link></div><div><h2>Boundaries</h2><Link href="/docs#limitations">Token &amp; Risk →</Link><Link href="/docs#security">Security →</Link></div></nav><p>Experimental system · Read-only public evidence · No guaranteed returns or token-holder profit rights.</p></footer>
     </body>
   </html>;
 }

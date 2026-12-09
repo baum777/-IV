@@ -148,3 +148,19 @@ test("fresh market and publication remain connected after terminal cognition; so
  assert.equal(marketIsCurrent(stale,now),false);
  assert.equal(lifecycleDisplay({mode:"UNAVAILABLE",reason:"INTERRUPTED"},"cognition",now),"UNAVAILABLE");
 });
+
+
+test("Treasury reserve diagnostics are independent, precise and backward compatible",()=>{
+ const treasury={scope:"PAPER",state:"STANDBY",observedAt:at(0),intervalSeconds:10800,schedule:"HISTORICAL",history:[]};
+ const capital={asset:"HYPE",decimals:18,protectedReserveAtomic:"0",reserveRequiredAtomic:"10000000000000000001",reserveShortfallAtomic:"10000000000000000001",sustainabilityReserveDependent:false,liquidityBudgetAtomic:"100",burnBudgetAtomic:"50"};
+ const read=c=>readPublic({...blank,treasury:{...treasury,capital:c}},"SNAPSHOT",now);
+ const result=read(capital);
+ assert.equal(result.mode,"SNAPSHOT");
+ assert.equal(result.data.treasury.capital.sustainabilityReserveDependent,false);
+ assert.equal(result.data.treasury.capital.reserveShortfallAtomic,capital.reserveShortfallAtomic);
+ assert.equal(read({...capital,reserveShortfallAtomic:"0"}).mode,"SNAPSHOT");
+ assert.equal(read({...capital,reserveRequiredAtomic:null,reserveShortfallAtomic:null,sustainabilityReserveDependent:null}).mode,"SNAPSHOT");
+ assert.equal(read({asset:"HYPE",decimals:18,protectedReserveAtomic:"0"}).mode,"SNAPSHOT");
+ for (const bad of [{reserveShortfallAtomic:"-1"},{reserveShortfallAtomic:"not-atoms"},{reserveShortfallAtomic:"10000000000000000002"},{sustainabilityReserveDependent:"false"},{privateLedger:"no"}]) assert.equal(read({...capital,...bad}).reason,"INVALID");
+ assert.equal(read({...capital,nativeBalanceAtomic:"1"}).reason,"INVALID");
+});

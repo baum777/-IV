@@ -1,7 +1,7 @@
 name: IV-LP-011 qualification
 on:
   push:
-    branches: [work/iv-lp-011-living-economy]
+    branches: [work/iv-lp-011-living-economy, work/iv-lp-011-phase5-renderer]
   workflow_dispatch:
 permissions:
   contents: read

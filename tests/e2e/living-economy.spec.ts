@@ -123,3 +123,18 @@ test("independent domains preserve static policy during stale and invalid projec
  await expect(scene.locator("[data-policy-motion]")).toHaveCount(0);
  await expect(scene).toContainText("L1 REPLAY: inactive");
 });
+
+test("playback availability is explicit and cannot substitute historical evidence",async({page})=>{
+ const at=new Date(Date.now()-1000).toISOString();
+ const data={version:"tatd.public-observatory.v2",publishedAt:at,sourceRevision:"c".repeat(40),
+ events:[{id:"fixture-playback",at,agent:"M01",source:"NATIVE",scope:"PAPER",stage:"HYPOTHESIS",summary:"Test-only synthetic fixture",evidence:"VERIFIED"}]};
+ await page.route("**/api/overview",route=>route.fulfill({json:{mode:"SNAPSHOT",data}}));
+ await page.goto("/");
+ const scene=page.getByRole("region",{name:"The cognitive organism"});
+ const playback=scene.getByRole("region",{name:"Evidence playback"});
+ await expect(playback.locator('[data-playback="replay"]')).toHaveAttribute("data-state","inactive");
+ await expect(playback.locator('[data-playback="current"]')).toHaveAttribute("data-state","inactive");
+ await expect(playback.getByRole("button")).toHaveCount(0);
+ await expect(scene.locator("[data-policy-motion]")).toHaveCount(0);
+ await expect(scene).toContainText("No qualified current-batch trust source");
+});

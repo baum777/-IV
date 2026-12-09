@@ -12,6 +12,7 @@ export function useCurrentEvidenceMotion({reading,now,domains,batch,layerRef,rep
  const binding=useRef<ReturnType<typeof bindSvgMotion>|null>(null);
  const visible=useRef(false);
  const enabled=!replayActive&&isVerifiedVisualRecording(batch,"CURRENT_BATCH");
+ const trusted=Boolean(enabled&&batch&&reading?.mode==="CONNECTED"&&batch.sourceRevision===reading.data.sourceRevision&&batch.publishedAt===reading.data.publishedAt&&Date.parse(batch.publishedAt)<=now&&freshAt(batch.publishedAt,now));
  useEffect(()=>{
    if(!enabled||!layerRef.current)return;
    try{binding.current=bindSvgMotion(layerRef.current,{mode:"CURRENT",onVisibility(next){visible.current=next;}});}
@@ -19,7 +20,6 @@ export function useCurrentEvidenceMotion({reading,now,domains,batch,layerRef,rep
    return ()=>{binding.current?.dispose();binding.current=null;visible.current=false;};
  },[enabled,layerRef]);
  useEffect(()=>{
-   const trusted=enabled&&batch&&reading?.mode==="CONNECTED"&&batch.sourceRevision===reading.data.sourceRevision&&batch.publishedAt===reading.data.publishedAt&&Date.parse(batch.publishedAt)<=now&&freshAt(batch.publishedAt,now);
    // A missing/mismatched trusted batch breaks continuity; returning data starts a quiet baseline.
    const advance=advanceVisualIntake(intake.current,trusted?reading:null,now,domains,freshAt);
    intake.current=advance.state;
@@ -28,6 +28,6 @@ export function useCurrentEvidenceMotion({reading,now,domains,batch,layerRef,rep
    const frame=currentMotionFrame(motion.current,batch,advance.candidates,domains,now,freshAt,{visible:visible.current&&!document.hidden,reducedMotion:window.matchMedia("(prefers-reduced-motion: reduce)").matches,limit:window.matchMedia("(max-width: 700px)").matches?12:32});
    motion.current=frame.state;
    binding.current?.submit(frame.impulses);
- },[enabled,batch,reading,now,domains]);
- return enabled;
+ },[enabled,batch,reading,now,domains,trusted]);
+ return trusted;
 }

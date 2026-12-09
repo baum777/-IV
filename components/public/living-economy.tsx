@@ -1,7 +1,8 @@
 "use client";
 import {useId,useState} from "react";
-import {creatorPolicy, profitPolicy, identities, lifecycleDisplay, type PublicReading} from "@/lib/public-v2";
+import {creatorPolicy, profitPolicy, identities, lifecycleDisplay, freshAt, type PublicReading} from "@/lib/public-v2";
 import styles from "./living-economy.module.css";
+import {VISUAL_DOMAINS,resolveVisualDomains} from "@/lib/living-economy-evidence.mjs";
 
 const organs = [
  {id:"perception",name:"Perception",description:"Market discovery, evidence and opportunity qualification.",x:180,y:29},
@@ -27,7 +28,6 @@ const explanations = {
  profit:"Qualified external net profit → agent retention and protected treasury. Paper PnL is excluded.",
 } as const;
 type Explanation = keyof typeof explanations;
-const domainKeys = ["market","cognition","decision","finance","knowledge","economy","publication"] as const;
 const points = [[180,77],[124,162],[236,162],[188,130]] as const;
 const operating = creatorPolicy.filter(a=>a.wallet!=="W00");
 const retained = profitPolicy.filter(a=>a.name==="Agent compounding");
@@ -48,11 +48,14 @@ export function LivingEconomy({reading,now}:{reading:PublicReading|null;now:numb
  const selected=views.find(v=>v.id===view)!;
  const active=(id:Organ)=> (selected.organs as readonly string[]).includes(id);
  const data=reading&&reading.mode!=="UNAVAILABLE"?reading.data:null;
+ const domains=resolveVisualDomains(reading,now,lifecycleDisplay,freshAt);
  const events=(data?.events??[]).filter(e=>e.evidence==="VERIFIED"||e.evidence==="OBSERVED").filter(e=>(agent==="ALL"||e.agent===agent)&&(stage==="ALL"||e.stage===stage)).slice().sort((a,b)=>Date.parse(b.at)-Date.parse(a.at)||a.id.localeCompare(b.id));
  const event=events.find(e=>e.id===eventId);
  return <section className={styles.scene} aria-labelledby="living-economy-title">
   <header className={styles.header}><div><span className="iv-kicker">IV / LIVING ECONOMY</span><h3 id="living-economy-title">The cognitive organism</h3></div><span className={styles.mode}>POLICY MODEL</span></header>
   <p>Shared perception. Independent minds. Governed action. Empirical evolution. Defined architecture, not proof of operational activity.</p>
+  <div className={styles.domainStrip} aria-label="Independent evidence freshness">{VISUAL_DOMAINS.map(key=><div key={key} data-domain={key} data-liveness={domains[key].status}><span>{key}</span><strong>{domains[key].status}</strong></div>)}</div>
+  <p className={styles.note}>Domain status describes published evidence, not motion or trading authority. Current evidence alone does not activate L2.</p>
   <nav aria-label="System explorer" className={styles.controls}>{views.map(v=><button type="button" key={v.id} aria-pressed={view===v.id} onClick={()=>changeView(v.id)}>{v.name}</button>)}</nav>
   <div className={styles.explainControls} role="group" aria-label="Explain policy relationships">
    <span>Architecture walkthrough · user-triggered, not runtime activity</span>
@@ -85,10 +88,10 @@ export function LivingEconomy({reading,now}:{reading:PublicReading|null;now:numb
       <h4>Public evidence inspector</h4>
       <p>Validated projection metadata; not event-level receipts or proof of autonomous execution.</p>
       <dl className={styles.metadata}><div><dt>Projection</dt><dd>{reading?.mode??"CHECKING"}{reading?.mode==="UNAVAILABLE"?" · "+reading.reason:""}</dd></div><div><dt>Source revision</dt><dd>{data?.sourceRevision??"Unavailable"}</dd></div><div><dt>Published at</dt><dd>{data?.publishedAt??"Unavailable"}</dd></div></dl>
-      <dl className={styles.metadata}>{domainKeys.map(key=><div key={key}><dt>{key}</dt><dd>{lifecycleDisplay(reading,key,now)}<br/>{data?.lifecycles?.[key]?.observedAt??"No observation timestamp"}</dd></div>)}</dl>
+      <dl className={styles.metadata}>{VISUAL_DOMAINS.map(key=><div key={key}><dt>{key}</dt><dd>{domains[key].status}{domains[key].sourceState?" · "+domains[key].sourceState:""}<br/>{domains[key].observedAt??"No observation timestamp"}</dd></div>)}</dl>
       <h4>Published event records</h4><p>Recorded scope and evidence status are shown as published. No event is played automatically, and no per-event signature or causal lineage is inferred.</p>
       <div className={styles.filters}><label>Agent<select value={agent} onChange={e=>{setAgent(e.target.value);setEventId("");}}><option value="ALL">All agents / system</option>{identities.map(a=><option key={a.id} value={a.id}>{a.id} · {a.name}</option>)}</select></label><label>Stage<select value={stage} onChange={e=>{setStage(e.target.value);setEventId("");}}><option value="ALL">All stages</option>{["OBSERVATION","HYPOTHESIS","DECISION","EXECUTION","OUTCOME","REFLECTION","ASSESSMENT"].map(s=><option key={s}>{s}</option>)}</select></label></div>
-      {events.length?<><label className={styles.eventPicker}>Event record<select value={event?.id??""} onChange={e=>setEventId(e.target.value)}><option value="">Select a published event</option>{events.map(e=><option key={e.id} value={e.id}>{e.at} · {e.agent??"System"} · {e.stage}</option>)}</select></label>{event&&<dl className={styles.metadata}><div><dt>Event ID</dt><dd>{event.id}</dd></div><div><dt>Original observation</dt><dd>{event.at}</dd></div><div><dt>Source / scope</dt><dd>{event.source} · {event.scope}</dd></div><div><dt>Evidence status</dt><dd>{event.evidence}</dd></div><div><dt>Summary</dt><dd>{event.summary}</dd></div><div><dt>Projection revision</dt><dd>{data?.sourceRevision}</dd></div></dl>}</>:<p>No eligible published event records for this selection.</p>}
+      {events.length?<><label className={styles.eventPicker}>Event record<select value={event?.id??""} onChange={e=>setEventId(e.target.value)}><option value="">Select a published event</option>{events.map(e=><option key={e.id} value={e.id}>{e.at} · {e.agent??"System"} · {e.stage}</option>)}</select></label>{event&&<dl className={styles.metadata}><div><dt>Event ID</dt><dd>{event.id}</dd></div><div><dt>Original observation</dt><dd>{event.at}</dd></div><div><dt>Record freshness</dt><dd>{reading?.mode==="SNAPSHOT"?"Historical snapshot":Date.parse(event.at)<=now&&freshAt(event.at,now)?"Within freshness window":"Not current"} · No motion authorized</dd></div><div><dt>Source / scope</dt><dd>{event.source} · {event.scope}</dd></div><div><dt>Evidence status</dt><dd>{event.evidence}</dd></div><div><dt>Summary</dt><dd>{event.summary}</dd></div><div><dt>Projection revision</dt><dd>{data?.sourceRevision}</dd></div></dl>}</>:<p>No eligible published event records for this selection.</p>}
     </>:<><h4>{selected.name} / architecture</h4><dl className={styles.details}>{organs.filter(o=>active(o.id)).map(o=><div key={o.id}><dt>{o.name}</dt><dd>{o.description}</dd></div>)}</dl></>}
    </div>
   </div>

@@ -28,7 +28,7 @@ const explanations = {
  cognition:"Shared perception → independent cognition → assessment → authority → paper execution. Admission is mandatory; no action is implied.",
  learning:"Paper outcome → attribution → reflection → individual knowledge revision. This illustrates the target relationship, not a completed revision.",
  creator:"Eligible settled creator revenue → developer and operating pool. Allocation is conditional on settlement.",
- profit:"Qualified external net profit → agent retention and protected treasury. Paper PnL is excluded.",
+ profit:"Qualified external net profit → agent retention and treasury. Paper PnL is excluded.",
 } as const;
 type Explanation = keyof typeof explanations;
 const points = [[180,77],[124,162],[236,162],[188,130]] as const;
@@ -108,14 +108,14 @@ export function LivingEconomy({reading,now,replay=null,currentBatch=null}:{readi
   <div className={styles.identities} aria-label="Four canonical identities">{identities.map(a=><div key={a.id}><span>{a.id} · W-{a.id}</span><strong>{a.name}</strong></div>)}</div>
   <div className={styles.lanes}>
    <section aria-labelledby="le-creator" data-policy-focus={explanation?.kind==="creator"?"true":undefined}>{explanation?.kind==="creator"&&<span key={explanation.sequence} aria-hidden="true" data-policy-motion="" className={styles.laneTrace}/> }<span className="iv-kicker">STREAM A · POLICY</span><h4 id="le-creator">Eligible creator revenue</h4><p>Only eligible settled creator revenue. Proposed nominal total trading fee: 5%; it is not identical to eligible creator revenue.</p><Rows items={creatorPolicy.filter(a=>a.wallet==="W00")}/><div className={styles.pool}><strong>{total(operating)}% · Operating pool</strong><Rows items={operating}/></div><p className={styles.feedback}>Conditional feedback: W01 → execution capital; W01B → cognition; W01C → infrastructure and perception.</p><p>Total allocation: {total(creatorPolicy)}%.</p></section>
-   <section aria-labelledby="le-profit" data-policy-focus={explanation?.kind==="profit"?"true":undefined}>{explanation?.kind==="profit"&&<span key={explanation.sequence} aria-hidden="true" data-policy-motion="" className={styles.laneTrace}/> }<span className="iv-kicker">STREAM B · POLICY</span><h4 id="le-profit">Qualified external net profit</h4><p className={styles.gate}>Mandatory qualification: realized external profit, costs, loss recovery, high-water mark, obligations and reserve checks.</p><Rows items={retained}/><div className={styles.pool}><strong>{total(treasury)}% · W02 protected treasury</strong><Rows items={treasury}/></div><p>Total allocation: {total(profitPolicy)}%. Paper PnL never qualifies.</p></section>
+   <section aria-labelledby="le-profit" data-policy-focus={explanation?.kind==="profit"?"true":undefined}>{explanation?.kind==="profit"&&<span key={explanation.sequence} aria-hidden="true" data-policy-motion="" className={styles.laneTrace}/> }<span className="iv-kicker">STREAM B · POLICY</span><h4 id="le-profit">Qualified external net profit</h4><p className={styles.gate}>Mandatory qualification: realized external profit, costs, loss recovery, high-water mark, obligations and reserve checks.</p><Rows items={retained}/><div className={styles.pool}><strong>{total(treasury)}% · W02 treasury</strong><Rows items={treasury}/></div><p>Total allocation: {total(profitPolicy)}%. Paper PnL never qualifies.</p></section>
   </div>
   <p className={styles.note}>All percentages refer to the respective source total. Neither lane asserts current receipts, allocations or transfers.</p>
   <section className={styles.playbackAvailability} aria-labelledby="le-playback-title">
    <h4 id="le-playback-title">Evidence playback</h4>
    <div><strong>L0 · POLICY MODEL</strong><p>Available. Explicit architecture walkthroughs only.</p></div>
    <div data-playback="replay" data-state={qualifiedReplay?"available":"inactive"}><strong>{qualifiedReplay?"L1 REPLAY: available":"L1 REPLAY: inactive"}</strong><p>{qualifiedReplay?"Explicit historical playback controls are available beside the diagram.":"No independently qualified recording manifest is integrated. Historical projection records are available for inspection when published, not automatic playback."}</p></div>
-   <div data-playback="current" data-state={qualifiedCurrent?"available":"inactive"}><strong>{qualifiedCurrent?"L2 EVENT MOTION: gated":"L2 EVENT MOTION: inactive"}</strong><p>{qualifiedCurrent?"Only independently verified, current and exactly matched new events may render.":"No qualified current-batch trust source is connected. The bounded renderer remains inactive. Fresh evidence alone does not grant motion admission."}</p></div>
+   <div data-playback="current" data-state={qualifiedCurrent?"available":"inactive"}><strong>{qualifiedCurrent?"L2 EVENT MOTION: gated":"L2 EVENT MOTION: inactive"}</strong><p>{qualifiedCurrent?"Only independently verified, current and exactly matched new events may render.":"No qualified current-batch trust source is available for this projection. The bounded renderer remains inactive. Fresh evidence alone does not grant motion admission."}</p></div>
   </section>
  </section>;
 }

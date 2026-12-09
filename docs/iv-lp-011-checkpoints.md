@@ -1,9 +1,9 @@
 # IV-LP-011 / Living Economy — checkpoint ledger
 
-Status: PHASE_8_PRODUCTION_BUILD_QUALIFIED / BROWSER_QUALIFICATION_BLOCKED / NOT_RELEASE_QUALIFIED
+Status: PHASE_8_BROWSER_GATE_EXECUTED / THREE_REMEDIATIONS_PENDING_REGRESSION / NOT_RELEASE_QUALIFIED
 Phase 6 production baseline: 19f49fd2d13ad61454dc33f5611c1263c045fc40
 Phase 6 reviewed code/test candidate: 9b995f9b3498fb095c6753722fa564c1b9d1095f
-Phase 8 production baseline: 7c7707ad448173a36f749e5cf29298b85891e0f5. The six confirmed gates were revalidated on this exact production revision. Whole-page browser gates remain open.
+Phase 8 production baseline: 7c7707ad448173a36f749e5cf29298b85891e0f5. Ten confirmed gates now have production readback or exact-source browser evidence; affected gates must be revalidated on the remediation candidate. Full browser regression and final release gates remain open.
 Baseline: 8bdaf13c35c840b2cf7a4ea964b82981cc1ae88e
 First integrated frontend candidate: 46444b27385faed3e345a11db4f714099a8619f3
 Regression test commit: 9d3a8bf3e336af2342679d260042c196a4db0737
@@ -32,16 +32,16 @@ Do not check a box solely because code exists. Pending gates need tests/readback
 - [x] Canonical identity mapping preserved — production SSR exact M01 FIRE / M02 WATER / M03 AIR / M04 EARTH with W-M01..W-M04 matches canonical exports (#12).
 
 ### Epistemic
-- [ ] Liveness independent per domain — seven lifecycle domains resolved independently using canonical helpers; isolated unit tests pass; UI integration/browser regression pending (#15)
+- [x] Liveness independent per domain — the actual Living Economy browser regression passed independent market/cognition/knowledge/finance status assertions in desktop and mobile profiles on the exact production application tree (phase 8 build bcd54180).
 - [ ] Duplicate events do not produce duplicate impulses — candidate intake, motion planner and renderer deduplication unit-tested; isolated DOM lifecycle checks pass; authentic-source and full page integration pending (#15/#17)
-- [ ] No automatic replay substitution offline — isolated intake regression passes; playback requires explicit PLAY and independently trusted replay record; no replay-to-current conversion; browser acceptance pending (#15/#16)
-- [ ] Invalid and stale evidence handled correctly — resolver and intake unit tests pass using test doubles; canonical public-v2 browser integration regression added, unexecuted (#15)
+- [x] No automatic replay substitution offline — actual browser playback availability test passed in both profiles; offline policy walkthrough remains static except explicit interaction, and historical snapshot never starts L1/L2. No replay-to-current conversion (#15/#16).
+- [x] Invalid and stale evidence handled correctly — canonical public-v2 browser regression passed in both profiles with independent stale knowledge and invalid projection rejection; static policy retained (#15).
 
 ### Interaction
 - [ ] System Explorer fully operable — native buttons, five views and explicit policy walkthrough implemented; browser qualification pending (#14)
 - [ ] Evidence Inspector shows provenance — source revision, publishedAt, domain timestamps, published event ID, original time, source, scope and recorded evidence status; no signature or causal lineage inferred; browser qualification pending (#14)
 - [ ] Reduced motion and keyboard operation — CSS reduced-motion fallback and native buttons implemented; browser verification pending (#13/#14)
-- [ ] No horizontal overflow at 320px — responsive CSS and test added, unexecuted (#14)
+- [x] No horizontal overflow at 320px — actual whole-page and scene scrollWidth checks passed at 320px in both Playwright profiles (#14).
 
 ### Technical
 - [x] Policy values from canonical source — new scene imports public-v2.ts policy arrays, totals derived; compared with repository policy snapshot; no changes to policy.
@@ -142,3 +142,10 @@ Phase 1 integrated code and ledger previews are READY. Phase 2 integrated UI com
 ### Local qualification handoff
 - New work branch `work/iv-lp-011-final-qualification` from exact production. Hardened local runner `scripts/qualify-iv-lp-011.sh` (ce3deb9e, blob abaad59f9d9cf856eaac6ed58fc0f8e2501458b6): refuses dirty tracked/untracked checkout and ignored .env/.env.local/.env.production/.env.production.local; forces SNAPSHOT; unsets named projection credentials and external Playwright overrides; uses installed Playwright only; checks revision/tracked files did not change during execution. Local exact-blob syntax check and **5/5 shell fixture checks** pass: dirty tree rejection, ignored env rejection, fail-fast, named credential scrubbing and full stub sequence, tracked mutation invalidation. The fixture stubs npm and Chrome, so it is not the application/browser suite. Use a disposable clean clone and installed system Chromium to avoid download.
 - Formal checkpoint count remains **6/20** on production. Full visual, responsive, interactive, performance and accessibility verification remains required. L1/L2 intentionally inactive because authentic eligible evidence is missing; inactive-state acceptance does not need synthetic event creation. No additional application/runtime/policy development, production promotion or financial authority change.
+
+### Phase 8 final browser result and corrective patch
+- The repaired AL2023 library extraction succeeded; Chromium 133.0.6943.0 started. Actual Playwright targeted group ran 20 tests using two workers on diagnostic revision bcd54180. **14 passed / 6 failed**, 1.1 minutes. No longer an infrastructure-only failure. The six failures reproduce three defects in both profiles: SVG title and description combined into accessible name (line 26), SVG overlay reported visible with reduced motion (line 78), exact Agent label locator not found (line 98). [Complete run and failure logs](https://vercel.com/forgedfromwood/tatd-observatory/CGwJHkwZDsgc9BcSGcrkZPc19Rv6). Full browser regression not reached because targeted test gate failed.
+- Four isolated renderer test cases passed (both desktop/mobile projects, each testing 320/1440px); two keyboard/320px tests, two finite policy walkthrough tests, two independent-domain/stale/invalid tests, two historical playback inactivity tests and two finite chapter reveal tests passed. Static architecture checks reached final accessible-name assertion before failing. These tests run against built local application with test-only route fixtures; not against live trading or independently qualified event sources.
+- Formal count advances from 6/20 to **10/20** on production source baseline: independent domain status, no automatic replay substitution, stale/invalid handling and no overflow at 320px now supported by passing actual browser tests. Still open: full static/accessibility, duplicate impulse end-to-end admission, full explorer and inspector, reduced motion/keyboard combined gate, idle-loop/performance measurement, complete provenance/fixture audit, final report and owner review. No blanket release pass.
+- Remediation `2e613c0c0fb7cdcf274391fd99a0fb62ed064032` on work branch: split SVG accessible title/description, add explicit filter/select accessible names, render policy overlay only after explicit user action with no reduced-motion preference (and cancel existing overlay on preference change). No failed test weakened or removed. Identical component Git blob `9bc42c67fd13b63d540ddee92343be07e6c744c4` on diagnostic revision `b1647f14ae0a7c63335979f0b81aa940fe35af20`, [regression deployment](https://vercel.com/forgedfromwood/tatd-observatory/22Medj32PnMziSFaQedLBWHFVUSW). Pending result at ledger write. Do not mark fixes qualified before readback.
+- The 10/20 count supersedes the earlier interim 6/20 count; new fixes are not yet production. The diagnostic browser package/config stays outside release PR. No production promotion or financial authority change in this phase.

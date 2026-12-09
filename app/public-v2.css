@@ -141,3 +141,90 @@ body{background:#090909;color:#f4f4f4}
 .iv-evidence-impulse{display:inline-block;width:7px;height:7px;margin-left:10px;vertical-align:middle;border-radius:50%;background:#a7c7a0;animation:iv-evidence-received 480ms ease-out both}
 @keyframes iv-evidence-received{from{opacity:1;transform:scale(1.7);box-shadow:0 0 0 5px #a7c7a033}to{opacity:.7;transform:scale(1);box-shadow:0 0 0 0 transparent}}
 @media(prefers-reduced-motion:reduce){.iv-evidence-impulse{animation:none}}
+
+
+/* Landing polish: scoped presentation; public projection and economic policy unchanged. */
+.iv-mobile-menu{display:none;min-height:44px;min-width:44px;border:1px solid #777;padding:0 12px;font:12px var(--font-mono)}
+.iv-menu-dialog{position:fixed;inset:auto 0 0;width:100%;max-width:none;max-height:85dvh;margin:0;padding:24px 24px max(24px,env(safe-area-inset-bottom));border:1px solid #555;background:#111;color:#f4f4f4;overflow:auto}
+.iv-menu-dialog::backdrop{background:rgba(0,0,0,.55)}
+.iv-menu-dialog header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.iv-menu-dialog h2{font:500 24px var(--font-display)}
+.iv-menu-dialog button{min-width:44px;min-height:44px;border:1px solid #555;font-size:24px}
+.iv-menu-dialog nav{display:grid}
+.iv-menu-dialog nav a{display:flex;justify-content:space-between;align-items:center;min-height:48px;border-top:1px solid #444;font-size:16px}
+.iv-menu-dialog a[aria-current=page]{font-weight:600;text-decoration:underline}
+.iv-menu-dialog :focus-visible{outline:2px solid #f4f4f4;outline-offset:2px}
+.iv-narrative .iv-kicker{font-size:12px;letter-spacing:.08em}
+.iv-narrative .iv-genesis h1{font-size:clamp(64px,7vw,88px)}
+.iv-narrative .iv-genesis-lead{font-size:20px}
+.iv-narrative .iv-narrative-section{padding:120px 0}
+.iv-narrative .iv-narrative-section h2{font-size:clamp(40px,4vw,48px)}
+.iv-narrative .iv-narrative-section>p{max-width:68ch;font-size:16px}
+.iv-narrative .iv-button{min-height:44px}
+.iv-narrative .iv-inline-link{min-height:44px;display:inline-flex;align-items:center}
+.iv-narrative .iv-status-dot[data-checking=true]{animation:iv-pulse 1.6s infinite}
+.iv-narrative .iv-narrative-flow{grid-template-columns:repeat(6,minmax(0,1fr))}
+.iv-narrative .iv-narrative-flow li{padding:16px 10px}
+.iv-narrative .iv-narrative-flow h3{font-size:clamp(14px,1.5vw,20px)}
+.iv-narrative .iv-proof-grid dd{display:grid;gap:8px;font-variant-numeric:tabular-nums}
+.iv-narrative .iv-proof-grid dd strong{font:500 18px var(--font-display)}
+.iv-narrative .iv-landing-horizons{grid-template-columns:1fr}
+.iv-narrative .iv-landing-horizons li{grid-template-columns:minmax(130px,.7fr) minmax(150px,1fr) minmax(130px,.8fr) minmax(220px,2fr);align-items:center;gap:16px}
+.iv-narrative .iv-landing-horizons h3{font-size:20px}
+.iv-landing-venues{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px;text-align:left}
+.iv-landing-venues caption{text-align:left;font:500 22px var(--font-display);padding-bottom:16px}
+.iv-landing-venues th,.iv-landing-venues td{padding:14px 10px;border-bottom:1px solid #383838;overflow-wrap:anywhere;vertical-align:top}
+.iv-landing-venues th:first-child{width:24%}.iv-landing-venues th:nth-child(2){width:24%}
+.iv-landing-venues .iv-class{white-space:normal}
+@media(max-width:1024px){.iv-narrative .iv-narrative-section{padding:88px 0}.iv-narrative .iv-narrative-flow{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:768px){
+ .iv-header-inner{flex-direction:row;align-items:center;gap:8px;padding:8px 16px}
+ .iv-header nav.iv-desktop-nav{display:none}
+ .iv-mobile-menu{display:inline-flex;align-items:center;justify-content:center}
+ .iv-narrative .iv-narrative-section{padding:64px 0}
+ .iv-narrative .iv-genesis h1{font-size:clamp(40px,8vw,64px)}
+ .iv-narrative .iv-genesis-lead{font-size:16px}
+ .iv-narrative .iv-narrative-section h2{font-size:30px}
+ .iv-narrative .iv-kicker{font-size:11px}
+ .iv-narrative .iv-narrative-flow{grid-template-columns:1fr}
+ .iv-narrative .iv-narrative-flow h3{font-size:20px}
+ .iv-narrative .iv-landing-horizons li{grid-template-columns:1fr;gap:8px}
+ .iv-landing-venues,.iv-landing-venues tbody,.iv-landing-venues tr,.iv-landing-venues th,.iv-landing-venues td{display:block;width:100%;max-width:100%}
+ .iv-landing-venues thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .iv-landing-venues th:first-child,.iv-landing-venues th:nth-child(2){width:100%}
+ .iv-landing-venues th,.iv-landing-venues td{border:none;padding:6px 12px}
+ .iv-landing-venues tr{padding:12px 0;border-bottom:1px solid #444}
+}
+@media(prefers-reduced-motion:reduce){.iv-narrative .iv-status-dot[data-checking=true]{animation:none}}
+
+.iv-footer-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;max-width:1120px;margin:12px auto 24px;text-align:left}.iv-footer-nav h2{font:500 13px var(--font-mono);text-transform:uppercase;letter-spacing:.08em;color:#e5e5e5}.iv-footer-nav a{display:flex;align-items:center;min-height:44px;font-size:13px}.iv-footer-nav a:hover{text-decoration:underline}.iv-footer-nav a:focus-visible{outline:2px solid #fff;outline-offset:2px}@media(max-width:600px){.iv-footer-nav{grid-template-columns:1fr;gap:12px}}
+
+
+/* Identity details use the native top layer and preserve normal content scrolling. */
+:root{--ease-sheet:cubic-bezier(.32,.72,0,1)}
+.iv-landing-agent dl{margin:0}.iv-landing-agent .iv-pair{align-items:start}.iv-landing-agent .iv-pair dd{font-size:11px}
+.iv-agent-dialog{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;color:#f4f4f4;overflow:hidden}
+.iv-agent-dialog:not([open]){display:none}
+.iv-agent-dialog::backdrop{background:transparent}
+.iv-agent-shade{position:absolute;inset:0;background:#000;opacity:.55}
+.iv-expanded-panel{position:absolute;right:0;top:0;width:min(520px,100%);height:100%;display:flex;flex-direction:column;background:#111;border-left:1px solid #444}
+.iv-agent-grab{flex:none;padding:0 24px}
+.iv-agent-grab header{display:flex;justify-content:space-between;align-items:center;min-height:64px;border-bottom:1px solid #444}
+.iv-agent-grab button{width:44px;height:44px;border:1px solid #555;font-size:26px;line-height:1}
+.iv-agent-handle{display:none}
+.iv-agent-scroll{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:28px 24px max(28px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:20px;touch-action:pan-y}
+.iv-agent-scroll h2{font-size:42px}
+.iv-agent-scroll h3{font-size:20px}
+.iv-agent-scroll .iv-button{align-self:flex-start}
+.iv-agent-scroll .iv-pair dd{max-width:62%}
+html:has(.iv-agent-dialog[open]),html:has(.iv-menu-dialog[open]){overflow:hidden}
+@media(max-width:768px){
+ .iv-expanded-panel{top:auto;bottom:0;left:0;right:0;width:100%;height:83dvh;max-height:calc(100dvh - env(safe-area-inset-top));border:1px solid #555;border-radius:12px 12px 0 0}
+ .iv-agent-grab{touch-action:none;padding:0 18px;cursor:grab}
+ .iv-agent-grab header{min-height:52px}
+ .iv-agent-handle{height:44px;display:flex;align-items:center;justify-content:center}
+ .iv-agent-handle span{display:block;width:36px;height:4px;border-radius:2px;background:#888}
+ .iv-agent-scroll{padding:24px 18px max(24px,env(safe-area-inset-bottom))}
+ .iv-agent-scroll h2{font-size:36px}
+}
+@media(max-width:430px){.iv-landing-agent .iv-pair{display:grid;gap:3px}.iv-landing-agent .iv-pair dd{text-align:left;max-width:100%}.iv-landing-agent .iv-inline-link{font-size:12px}}

@@ -1,6 +1,6 @@
 # IV-LP-011 / Living Economy — checkpoint ledger
 
-Status: PHASE_3_EPISTEMIC_ADAPTER_UNIT_QUALIFIED / INTEGRATION_PENDING / NOT_RELEASE_QUALIFIED
+Status: PHASE_4_PLAYBACK_PRIMITIVES_UNIT_QUALIFIED / TRUST_AND_RENDERER_INTEGRATION_PENDING / NOT_RELEASE_QUALIFIED
 Baseline: 8bdaf13c35c840b2cf7a4ea964b82981cc1ae88e
 First integrated frontend candidate: 46444b27385faed3e345a11db4f714099a8619f3
 Regression test commit: 9d3a8bf3e336af2342679d260042c196a4db0737
@@ -30,8 +30,8 @@ Do not check a box solely because code exists. Pending gates need tests/readback
 
 ### Epistemic
 - [ ] Liveness independent per domain — seven lifecycle domains resolved independently using canonical helpers; isolated unit tests pass; UI integration/browser regression pending (#15)
-- [ ] Duplicate events do not produce duplicate impulses — conservative candidate deduplication and watermark tested; not connected to a renderer, impulse regression pending (#15/#17)
-- [ ] No automatic replay substitution offline — isolated intake regression passes for offline/invalid/stale/snapshot and reconnection; browser acceptance pending (#15/#16)
+- [ ] Duplicate events do not produce duplicate impulses — candidate intake and motion planner deduplication unit-tested; actual renderer not connected; browser impulse regression pending (#15/#17)
+- [ ] No automatic replay substitution offline — isolated intake regression passes; playback requires explicit PLAY and independently trusted replay record; no replay-to-current conversion; browser acceptance pending (#15/#16)
 - [ ] Invalid and stale evidence handled correctly — resolver and intake unit tests pass using test doubles; canonical public-v2 browser integration regression added, unexecuted (#15)
 
 ### Interaction
@@ -48,7 +48,7 @@ Do not check a box solely because code exists. Pending gates need tests/readback
 
 ### Release
 - [ ] No synthetic demo telemetry in production — synthetic records confined to Playwright route fixtures; final bundle audit pending (#18)
-- [ ] L1 and L2 independently qualified or clearly inactive — explicit inactive reasons in UI source; no replay manifest and no qualified per-event provenance; browser verification pending (#16/#17)
+- [ ] L1 and L2 independently qualified or clearly inactive — separate static availability panel; replay and current primitives unit-tested, no trusted recording/batch source or renderer integrated; browser verification pending (#16/#17)
 - [ ] Evidence-bound release report — this is preliminary, final report pending (#18)
 - [ ] Owner review prepared — final review pending (#18)
 
@@ -74,3 +74,13 @@ Phase 1 integrated code and ledger previews are READY. Phase 2 integrated UI com
 - LE-05/06: no qualified versioned recording manifest and no verified stable event identity/integrity contract for motion. Both remain intentionally inactive. The candidate intake does not authorize or play events. Financial or runtime authority is unchanged.
 - Exact reviewed diff at a5f42a19: 19 commits ahead / 0 behind baseline; nine files confined to frontend library, component, tests, docs and branch-only CI. Formal owner checklist remains **2/20**; eight isolated logic tests are additional scoped evidence, not release gates.
 - Evidence: [exact integrated preview](https://tatd-observatory-lctdc3rjp-forgedfromwood.vercel.app/#flywheel), [Vercel build](https://vercel.com/forgedfromwood/tatd-observatory/3NjVfPM553CpkhXaY2i9zaAZ9KrF), [CI run](https://github.com/baum777/-IV/actions/runs/48228692690), [candidate diff](https://github.com/baum777/-IV/compare/8bdaf13c35c840b2cf7a4ea964b82981cc1ae88e...a5f42a1995c09d0be1fff46dde2251ab9b2f4a28).
+
+
+## Phase 4 execution record — 2026-12-09
+- LE-05/06: new `lib/living-economy-playback.mjs` plus type declaration. Versioned `iv.visual-recording.v1` contract, SHA-256 verification of exact UTF-8 bytes against a separately approved descriptor (never derived from the payload in production), strict event shape, unique IDs, ordered original UTC timestamps and a private in-memory verified-object brand. REPLAY accepts PAPER/LOCAL_FORK only; CURRENT_BATCH accepts PAPER only. Unsupported stages, synthetic/real scope, unverified events and tampered bytes rejected. This is a digest-binding primitive, not a deployed signer or trust registry.
+- Replay primitives are explicit PLAY/PAUSE/RESET; no autoplay. Original times retained, hidden playback pauses, reduced-motion suppresses impulses but keeps records. Current motion planner separately matches every candidate to the verified batch (ID, timestamp, scope, revision, source, agent, stage and domain). Freshness/domain gate, deduplication, per-frame limit 12 (max 32), 480ms commands and bounded 4096-ID ledger; excess matching current candidates consumed rather than replayed. A future renderer must enforce concurrent particle budget, cancellation and visibility. No running timers or motion renderer integrated.
+- New seven Node tests use actual WebCrypto SHA-256 against Node crypto test descriptors. Combined LE-04/05/06 exact-file execution under Node v22.16.0: **15 passed / 0 failed / 0 skipped**, 120.541195ms. Git blob readback matched adapter 8e599c0567ea55b95b78088e941783da63ff9d08, adapter tests 9068103566158752547a33e048588433da48e743, playback 9d89f98598f73d1d8ebaa1562177cf9b36811875, playback tests c77aea31d2bf0ae08a89a8d04be3211641baeb86. Synthetic fixtures confined to tests; no production descriptor/recording supplied.
+- UI shows separate L0 available / L1 inactive / L2 inactive availability panel. No nonfunctional play controls, no fallback to historical motion. Seven Playwright scenarios now authored; still unexecuted. Global scroll choreography, live canvas/WAAPI rendering, trust source integration, seek/speed controls, accessibility and performance qualification remain open.
+- Prior integrated preview ada0f620 READY; phase 4 primitive code 876b9aa6 READY. Latest UI/test candidate f7c166785364d37388944ba48e74b8e3ab310c10 was QUEUED at last observation (deployment dpl_F7wbnE1efRRSw1kF5Br88Euo5dc7). CI run 48228941401 failed, job 148047581761 had no steps and log retrieval returned BlobNotFound; latest CI run 48229874743 also reports FAILURE. Full browser/whole-repo test status not established.
+- Candidate diff f7c16678: 28 commits ahead / 0 behind baseline; twelve files confined to frontend, tests, docs and branch-only CI. Formal owner checklist remains **2/20**; 15 isolated tests are scoped evidence only. No main merge, production promotion, runtime, financial authority or policy change.
+- Evidence: [primitive build](https://vercel.com/forgedfromwood/tatd-observatory/A2cpwDRzJEpkHQMM2koRqQyXef4V), [new UI/test build](https://vercel.com/forgedfromwood/tatd-observatory/F7wbnE1efRRSw1kF5Br88Euo5dc7), [CI](https://github.com/baum777/-IV/actions/runs/48229874743), [candidate diff](https://github.com/baum777/-IV/compare/8bdaf13c35c840b2cf7a4ea964b82981cc1ae88e...f7c166785364d37388944ba48e74b8e3ab310c10).

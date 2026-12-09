@@ -1,6 +1,6 @@
 # IV-LP-011 / Living Economy — checkpoint ledger
 
-Status: PHASE_4_PLAYBACK_PRIMITIVES_UNIT_QUALIFIED / TRUST_AND_RENDERER_INTEGRATION_PENDING / NOT_RELEASE_QUALIFIED
+Status: PHASE_5_RENDERER_SCOPED_QUALIFIED / TRUST_AND_FULL_BROWSER_QUALIFICATION_PENDING / NOT_RELEASE_QUALIFIED
 Baseline: 8bdaf13c35c840b2cf7a4ea964b82981cc1ae88e
 First integrated frontend candidate: 46444b27385faed3e345a11db4f714099a8619f3
 Regression test commit: 9d3a8bf3e336af2342679d260042c196a4db0737
@@ -30,7 +30,7 @@ Do not check a box solely because code exists. Pending gates need tests/readback
 
 ### Epistemic
 - [ ] Liveness independent per domain — seven lifecycle domains resolved independently using canonical helpers; isolated unit tests pass; UI integration/browser regression pending (#15)
-- [ ] Duplicate events do not produce duplicate impulses — candidate intake and motion planner deduplication unit-tested; actual renderer not connected; browser impulse regression pending (#15/#17)
+- [ ] Duplicate events do not produce duplicate impulses — candidate intake, motion planner and renderer deduplication unit-tested; isolated DOM lifecycle checks pass; authentic-source and full page integration pending (#15/#17)
 - [ ] No automatic replay substitution offline — isolated intake regression passes; playback requires explicit PLAY and independently trusted replay record; no replay-to-current conversion; browser acceptance pending (#15/#16)
 - [ ] Invalid and stale evidence handled correctly — resolver and intake unit tests pass using test doubles; canonical public-v2 browser integration regression added, unexecuted (#15)
 
@@ -43,12 +43,12 @@ Do not check a box solely because code exists. Pending gates need tests/readback
 ### Technical
 - [x] Policy values from canonical source — new scene imports public-v2.ts policy arrays, totals derived; compared with repository policy snapshot; no changes to policy.
 - [x] No runtime or authority change — exact GitHub compare at 09178d0: six files confined to frontend, tests, docs and branch-only CI; no runtime, financial authority, wallet or policy file changed (#18). Revalidate at final release.
-- [ ] No idle rendering loops — phase 2 source review confirms no scene timers, requestAnimationFrame, effects, fetch writes or infinite CSS; browser measurement pending (#13)
+- [ ] No idle rendering loops — finite WAAPI renderer has no idle render loop; replay timer runs only during explicit visible playback; isolated browser cleanup passed, full landing-page measurement pending (#13)
 - [ ] Performance and browser regression measured — not executed (#18)
 
 ### Release
 - [ ] No synthetic demo telemetry in production — synthetic records confined to Playwright route fixtures; final bundle audit pending (#18)
-- [ ] L1 and L2 independently qualified or clearly inactive — separate static availability panel; replay and current primitives unit-tested, no trusted recording/batch source or renderer integrated; browser verification pending (#16/#17)
+- [ ] L1 and L2 independently qualified or clearly inactive — independent dormant replay/current renderer bridges implemented; no approved recording/batch source supplied by NarrativeLanding; isolated DOM regression passes, full landing-page verification pending (#16/#17)
 - [ ] Evidence-bound release report — this is preliminary, final report pending (#18)
 - [ ] Owner review prepared — final review pending (#18)
 
@@ -84,3 +84,14 @@ Phase 1 integrated code and ledger previews are READY. Phase 2 integrated UI com
 - Prior integrated preview ada0f620 READY; phase 4 primitive code 876b9aa6 READY. Latest UI/test candidate f7c166785364d37388944ba48e74b8e3ab310c10 was QUEUED at last observation (deployment dpl_F7wbnE1efRRSw1kF5Br88Euo5dc7). CI run 48228941401 failed, job 148047581761 had no steps and log retrieval returned BlobNotFound; latest CI run 48229874743 also reports FAILURE. Full browser/whole-repo test status not established.
 - Candidate diff f7c16678: 28 commits ahead / 0 behind baseline; twelve files confined to frontend, tests, docs and branch-only CI. Formal owner checklist remains **2/20**; 15 isolated tests are scoped evidence only. No main merge, production promotion, runtime, financial authority or policy change.
 - Evidence: [primitive build](https://vercel.com/forgedfromwood/tatd-observatory/A2cpwDRzJEpkHQMM2koRqQyXef4V), [new UI/test build](https://vercel.com/forgedfromwood/tatd-observatory/F7wbnE1efRRSw1kF5Br88Euo5dc7), [CI](https://github.com/baum777/-IV/actions/runs/48229874743), [candidate diff](https://github.com/baum777/-IV/compare/8bdaf13c35c840b2cf7a4ea964b82981cc1ae88e...f7c166785364d37388944ba48e74b8e3ab310c10).
+
+
+## Phase 5 execution record — 2026-12-09
+- Reconciliation: PR #19 had already been merged outside this phase. New main baseline `53e25ab14e18cbeb49c0817339c2f63118df7cdd`; Vercel production deployment `dpl_DbCwZLkgJQWRobGEw7ycQ3ASDH6y` reports READY. Phase 5 uses new branch `work/iv-lp-011-phase5-renderer` based on that exact merge. No main/production changes made in this phase.
+- LE-05: explicit replay seek and 0.5x/1x/2x/4x speeds; seeking pauses, emits no skipped impulses, and retains source time. Conditional React replay control mounts only with a verified recording object, starts an active-only 120ms playback clock on explicit play, and pauses/clears on viewport exit, pause, reset or seek as applicable. No source is provided by the public landing page.
+- LE-06: immutable planner-issued commands carry private object admission; the SVG/WAAPI renderer rejects forged commands and wrong modes. Finite 480ms local highlights do not imply causal execution or economic transfers. Concurrent active limit 12 at <=700px and 32 otherwise; overflow is consumed without backlog. IntersectionObserver, visibilitychange, reduced-motion and disposal stop effects; domain-specific cancellation is exposed. Current renderer has bounded 4096-ID dedupe. Passive React bridge requires independently verified CURRENT_BATCH plus exact connected projection revision/publication and current domain eligibility; first/reconnected publications remain quiet. Replay takes exclusive visual precedence. No new endpoint, trust descriptor, signed manifest, current-batch provider or runtime mutation.
+- Exact local Node v22.16.0 regression: **21 passed / 0 failed / 0 skipped**, 103.358377ms. Compared local Git blob hashes with repository: playback `566de34c92f757a7493a64b65ee622f6d2db1dd6`, renderer `87c9b6361c5baafc83faab1135b291c6ddbe7d33`, renderer tests `34b6d89cf90649c2f6051f96cd3f7ed84aa57ecc`; prior adapter/test and playback-test blobs unchanged. The six new cases cover seek/speed, forged and duplicate commands, concurrent budget, cancellation/disposal and verified kind.
+- Actual isolated Chromium 144.0.7559.96 offline DOM harness: **8/8 scoped checks** at 320px and 1440px (cap and finite cleanup, reduced-motion cancellation, offscreen cancellation, no backlog on return/disposal at each width). Network navigation to the local test server was blocked by the environment (ERR_BLOCKED_BY_ADMINISTRATOR), so the harness used about:blank setContent, the module source with a blob-URL import substitution, and a test-only SHA-256 bridge to Python hashlib because about:blank has no native WebCrypto. Genuine native WebCrypto is tested in Node. The equivalent Playwright harness is persisted in `tests/e2e/living-economy-renderer.spec.ts`; the repository's complete Playwright suite was not run here. These are isolated renderer checks, not whole-page overflow, WCAG, FPS or end-to-end source qualification.
+- Vercel integrated UI/bridge candidate `f4a3f877ca18307c119d0cfca29e0e92dae7b874` reports READY as preview (target null). Test harness candidate `b5c512af359f2b76a6e91b15110ee0e66cb94329` was BUILDING at observation. New work-branch-only CI trigger and targeted renderer suite configured. CI run `48231799679` reports FAILURE; job 148057202203 has no accessible steps, logs return BlobNotFound. Root cause and full suite result unknown.
+- Phase 5 code/test diff at b5c512af: 15 commits ahead / 0 behind new main baseline, eleven frontend/test/CI files. Both L1 and L2 remain explicitly inactive in actual landing integration; no synthetic production data, no authority or economic policy change. Formal owner checklist remains **2/20**; 21 unit and eight isolated browser checks are scoped evidence, not the formal release acceptance. Full page visual regression, keyboard/WCAG, 320px overflow, performance/FPS/bundle audit, independently qualified trusted replay and current batches, owner review and remaining scroll choreography are still open.
+- Evidence: [production baseline](https://github.com/baum777/-IV/commit/53e25ab14e18cbeb49c0817339c2f63118df7cdd), [preview build](https://vercel.com/forgedfromwood/tatd-observatory/DNaLktcmpnFfsuBcAdoP8y2CAfNe), [preview](https://tatd-observatory-h0vs2z3i8-forgedfromwood.vercel.app/#flywheel), [CI](https://github.com/baum777/-IV/actions/runs/48231799679), [reviewed diff](https://github.com/baum777/-IV/compare/53e25ab14e18cbeb49c0817339c2f63118df7cdd...b5c512af359f2b76a6e91b15110ee0e66cb94329).

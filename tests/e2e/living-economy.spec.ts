@@ -138,3 +138,32 @@ test("playback availability is explicit and cannot substitute historical evidenc
  await expect(scene.locator("[data-policy-motion]")).toHaveCount(0);
  await expect(scene).toContainText("No qualified current-batch trust source");
 });
+
+test("chapter reveal is finite, visible without motion and never repeats",async({page})=>{
+ await page.route("**/api/overview",route=>route.fulfill({status:503,body:"Unavailable"}));
+ await page.emulateMedia({reducedMotion:"no-preference"});
+ await page.goto("/");
+ // Register after hydration, before scrolling the initially offscreen chapter into view.
+ const chapter=page.locator("#flywheel-title");
+ await expect(chapter).toHaveAttribute("data-iv-architecture-reveal","");
+ await page.evaluate(()=>{
+  const el=document.querySelector("#flywheel-title")!;
+  const original=el.animate.bind(el);
+  (window as any).__ivRevealCount=0;
+  el.animate=((...args:Parameters<Element["animate"]>)=>{(window as any).__ivRevealCount++;return original(...args);}) as Element["animate"];
+ });
+ await chapter.scrollIntoViewIfNeeded();
+ await expect.poll(()=>page.evaluate(()=> (window as any).__ivRevealCount)).toBe(1);
+ await expect.poll(()=>chapter.evaluate(el=>el.getAnimations().length),{timeout:3000}).toBe(0);
+ await page.evaluate(()=>window.scrollTo(0,0));
+ await page.waitForTimeout(100);
+ await chapter.scrollIntoViewIfNeeded();
+ await page.waitForTimeout(600);
+ expect(await page.evaluate(()=> (window as any).__ivRevealCount)).toBe(1);
+ await expect(chapter).toBeVisible();
+ await page.emulateMedia({reducedMotion:"reduce"});
+ await page.reload();
+ await page.locator("#proof-title").scrollIntoViewIfNeeded();
+ await expect.poll(()=>page.locator("#proof-title").evaluate(el=>el.getAnimations().length)).toBe(0);
+ await expect(page.locator("#proof-title")).toBeVisible();
+});

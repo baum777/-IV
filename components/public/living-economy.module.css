@@ -7,3 +7,18 @@
 .identities{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:18px 0}.identities>div{min-width:0;border:1px solid #555;padding:10px}.identities span{display:block;color:#bbb;font-size:.7rem}.identities strong{display:block;font-size:.9rem;margin-top:4px}
 .pool,.gate{border:1px solid #777;padding:10px}.feedback{border-left:1px dashed #aaa;padding-left:10px}.note{border-top:1px solid #555;padding-top:12px;margin:16px 0 0}
 @media(max-width:700px){.layout,.lanes{grid-template-columns:minmax(0,1fr)}.identities{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* A policy walkthrough is an explicit, finite explanation; never an event receipt. */
+.explainControls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 16px;padding:12px;border:1px solid #444}
+.explainControls>span,.explanation{flex-basis:100%}.explainControls>span{font-size:.75rem;color:#c5c5c5}.explanation{margin:2px 0 0!important;min-height:2em}
+.explainControls button{min-height:44px;padding:8px 12px;border:1px solid #777;background:transparent;color:#eee;cursor:pointer;text-align:left}.explainControls button[aria-pressed=true]{background:#eee;color:#101010}.explainControls button:focus-visible,.filters select:focus-visible,.eventPicker select:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.motionOverlay{pointer-events:none;animation:policyFade 480ms cubic-bezier(.2,.8,.2,1) 480ms both;animation-iteration-count:1}
+.trace{stroke-dasharray:1;stroke-dashoffset:1;animation:policyDraw 480ms cubic-bezier(.2,.8,.2,1) forwards}
+.genesisPoint{animation:policyPoint 120ms ease-out both}
+.genesisLine,.genesisTriangle,.genesisSolid{stroke-dasharray:1;stroke-dashoffset:1;animation:policyDraw 120ms cubic-bezier(.2,.8,.2,1) forwards}
+.genesisLine{animation-delay:120ms}.genesisTriangle{animation-delay:240ms}.genesisSolid{animation-delay:360ms}
+.lanes>section{position:relative}.lanes>section[data-policy-focus=true]{border-color:#bcbcbc}.laneTrace{position:absolute;inset:0;pointer-events:none;border:2px solid #eee;animation:policyLane 480ms cubic-bezier(.2,.8,.2,1) both}
+@keyframes policyDraw{to{stroke-dashoffset:0}}@keyframes policyFade{0%{opacity:1}100%{opacity:0}}@keyframes policyPoint{from{opacity:0}to{opacity:1}}@keyframes policyLane{0%{opacity:0;transform:scale(.99)}50%{opacity:1}100%{opacity:0;transform:scale(1)}}
+.filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.filters label,.eventPicker{display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:#eee;min-width:0}.filters select,.eventPicker select{width:100%;min-width:0;max-width:100%;min-height:44px;background:#161616;border:1px solid #777;color:#eee;padding:8px}.eventPicker{margin:12px 0}
+@media(max-width:400px){.filters{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.motionOverlay,.laneTrace{display:none!important}.motionOverlay *{animation:none!important}.scene *{scroll-behavior:auto!important}}

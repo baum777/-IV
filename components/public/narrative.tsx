@@ -4,9 +4,9 @@ import {profitPolicy,identities,marketIsCurrent,lifecycleDisplay} from "@/lib/pu
 import {usePublicData} from "./public-data";
 import {EcosystemExpansion,SustainabilityChain} from "./ecosystem";
 import {LivingEconomy} from "./living-economy";
-import type {ReactNode} from "react";
+import {useEffect,useRef,type ReactNode} from "react";
 function Section({id,n,title,children}:{id:string;n:string;title:string;children:ReactNode}){
- return <section id={id} className="iv-narrative-section" aria-labelledby={id+"-title"}><div className="iv-kicker">{n}</div><h2 id={id+"-title"}>{title}</h2>{children}</section>;
+ return <section id={id} className="iv-narrative-section" aria-labelledby={id+"-title"}><div className="iv-kicker">{n}</div><h2 id={id+"-title"} data-iv-architecture-reveal="">{title}</h2>{children}</section>;
 }
 function Geometry({variant}:{variant:number}){
  return <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="1.25" aria-hidden="true">
@@ -16,7 +16,35 @@ function Geometry({variant}:{variant:number}){
 export function NarrativeLanding(){
  const {reading:r,now}=usePublicData(),data=r&&r.mode!=="UNAVAILABLE"?r.data:undefined;
  const market=marketIsCurrent(r,now);
- return <div className="iv-page iv-narrative">
+ const narrative=useRef<HTMLDivElement>(null);
+ useEffect(()=>{
+  const root=narrative.current;
+  if(!root||typeof IntersectionObserver==="undefined")return;
+  const preference=window.matchMedia("(prefers-reduced-motion: reduce)");
+  const active=new Map<Element,Animation>();
+  const seen=new Set<Element>();
+  const cancel=(target:Element)=>{active.get(target)?.cancel();active.delete(target);};
+  const stop=()=>{for(const target of active.keys())cancel(target);};
+  const observer=new IntersectionObserver(entries=>{
+   for(const entry of entries){
+    const target=entry.target;
+    if(!entry.isIntersecting){cancel(target);continue;}
+    if(seen.has(target)||document.hidden||preference.matches)continue;
+    seen.add(target);
+    // One finite architectural accent, not event evidence. Content stays visible.
+    const animation=target.animate([{opacity:.78,transform:"translateY(3px)"},{opacity:1,transform:"translateY(0px)"}],{duration:480,easing:"cubic-bezier(.2,.8,.2,1)"});
+    active.set(target,animation);
+    const finished=()=>{if(active.get(target)===animation)active.delete(target);};
+    animation.finished.then(finished,finished);
+   }
+  },{threshold:.15});
+  const visibility=()=>{if(document.hidden)stop();};
+  const reduce=()=>{if(preference.matches)stop();};
+  root.querySelectorAll("[data-iv-architecture-reveal]").forEach(target=>observer.observe(target));
+  document.addEventListener("visibilitychange",visibility);preference.addEventListener("change",reduce);
+  return()=>{observer.disconnect();stop();document.removeEventListener("visibilitychange",visibility);preference.removeEventListener("change",reduce);};
+ },[]);
+ return <div ref={narrative} className="iv-page iv-narrative">
  <header id="identity" className="iv-genesis" aria-labelledby="identity-title">
   <div className="iv-genesis-copy"><span className="iv-kicker">THE FOURTH / GENESIS / 001</span>
   <h1 id="identity-title">Intelligence<br/>Made Matter.</h1>
@@ -25,7 +53,7 @@ export function NarrativeLanding(){
   <div className="iv-actions"><Link href="/observatory" className="iv-button primary">Enter Observatory <span aria-hidden="true">↗</span></Link><Link href="/docs" className="iv-button">Living Whitepaper ↗</Link></div>
   <p className="iv-status" role="status"><span className="iv-status-dot"/><b>{r?r.mode==="UNAVAILABLE"?"UNAVAILABLE · "+r.reason:r.mode:"CHECKING PROJECTION"}</b><span>{market?"Current market observation":"Current market not verified"}</span><time>{data?.publishedAt??"—"}</time></p>
   </div>
-  <figure className="iv-genesis-figure"><svg viewBox="0 0 360 360" role="img" aria-label="Genesis tetrahedron: four connected points representing four equal cognitive identities">
+  <figure className="iv-genesis-figure" data-iv-architecture-reveal=""><svg viewBox="0 0 360 360" role="img" aria-label="Genesis tetrahedron: four connected points representing four equal cognitive identities">
   <g fill="none" stroke="#373737" strokeWidth=".8"><circle cx="180" cy="180" r="83"/><circle cx="180" cy="180" r="119"/><circle cx="180" cy="180" r="157"/><path d="M180 12V348M12 180H348" strokeDasharray="2 7"/></g>
   <path className="iv-genesis-edge" d="M180 37 48 254 310 254 180 37 192 172 48 254 310 254 192 172" fill="#ffffff" fillOpacity=".025" stroke="#e8e8e8" strokeWidth="1.3" pathLength="1"/>
   {[[180,37],[48,254],[310,254],[192,172]].map(([x,y])=><g key={x+":"+y}><circle cx={x} cy={y} r="11" fill="#090909" stroke="#777"/><circle cx={x} cy={y} r="3" fill="#f4f4f4"/></g>)}

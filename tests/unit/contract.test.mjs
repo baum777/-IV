@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
 
-const SNAPSHOT = path.join(process.cwd(), "public", "data", "snapshot.json");
+const SNAPSHOT = path.join(process.cwd(), "tests", "fixtures", "legacy-synthetic-demo.json");
 
 async function load() {
   return JSON.parse(await readFile(SNAPSHOT, "utf8"));

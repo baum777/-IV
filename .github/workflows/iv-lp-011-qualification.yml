@@ -1,7 +1,7 @@
 name: IV-LP-011 qualification
 on:
   push:
-    branches: [work/iv-lp-011-living-economy]
+    branches: [work/iv-lp-011-living-economy, work/iv-lp-011-phase5-renderer]
   workflow_dispatch:
 permissions:
   contents: read
@@ -30,7 +30,7 @@ jobs:
       - name: Living economy browser checkpoints
         run: |
           export CHROME_PATH="$(node -p "require('@playwright/test').chromium.executablePath()")"
-          npm run test:e2e -- living-economy.spec.ts
+          npm run test:e2e -- living-economy.spec.ts living-economy-renderer.spec.ts
       - name: Full browser regression
         run: |
           export CHROME_PATH="$(node -p "require('@playwright/test').chromium.executablePath()")"

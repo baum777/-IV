@@ -91,7 +91,9 @@ const treasuryCycle = z.object({
     (v.scope==="PAPER"&&(v.capital?.nativeBalanceAtomic!=null||v.history.some(row=>row.transactions.length>0||row.evidence==="VERIFIED"))) ||
     (v.scope==="REAL"&&v.history.some(row=>row.evidence==="SIMULATED")) ||
     (v.capital?.reserveRequiredAtomic!=null && v.capital.reserveShortfallAtomic!=null &&
-      BigInt(v.capital.reserveShortfallAtomic)>BigInt(v.capital.reserveRequiredAtomic)) ||
+      (v.capital.reserveShortfallAtomic.length>v.capital.reserveRequiredAtomic.length ||
+       (v.capital.reserveShortfallAtomic.length===v.capital.reserveRequiredAtomic.length &&
+        v.capital.reserveShortfallAtomic>v.capital.reserveRequiredAtomic))) ||
     new Set(v.history.map(row=>row.id)).size!==v.history.length ||
     (v.completed!=null&&v.deferred!=null&&v.blocked!=null&&v.deferred+v.blocked>v.completed))
     ctx.addIssue({code:"custom",message:"Invalid scoped Treasury schedule or evidence"});

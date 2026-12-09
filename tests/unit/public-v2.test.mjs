@@ -161,6 +161,6 @@ test("Treasury reserve diagnostics are independent, precise and backward compati
  assert.equal(read({...capital,reserveShortfallAtomic:"0"}).mode,"SNAPSHOT");
  assert.equal(read({...capital,reserveRequiredAtomic:null,reserveShortfallAtomic:null,sustainabilityReserveDependent:null}).mode,"SNAPSHOT");
  assert.equal(read({asset:"HYPE",decimals:18,protectedReserveAtomic:"0"}).mode,"SNAPSHOT");
- for (const bad of [{reserveShortfallAtomic:"-1"},{reserveShortfallAtomic:"10000000000000000002"},{sustainabilityReserveDependent:"false"},{privateLedger:"no"}]) assert.equal(read({...capital,...bad}).reason,"INVALID");
+ for (const bad of [{reserveShortfallAtomic:"-1"},{reserveShortfallAtomic:"not-atoms"},{reserveShortfallAtomic:"10000000000000000002"},{sustainabilityReserveDependent:"false"},{privateLedger:"no"}]) assert.equal(read({...capital,...bad}).reason,"INVALID");
  assert.equal(read({...capital,nativeBalanceAtomic:"1"}).reason,"INVALID");
 });

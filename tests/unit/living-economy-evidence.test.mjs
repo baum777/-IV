@@ -29,7 +29,7 @@ test("first projection is a quiet baseline; only new verified scoped candidates 
 test("offline invalid stale and historical never substitute replay",()=>{
  const first=advance(createVisualIntake(),a());
  for(const r of [{mode:"UNAVAILABLE",reason:"INTERRUPTED"},{mode:"UNAVAILABLE",reason:"INVALID"},{mode:"UNAVAILABLE",reason:"STALE"},{...b(),mode:"SNAPSHOT"}]){
-  const off=advance(first.state,r);assert.deepEqual(off.candidates,[]);assert.equal(off.state.lastPublication,null);
+  const off=advance(first.state,r);assert.deepEqual(off.candidates,[]);assert.equal(off.state.lastPublication,first.state.lastPublication);
   assert.deepEqual(advance(off.state,b()).candidates,[]);
  }
  assert.equal(domains({...b(),mode:"SNAPSHOT"}).market.status,"HISTORICAL");
@@ -60,4 +60,15 @@ test("bounded deduplication ledger fails closed instead of evicting IDs",()=>{
  const full={...createVisualIntake(),seen:Array.from({length:MAX_SEEN},(_,i)=>"id"+i)};
  const result=advance(full,b());assert.equal(result.state.locked,true);assert.deepEqual(result.candidates,[]);
  assert.deepEqual(advance(result.state,b()).candidates,[]);
+});
+
+test("reconnect and backwards projection cannot lower watermark or replay backfill",()=>{
+ const first=advance(createVisualIntake(),a());const second=advance(first.state,b());
+ const off=advance(second.state,{mode:"UNAVAILABLE",reason:"INTERRUPTED"});
+ const backwards=advance(off.state,reading(now-3000,[event("backfill",now-4000)]));
+ assert.equal(backwards.state.lastPublication,second.state.lastPublication);assert.deepEqual(backwards.candidates,[]);
+ const recovered=advance(backwards.state,reading(now,[event("historical",now-2000),event("new-baseline",now)]));
+ assert.deepEqual(recovered.candidates,[]);
+ const next=advance(recovered.state,reading(now+2000,[event("new-baseline",now),event("genuinely-new",now+1000)]),now+3000);
+ assert.deepEqual(next.candidates.map(c=>c.id),["genuinely-new"]);
 });

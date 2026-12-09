@@ -85,13 +85,18 @@ export async function loadSnapshot(): Promise<SnapshotLoad> {
   try {
     const raw = await readFile(SNAPSHOT_PATH, "utf8");
     const snapshot = JSON.parse(raw) as PublicSnapshot;
-    if (!snapshot.schema_version || !snapshot.snapshot_id) {
-      throw new Error("Snapshot is missing schema_version or snapshot_id");
+    if (snapshot.schema_version !== "1.0" || !snapshot.snapshot_id ||
+        snapshot.data_mode !== "SNAPSHOT" || snapshot.data_quality !== "RUNTIME" ||
+        snapshot.execution_mode !== "PAPER" || snapshot.overview?.data_quality !== "RUNTIME" ||
+        !Array.isArray(snapshot.events) ||
+        snapshot.events.some(event=>event.source_class!=="RUNTIME" || event.mode!=="PAPER")) {
+      throw new Error("Legacy snapshot is not eligible for public publication");
     }
     snapshot.system.freshness = recomputeFreshness(snapshot.generated_at);
     return { snapshot, error: null, loaded_at: new Date().toISOString() };
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Snapshot unavailable";
+    // Do not return filesystem paths or arbitrary producer errors to public clients.
+    const message = (error as NodeJS.ErrnoException)?.code === "ENOENT" ? "Legacy snapshot unavailable" : "Legacy snapshot rejected";
     return { snapshot: unavailableSnapshot(message), error: message, loaded_at: new Date().toISOString() };
   }
 }

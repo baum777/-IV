@@ -1,0 +1,18 @@
+import type {VisualCandidate,VisualDomain,DomainReadings} from "./living-economy-evidence.mjs";
+type Agent = NonNullable<VisualCandidate["agent"]>|null;
+type Stage = "OBSERVATION"|"HYPOTHESIS"|"DECISION"|"ASSESSMENT"|"REFLECTION";
+type RecordedEvent = Readonly<{id:string;at:string;agent:Agent;source:VisualCandidate["source"];scope:"PAPER"|"RESEARCH";stage:Stage;evidence:"VERIFIED"}>;
+type RecordingKind = "REPLAY"|"CURRENT_BATCH";
+export type TrustedRecordingDescriptor = Readonly<{id:string;kind:RecordingKind;evidenceClass:"PAPER"|"LOCAL_FORK";sourceRevision:string;provenanceRef:string;sha256:string}>;
+declare const verifiedBrand: unique symbol;
+export type VerifiedRecording = Readonly<TrustedRecordingDescriptor & {version:"iv.visual-recording.v1";publishedAt:string;events:readonly RecordedEvent[];[verifiedBrand]:true}>;
+export type ReplayState = {recording:VerifiedRecording;cursor:number;playing:boolean;elapsedMs:number};
+export type MotionState = {seen:string[];locked:boolean};
+export type VisualImpulse = {id:string;domain:VisualDomain;agent:Agent;durationMs:number;mode:"REPLAY"|"CURRENT"};
+type FrameOptions = {visible?:boolean;reducedMotion?:boolean;limit?:number};
+export function verifyVisualRecording(raw:unknown,trust:TrustedRecordingDescriptor|null):Promise<{ok:true;recording:VerifiedRecording}|{ok:false;reason:string}>;
+export function createReplay(recording:VerifiedRecording|null):ReplayState|null;
+export function replayCommand(state:ReplayState|null,command:"PLAY"|"PAUSE"|"RESET"):ReplayState|null;
+export function replayFrame(state:ReplayState|null,deltaMs:number,options?:FrameOptions):{state:ReplayState|null;records:RecordedEvent[];impulses:VisualImpulse[]};
+export function createMotionState():MotionState;
+export function currentMotionFrame(state:MotionState,recording:VerifiedRecording|null,candidates:readonly VisualCandidate[],domains:DomainReadings,now:number,freshAt:(at:string|null|undefined,now:number)=>boolean,options?:FrameOptions):{state:MotionState;impulses:VisualImpulse[]};

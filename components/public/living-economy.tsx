@@ -1,5 +1,7 @@
 "use client";
-import {useId,useState} from "react";
+import {useId,useRef,useState} from "react";
+import {createReplay,type VerifiedRecording} from "@/lib/living-economy-playback.mjs";
+import {EvidenceReplayControls} from "./evidence-replay-controls";
 import {creatorPolicy, profitPolicy, identities, lifecycleDisplay, freshAt, type PublicReading} from "@/lib/public-v2";
 import styles from "./living-economy.module.css";
 import {VISUAL_DOMAINS,resolveVisualDomains} from "@/lib/living-economy-evidence.mjs";
@@ -36,7 +38,9 @@ const total = (a:readonly {pct:number}[])=>a.reduce((sum,row)=>sum+row.pct,0);
 function Rows({items}:{items:readonly {name:string;pct:number;wallet?:string}[]}){
  return <dl className={styles.allocations}>{items.map(row=><div key={row.name}><dt>{row.wallet && <span>{row.wallet} · </span>}{row.name}</dt><dd>{row.pct}%</dd></div>)}</dl>;
 }
-export function LivingEconomy({reading,now}:{reading:PublicReading|null;now:number}){
+export function LivingEconomy({reading,now,replay=null}:{reading:PublicReading|null;now:number;replay?:VerifiedRecording|null}){
+ const evidenceLayer=useRef<SVGGElement>(null);
+ const qualifiedReplay=createReplay(replay)!==null;
  const [view,setView]=useState<typeof views[number]["id"]>("system");
  const [explanation,setExplanation]=useState<{kind:Explanation;sequence:number}|null>(null);
  const [eventId,setEventId]=useState("");
@@ -80,8 +84,10 @@ export function LivingEconomy({reading,now}:{reading:PublicReading|null;now:numb
       </g>}
       <text x="180" y="195" textAnchor="middle" fontSize="9" fill="#ccc">INDEPENDENT COGNITION</text>
       <text x="180" y="317" textAnchor="middle" fontSize="10" fill="#ccc">PAPER ONLY · NO REAL PROFIT EDGE</text>
+      <g ref={evidenceLayer} aria-hidden="true" pointerEvents="none" data-evidence-layer=""/>
     </svg>
     <figcaption>Solid: defined relationship. Dashed: conditional feedback. Authority: mandatory gate.</figcaption>
+    {qualifiedReplay&&replay&&<EvidenceReplayControls key={replay.sha256} recording={replay} layerRef={evidenceLayer}/> }
    </figure>
    <div className={styles.inspector} aria-label="System details">
     {view==="evidence"?<>
@@ -104,8 +110,8 @@ export function LivingEconomy({reading,now}:{reading:PublicReading|null;now:numb
   <section className={styles.playbackAvailability} aria-labelledby="le-playback-title">
    <h4 id="le-playback-title">Evidence playback</h4>
    <div><strong>L0 · POLICY MODEL</strong><p>Available. Explicit architecture walkthroughs only.</p></div>
-   <div data-playback="replay" data-state="inactive"><strong>L1 REPLAY: inactive</strong><p>No independently qualified recording manifest is integrated. Historical projection records are available for inspection when published, not automatic playback.</p></div>
-   <div data-playback="current" data-state="inactive"><strong>L2 EVENT MOTION: inactive</strong><p>No qualified current-batch trust source or renderer is connected. Fresh evidence alone does not grant motion admission.</p></div>
+   <div data-playback="replay" data-state={qualifiedReplay?"available":"inactive"}><strong>{qualifiedReplay?"L1 REPLAY: available":"L1 REPLAY: inactive"}</strong><p>{qualifiedReplay?"Explicit historical playback controls are available beside the diagram.":"No independently qualified recording manifest is integrated. Historical projection records are available for inspection when published, not automatic playback."}</p></div>
+   <div data-playback="current" data-state="inactive"><strong>L2 EVENT MOTION: inactive</strong><p>No qualified current-batch trust source is connected. The bounded renderer remains inactive. Fresh evidence alone does not grant motion admission.</p></div>
   </section>
  </section>;
 }

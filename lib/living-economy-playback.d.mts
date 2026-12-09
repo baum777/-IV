@@ -6,7 +6,7 @@ type RecordingKind = "REPLAY"|"CURRENT_BATCH";
 export type TrustedRecordingDescriptor = Readonly<{id:string;kind:RecordingKind;evidenceClass:"PAPER"|"LOCAL_FORK";sourceRevision:string;provenanceRef:string;sha256:string}>;
 declare const verifiedBrand: unique symbol;
 export type VerifiedRecording = Readonly<TrustedRecordingDescriptor & {version:"iv.visual-recording.v1";publishedAt:string;events:readonly RecordedEvent[];[verifiedBrand]:true}>;
-export type ReplayState = {recording:VerifiedRecording;cursor:number;playing:boolean;elapsedMs:number};
+export type ReplayState = {recording:VerifiedRecording;cursor:number;playing:boolean;elapsedMs:number;speed:number};
 export type MotionState = {seen:string[];locked:boolean};
 export type VisualImpulse = {id:string;domain:VisualDomain;agent:Agent;durationMs:number;mode:"REPLAY"|"CURRENT"};
 type FrameOptions = {visible?:boolean;reducedMotion?:boolean;limit?:number};
@@ -16,3 +16,6 @@ export function replayCommand(state:ReplayState|null,command:"PLAY"|"PAUSE"|"RES
 export function replayFrame(state:ReplayState|null,deltaMs:number,options?:FrameOptions):{state:ReplayState|null;records:RecordedEvent[];impulses:VisualImpulse[]};
 export function createMotionState():MotionState;
 export function currentMotionFrame(state:MotionState,recording:VerifiedRecording|null,candidates:readonly VisualCandidate[],domains:DomainReadings,now:number,freshAt:(at:string|null|undefined,now:number)=>boolean,options?:FrameOptions):{state:MotionState;impulses:VisualImpulse[]};
+export function isVisualImpulse(value:unknown):value is VisualImpulse;
+export function seekReplay(state:ReplayState|null,elapsedMs:number):ReplayState|null;
+export function setReplaySpeed(state:ReplayState|null,speed:number):ReplayState|null;

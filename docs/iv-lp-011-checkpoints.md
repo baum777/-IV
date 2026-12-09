@@ -1,6 +1,9 @@
 # IV-LP-011 / Living Economy — checkpoint ledger
 
-Status: PHASE_5_RENDERER_SCOPED_QUALIFIED / TRUST_AND_FULL_BROWSER_QUALIFICATION_PENDING / NOT_RELEASE_QUALIFIED
+Status: PHASE_6_PRODUCTION_READBACK_QUALIFIED_IN_PART / CI_RUNNER_SMOKE_FAILED / NOT_RELEASE_QUALIFIED
+Phase 6 production baseline: 19f49fd2d13ad61454dc33f5611c1263c045fc40
+Phase 6 reviewed code/test candidate: 9b995f9b3498fb095c6753722fa564c1b9d1095f
+Checkpoint count below applies to production baseline; new candidate needs build/readback and affected-gate revalidation.
 Baseline: 8bdaf13c35c840b2cf7a4ea964b82981cc1ae88e
 First integrated frontend candidate: 46444b27385faed3e345a11db4f714099a8619f3
 Regression test commit: 9d3a8bf3e336af2342679d260042c196a4db0737
@@ -24,9 +27,9 @@ Do not check a box solely because code exists. Pending gates need tests/readback
 
 ### Structural
 - [ ] All six organs understandable without animation — implemented, browser verification pending (#12)
-- [ ] Both economic streams complete and separate — implemented, browser verification pending (#12)
-- [ ] No paper-to-real-profit connection — implemented, visual review pending (#12)
-- [ ] Canonical identity mapping preserved — imports verified, browser verification pending (#12)
+- [x] Both economic streams complete and separate — production SSR has separately named lanes, 20/56/16/8 and 40/10/35/15, both totals 100%; visual layout remains separately unqualified (#12).
+- [x] No paper-to-real-profit connection — production SVG description, diagram source and separate policy lanes exclude paper profit from real economy; no receipt or transfer asserted (#12).
+- [x] Canonical identity mapping preserved — production SSR exact M01 FIRE / M02 WATER / M03 AIR / M04 EARTH with W-M01..W-M04 matches canonical exports (#12).
 
 ### Epistemic
 - [ ] Liveness independent per domain — seven lifecycle domains resolved independently using canonical helpers; isolated unit tests pass; UI integration/browser regression pending (#15)
@@ -48,7 +51,7 @@ Do not check a box solely because code exists. Pending gates need tests/readback
 
 ### Release
 - [ ] No synthetic demo telemetry in production — synthetic records confined to Playwright route fixtures; final bundle audit pending (#18)
-- [ ] L1 and L2 independently qualified or clearly inactive — independent dormant replay/current renderer bridges implemented; no approved recording/batch source supplied by NarrativeLanding; isolated DOM regression passes, full landing-page verification pending (#16/#17)
+- [x] L1 and L2 independently qualified or clearly inactive — actual production SSR contains both inactive states, no replay controls or motion markers, UNITERA response is historical and has zero stage/evidence-eligible events (#16/#17). This is inactive-state qualification, not active playback.
 - [ ] Evidence-bound release report — this is preliminary, final report pending (#18)
 - [ ] Owner review prepared — final review pending (#18)
 
@@ -95,3 +98,18 @@ Phase 1 integrated code and ledger previews are READY. Phase 2 integrated UI com
 - Vercel integrated UI/bridge candidate `f4a3f877ca18307c119d0cfca29e0e92dae7b874` reports READY as preview (target null). Test harness candidate `b5c512af359f2b76a6e91b15110ee0e66cb94329` was BUILDING at observation. New work-branch-only CI trigger and targeted renderer suite configured. CI run `48231799679` reports FAILURE; job 148057202203 has no accessible steps, logs return BlobNotFound. Root cause and full suite result unknown.
 - Phase 5 code/test diff at b5c512af: 15 commits ahead / 0 behind new main baseline, eleven frontend/test/CI files. Both L1 and L2 remain explicitly inactive in actual landing integration; no synthetic production data, no authority or economic policy change. Formal owner checklist remains **2/20**; 21 unit and eight isolated browser checks are scoped evidence, not the formal release acceptance. Full page visual regression, keyboard/WCAG, 320px overflow, performance/FPS/bundle audit, independently qualified trusted replay and current batches, owner review and remaining scroll choreography are still open.
 - Evidence: [production baseline](https://github.com/baum777/-IV/commit/53e25ab14e18cbeb49c0817339c2f63118df7cdd), [preview build](https://vercel.com/forgedfromwood/tatd-observatory/DNaLktcmpnFfsuBcAdoP8y2CAfNe), [preview](https://tatd-observatory-h0vs2z3i8-forgedfromwood.vercel.app/#flywheel), [CI](https://github.com/baum777/-IV/actions/runs/48231799679), [reviewed diff](https://github.com/baum777/-IV/compare/53e25ab14e18cbeb49c0817339c2f63118df7cdd...b5c512af359f2b76a6e91b15110ee0e66cb94329).
+
+
+## Phase 6 execution record — 2026-12-09
+### Reconciled deployment and authentic source readback
+- PR #20 merged before this phase; exact production baseline `19f49fd2d13ad61454dc33f5611c1263c045fc40`, Vercel deployment inspector https://vercel.com/forgedfromwood/tatd-observatory/3mRkM1rHetPETMxdgVXK2P2Pq66W . Production reports READY; authenticated HTTP GET of / and /api/overview returned 200. No phase 6 production promotion.
+- API response headers: X-IV-Deployment-Revision = 19f49fd2d13ad61454dc33f5611c1263c045fc40; X-IV-Projection-Backend = UNITERA; X-IV-Projection-SHA256 = cdaeb08587929d3dd174638402d3949a8dc91d0c107340af8edfb1e4f62d8b53. This is the server-reported projection digest, not a separately verified event signature or qualified recording digest.
+- Projection: SNAPSHOT, sourceRevision 5ff2d5489b068e3c150c77b2d4442ab0ee6abb0b, publishedAt 2026-12-09T04:15:37.000Z, PAPER_ONLY session EXPIRED. 10 records: seven OBSERVED/PAPER/DECISION, three VERIFIED/PAPER/OUTCOME. Zero stage/evidence-eligible motion candidates; no manifest or current batch. Do not promote historical outcome records into fills, causal links or verified learning. L1 and L2 intentionally inactive.
+- SSR review: six organ terms in static description list; two separately labelled regions with exact canonical allocation values and both 100% totals; paper-PnL exclusion and SVG description; exact four identity/wallet pairings; seven independent domain placeholders; both playback states inactive; no replay controls or event/policy animation markers in initial HTML. Scanned HTML and 11 referenced JS resources (all HTTP 200) for known fixture markers; no hits. Not an exhaustive whole-site/bundle provenance audit.
+- Local readback of six exact phase 5 module/test blobs against main matched. Node v22.16.0 rerun: 21 passed / 0 failed / 0 skipped, 135.823632ms. Isolated Chromium 144.0.7559.96 offline renderer harness rerun: 8/8 at 320px and 1440px. Same harness limitations as phase 5. Direct GitHub clone still fails DNS; public custom-domain web fetch unavailable. Vercel authenticated fetch used existing deployment protection, creating/reusing temporary share links; no protection setting changed.
+### Candidate implementation and qualification path
+- New branch `work/iv-lp-011-phase6-qualification` from exact merged main. Current availability now requires a fresh, matching verified batch rather than a verified object alone; W02 copy distinguishes treasury allocation from reserve protection. Finite viewport-triggered chapter accents added (480ms, once per mounted target; offscreen/hidden/reduced motion cancellation). Static content visible throughout; no idle render loop, scroll hijacking, or telemetry. This is a limited chapter-reveal choreography, not a full scene transformation. Playwright test added but unexecuted.
+- Runner smoke job added before checkout and dependency installation. CI run 48235193069: runner-smoke FAILURE (job 148068423507, no steps, BlobNotFound), qualify SKIPPED (job 148068448900). This narrows blocker to runner/CI setup or result retrieval before repository qualification; precise infrastructure cause unknown. Full typecheck, unit suite, build locally and whole-page browser checks remain unexecuted. Local fail-fast qualification runner `scripts/qualify-iv-lp-011.sh` records exact revision, versions and logs in an external temporary directory; authored, not run end-to-end.
+- Reviewed candidate 9b995f9b3498fb095c6753722fa564c1b9d1095f: seven commits ahead, zero behind 19f49fd2, seven files confined to frontend/test/CI/script. Vercel candidate build queued at observation; prior 43f555f1 building. No runtime, authority, policy values or source provider changes. No new cloud sandbox provisioned.
+- Formal checkpoint readback for production baseline: **6/20** (three structural, two technical, one release inactive-state). Remaining gates include rendered visual accessibility, full interaction/browser checks, complete bundle audit, measured performance and owner review. Revalidate affected gates on phase 6 candidate before release. L1/L2 may satisfy inactive-state acceptance; activating either requires separately qualified source evidence.
+- Evidence: [production build](https://vercel.com/forgedfromwood/tatd-observatory/3mRkM1rHetPETMxdgVXK2P2Pq66W), [phase 6 candidate](https://vercel.com/forgedfromwood/tatd-observatory/6dFNmtBQ3F4JdzcjMogpdHt9p3Qd), [CI diagnostic](https://github.com/baum777/-IV/actions/runs/48235193069), [candidate diff](https://github.com/baum777/-IV/compare/19f49fd2d13ad61454dc33f5611c1263c045fc40...9b995f9b3498fb095c6753722fa564c1b9d1095f).

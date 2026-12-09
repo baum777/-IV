@@ -1,8 +1,9 @@
 "use client";
 import Link from "next/link";
-import {creatorPolicy,profitPolicy,identities,marketIsCurrent,lifecycleDisplay} from "@/lib/public-v2";
+import {profitPolicy,identities,marketIsCurrent,lifecycleDisplay} from "@/lib/public-v2";
 import {usePublicData} from "./public-data";
 import {EcosystemExpansion,SustainabilityChain} from "./ecosystem";
+import {LivingEconomy} from "./living-economy";
 import type {ReactNode} from "react";
 function Section({id,n,title,children}:{id:string;n:string;title:string;children:ReactNode}){
  return <section id={id} className="iv-narrative-section" aria-labelledby={id+"-title"}><div className="iv-kicker">{n}</div><h2 id={id+"-title"}>{title}</h2>{children}</section>;
@@ -11,9 +12,6 @@ function Geometry({variant}:{variant:number}){
  return <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="1.25" aria-hidden="true">
  {variant===0?<path d="M8 52 34 7 56 48 16 26 49 23 8 52"/>:variant===1?<path d="M7 39Q19 5 31 32T57 25M8 49Q32 17 56 43M13 18Q31 40 51 18"/>:variant===2?<><circle cx="32" cy="32" r="9"/><path d="M32 6V23M32 41V58M6 32H23M41 32H58M13 13 25 25M39 39 51 51M51 13 39 25M25 39 13 51"/></>:<path d="M9 9H55V55H9ZM9 24H55M9 40H55M24 9V55M40 9V55"/>}
  </svg>;
-}
-function Allocation({items,title,note}:{items:readonly {name:string;pct:number}[];title:string;note:string}){
- return <div className="iv-narrative-allocation"><h3>{title}</h3><div className="iv-bar" aria-hidden="true">{items.map((a,i)=><div key={a.name} style={{flex:a.pct,background:["#777","#aaa","#ddd","#f4f4f4"][i]}}/>)}</div><dl className="iv-allocation-labels">{items.map(a=><div key={a.name}><dt>{a.name}</dt><dd>{a.pct}%</dd></div>)}</dl><p className="iv-note">{note}</p></div>;
 }
 export function NarrativeLanding(){
  const {reading:r,now}=usePublicData(),data=r&&r.mode!=="UNAVAILABLE"?r.data:undefined;
@@ -45,8 +43,8 @@ export function NarrativeLanding(){
  </Section>
  <Section id="flywheel" n="04 / ECONOMIC METABOLISM · TARGET POLICY" title="A conditional economic flywheel.">
  <p>Two separate flows: settled creator revenue may fund operations; only qualified realized external net profit may enter the sustainability mechanism.</p>
- <div className="iv-narrative-economy"><Allocation title="01 / Eligible creator revenue" items={creatorPolicy} note="Proposed nominal total trading fee: 5%. The fee is not identical to eligible creator revenue."/><Allocation title="02 / Eligible external net profit" items={profitPolicy} note="After costs, prior losses, high-water mark, obligations and reserve checks. Paper PnL never qualifies."/></div>
- <div className="iv-sustain-hero"><strong>50<span>%</span></strong><div><h3>Conditional $IV sustainability</h3><p>35% buyback and liquidity; 15% buyback and verified burn. 90-day operating reserve target. Three-hour treasury evaluation is not execution or a holder entitlement.</p></div></div>
+ <LivingEconomy reading={r} now={now}/>
+ <div className="iv-sustain-hero"><strong>{profitPolicy.filter(p=>p.name==="Buyback & liquidity"||p.name==="Buyback & burn").reduce((n,p)=>n+p.pct,0)}<span>%</span></strong><div><h3>Conditional $IV sustainability</h3><p>{profitPolicy.find(p=>p.name==="Buyback & liquidity")?.pct}% buyback and liquidity; {profitPolicy.find(p=>p.name==="Buyback & burn")?.pct}% buyback and verified burn. 90-day operating reserve target. Three-hour treasury evaluation is not execution or a holder entitlement.</p></div></div>
  <SustainabilityChain/>
  </Section>
  <Section id="expansion" n="05 / EVOLUTION HORIZONS" title="Beyond a single market."><EcosystemExpansion data={data} current={market}/></Section>

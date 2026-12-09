@@ -1,9 +1,9 @@
 # IV-LP-011 / Living Economy — checkpoint ledger
 
-Status: PHASE_8_BROWSER_GATE_EXECUTED / THREE_REMEDIATIONS_PENDING_REGRESSION / NOT_RELEASE_QUALIFIED
+Status: PHASE_8_TARGETED_BROWSER_QUALIFIED / FULL_BROWSER_REGRESSION_PENDING / NOT_RELEASE_QUALIFIED
 Phase 6 production baseline: 19f49fd2d13ad61454dc33f5611c1263c045fc40
 Phase 6 reviewed code/test candidate: 9b995f9b3498fb095c6753722fa564c1b9d1095f
-Phase 8 production baseline: 7c7707ad448173a36f749e5cf29298b85891e0f5. Ten confirmed gates now have production readback or exact-source browser evidence; affected gates must be revalidated on the remediation candidate. Full browser regression and final release gates remain open.
+Phase 8 production baseline: 7c7707ad448173a36f749e5cf29298b85891e0f5. Production baseline 10/20. Remediation candidate 2e613c0c0fb7cdcf274391fd99a0fb62ed064032: 13/20 after targeted browser requalification. The three newly checked gates apply only to the candidate; not yet production. Full browser regression and final release gates remain open.
 Baseline: 8bdaf13c35c840b2cf7a4ea964b82981cc1ae88e
 First integrated frontend candidate: 46444b27385faed3e345a11db4f714099a8619f3
 Regression test commit: 9d3a8bf3e336af2342679d260042c196a4db0737
@@ -26,7 +26,7 @@ LE-00 #11; LE-01 #12; LE-02 #13; LE-03 #14; LE-04 #15; LE-05 #16; LE-06 #17; LE-
 Do not check a box solely because code exists. Pending gates need tests/readback and exact candidate evidence.
 
 ### Structural
-- [ ] All six organs understandable without animation — implemented, browser verification pending (#12)
+- [x] All six organs understandable without animation — candidate-only: actual static architecture test passes in both desktop/mobile profiles after SVG accessible name/description correction (#12).
 - [x] Both economic streams complete and separate — production SSR has separately named lanes, 20/56/16/8 and 40/10/35/15, both totals 100%; visual layout remains separately unqualified (#12).
 - [x] No paper-to-real-profit connection — production SVG description, diagram source and separate policy lanes exclude paper profit from real economy; no receipt or transfer asserted (#12).
 - [x] Canonical identity mapping preserved — production SSR exact M01 FIRE / M02 WATER / M03 AIR / M04 EARTH with W-M01..W-M04 matches canonical exports (#12).
@@ -39,8 +39,8 @@ Do not check a box solely because code exists. Pending gates need tests/readback
 
 ### Interaction
 - [ ] System Explorer fully operable — native buttons, five views and explicit policy walkthrough implemented; browser qualification pending (#14)
-- [ ] Evidence Inspector shows provenance — source revision, publishedAt, domain timestamps, published event ID, original time, source, scope and recorded evidence status; no signature or causal lineage inferred; browser qualification pending (#14)
-- [ ] Reduced motion and keyboard operation — CSS reduced-motion fallback and native buttons implemented; browser verification pending (#13/#14)
+- [x] Evidence Inspector shows provenance — candidate-only: actual published record selection, source revision/scope and agent filtering regression passes in both profiles. No event-level signature or causal lineage inferred (#14).
+- [x] Reduced motion and keyboard operation — candidate-only: explicit reduced-motion policy overlay gate and keyboard explorer tests pass in both browser profiles (#13/#14).
 - [x] No horizontal overflow at 320px — actual whole-page and scene scrollWidth checks passed at 320px in both Playwright profiles (#14).
 
 ### Technical
@@ -149,3 +149,7 @@ Phase 1 integrated code and ledger previews are READY. Phase 2 integrated UI com
 - Formal count advances from 6/20 to **10/20** on production source baseline: independent domain status, no automatic replay substitution, stale/invalid handling and no overflow at 320px now supported by passing actual browser tests. Still open: full static/accessibility, duplicate impulse end-to-end admission, full explorer and inspector, reduced motion/keyboard combined gate, idle-loop/performance measurement, complete provenance/fixture audit, final report and owner review. No blanket release pass.
 - Remediation `2e613c0c0fb7cdcf274391fd99a0fb62ed064032` on work branch: split SVG accessible title/description, add explicit filter/select accessible names, render policy overlay only after explicit user action with no reduced-motion preference (and cancel existing overlay on preference change). No failed test weakened or removed. Identical component Git blob `9bc42c67fd13b63d540ddee92343be07e6c744c4` on diagnostic revision `b1647f14ae0a7c63335979f0b81aa940fe35af20`, [regression deployment](https://vercel.com/forgedfromwood/tatd-observatory/22Medj32PnMziSFaQedLBWHFVUSW). Pending result at ledger write. Do not mark fixes qualified before readback.
 - The 10/20 count supersedes the earlier interim 6/20 count; new fixes are not yet production. The diagnostic browser package/config stays outside release PR. No production promotion or financial authority change in this phase.
+
+### Phase 8 remediation requalification
+- Diagnostic revision b1647f14ae0a7c63335979f0b81aa940fe35af20 completed targeted Playwright **20 passed / 0 failed / 0 skipped**, 34.7s. Logs show IV_TARGETED_BROWSER_PASS and subsequent repositorywide Playwright command start. Chromium 133.0.6943.0. [Run](https://vercel.com/forgedfromwood/tatd-observatory/22Medj32PnMziSFaQedLBWHFVUSW). Both profiles passed all three previously failing cases without test modification. Application component blob 9bc42c67fd13b63d540ddee92343be07e6c744c4 identical to work branch 2e613c0c0fb7cdcf274391fd99a0fb62ed064032; the diagnostic differences are test infrastructure, not application code.
+- Candidate 2e613c0 Vercel normal preview READY ([preview](https://tatd-observatory-ov04ylyp6-forgedfromwood.vercel.app/#flywheel)). Candidate formal checklist advances to **13/20** (production remains 10/20); static architecture, inspector provenance, reduced-motion/keyboard combined gate added. Full repositorywide browser regression not yet complete at this observation. No full WCAG compliance, FPS or release verdict claimed. No merge or production promotion.

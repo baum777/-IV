@@ -1,7 +1,7 @@
 name: IV-LP-011 qualification
 on:
   push:
-    branches: [work/iv-lp-011-living-economy, work/iv-lp-011-phase5-renderer]
+    branches: [work/iv-lp-011-living-economy, work/iv-lp-011-phase5-renderer, work/iv-lp-011-phase6-qualification]
   workflow_dispatch:
 permissions:
   contents: read
@@ -9,7 +9,17 @@ concurrency:
   group: iv-lp-011-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  runner-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Confirm runner allocation without checkout or dependencies
+        run: |
+          printf 'RUNNER_AVAILABLE\n'
+          node --version
+          git --version
   qualify:
+    needs: runner-smoke
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:

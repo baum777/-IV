@@ -1,0 +1,15 @@
+import type {PublicReading,PublicProjectionV2} from "./public-v2";
+export const VISUAL_DOMAINS: readonly ["market","cognition","decision","finance","knowledge","economy","publication"];
+export type VisualDomain = typeof VISUAL_DOMAINS[number];
+export type DomainStatus = "CHECKING"|"OFFLINE"|"INVALID"|"STALE"|"HISTORICAL"|"CURRENT"|"UNVERIFIED"|"UNAVAILABLE"|"DEGRADED"|"INACTIVE";
+export type DomainReading = {domain:VisualDomain;status:DomainStatus;sourceState:string|null;observedAt:string|null};
+export type DomainReadings = Record<VisualDomain,DomainReading>;
+type FreshAt = (at:string|null|undefined,now:number)=>boolean;
+type LifecycleDisplay = (reading:PublicReading|null,domain:VisualDomain,now:number)=>string;
+type Event = PublicProjectionV2["events"][number];
+export type VisualCandidate = {id:string;domain:VisualDomain;stage:Event["stage"];source:Event["source"];scope:"PAPER"|"RESEARCH";agent:Event["agent"]|null;observedAt:string;publishedAt:string;sourceRevision:string;evidence:"VERIFIED"};
+export type VisualIntake = {lastPublication:number|null;revision:string|null;ready:VisualDomain[];seen:string[];locked:boolean};
+export const MAX_SEEN:number;
+export function resolveVisualDomains(reading:PublicReading|null,now:number,lifecycleDisplay:LifecycleDisplay,freshAt:FreshAt):DomainReadings;
+export function createVisualIntake():VisualIntake;
+export function advanceVisualIntake(previous:VisualIntake,reading:PublicReading|null,now:number,domains:DomainReadings,freshAt:FreshAt):{state:VisualIntake;candidates:VisualCandidate[]};

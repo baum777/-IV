@@ -1,6 +1,6 @@
 # IV-LP-011 / Living Economy — checkpoint ledger
 
-Status: PHASE_2_IMPLEMENTED_IN_PART / BROWSER_QUALIFICATION_BLOCKED / NOT_RELEASE_QUALIFIED
+Status: PHASE_3_EPISTEMIC_ADAPTER_UNIT_QUALIFIED / INTEGRATION_PENDING / NOT_RELEASE_QUALIFIED
 Baseline: 8bdaf13c35c840b2cf7a4ea964b82981cc1ae88e
 First integrated frontend candidate: 46444b27385faed3e345a11db4f714099a8619f3
 Regression test commit: 9d3a8bf3e336af2342679d260042c196a4db0737
@@ -29,10 +29,10 @@ Do not check a box solely because code exists. Pending gates need tests/readback
 - [ ] Canonical identity mapping preserved — imports verified, browser verification pending (#12)
 
 ### Epistemic
-- [ ] Liveness independent per domain — existing lifecycleDisplay reused for inspector; motion adapter pending (#15)
-- [ ] Duplicate events do not produce duplicate impulses — not implemented (#15)
-- [ ] No automatic replay substitution offline — replay inactive, failover tests pending (#15/#16)
-- [ ] Invalid and stale evidence handled correctly — existing validated consumer reused, targeted regressions pending (#15)
+- [ ] Liveness independent per domain — seven lifecycle domains resolved independently using canonical helpers; isolated unit tests pass; UI integration/browser regression pending (#15)
+- [ ] Duplicate events do not produce duplicate impulses — conservative candidate deduplication and watermark tested; not connected to a renderer, impulse regression pending (#15/#17)
+- [ ] No automatic replay substitution offline — isolated intake regression passes for offline/invalid/stale/snapshot and reconnection; browser acceptance pending (#15/#16)
+- [ ] Invalid and stale evidence handled correctly — resolver and intake unit tests pass using test doubles; canonical public-v2 browser integration regression added, unexecuted (#15)
 
 ### Interaction
 - [ ] System Explorer fully operable — native buttons, five views and explicit policy walkthrough implemented; browser qualification pending (#14)
@@ -48,7 +48,7 @@ Do not check a box solely because code exists. Pending gates need tests/readback
 
 ### Release
 - [ ] No synthetic demo telemetry in production — synthetic records confined to Playwright route fixtures; final bundle audit pending (#18)
-- [ ] L1 and L2 independently qualified or clearly inactive — both visibly inactive, preview verification pending (#16/#17)
+- [ ] L1 and L2 independently qualified or clearly inactive — explicit inactive reasons in UI source; no replay manifest and no qualified per-event provenance; browser verification pending (#16/#17)
 - [ ] Evidence-bound release report — this is preliminary, final report pending (#18)
 - [ ] Owner review prepared — final review pending (#18)
 
@@ -63,3 +63,14 @@ Phase 1 integrated code and ledger previews are READY. Phase 2 integrated UI com
 - LE-07: five Playwright cases (desktop/mobile configuration), including 320px, offline fallback, keyboard, finite motion, reduced motion and recorded event filtering. A branch-only secret-free GitHub Actions workflow runs typecheck, unit, build and browser regressions. Run 48227161789 reported FAILURE; job 148041631721 returned no steps; log retrieval failed with BlobNotFound. Root cause and actual test execution unknown. Container GitHub access also failed DNS. No passing test result inferred.
 - Evidence: [Vercel integrated UI preview](https://tatd-observatory-a8p3e3j3a-forgedfromwood.vercel.app/), [build inspector](https://vercel.com/forgedfromwood/tatd-observatory/Gh48hP4agAAxGSPua7ro3avvTnqZ), [CI run](https://github.com/baum777/-IV/actions/runs/48227161789), [candidate diff](https://github.com/baum777/-IV/compare/8bdaf13c35c840b2cf7a4ea964b82981cc1ae88e...09178d042b37c3cdc23c8d402d00dc6227f4a13e).
 - Formal ledger: 2/20 checked by source/diff review; remaining gates open. LE-01–03 remain open until browser acceptance. LE-04–06 remain scoped follow-up. No production release authorized.
+
+
+## Phase 3 execution record — 2026-12-09
+- LE-04: `lib/living-economy-evidence.mjs` and typed declaration implement seven independent published domain states. The UI resolver uses existing `lifecycleDisplay` and `freshAt`; no duplicate freshness policy, API or publisher. Domain strip and inspector distinguish current, historical, inactive, degraded, stale, unavailable, invalid, offline and unverified evidence. These labels do not imply execution or motion.
+- Candidate intake is a pure, read-only module, not yet mounted on an event renderer. Initial/reconnected/revised publications are baseline only; domain resumption is quiet. Stable source IDs are deduplicated across polls and revisions; timestamp watermark is retained across outages and backward publications. A bounded 4096-ID ledger locks rather than evicts. Rejected/observed-only, REAL, stale, future, ambiguous EXECUTION/OUTCOME, or blocked-domain records cannot become motion candidates. No receipt, causal chain, authority result or knowledge revision is inferred from broad stages.
+- Local isolated test execution: Node v22.16.0, `node --test tests/unit/living-economy-evidence.test.mjs`: **8 passed / 0 failed / 0 skipped**. Exact Git blobs verified after reconstructing the fetched files: adapter `8e599c0567ea55b95b78088e941783da63ff9d08`, tests `9068103566158752547a33e048588433da48e743`, candidate `a5f42a1995c09d0be1fff46dde2251ab9b2f4a28`. Test doubles cover resolver/intake logic only; no full repo test result asserted. Six Playwright cases exist; the added domain isolation/invalid-projection browser case is unexecuted.
+- Vercel exact code/test candidate `a5f42a19` was READY (deployment `dpl_3NjVfPM553CpkhXaY2i9zaAZ9KrF`). Follow-up UI copy commit `f8c814605971c436c6558907ef9f73a10a795036` explains explicit L1/L2 blockers. This follow-up must receive its own build and browser evidence.
+- CI runs `48227408316` and `48228692690` report FAILURE; job 148046755149 has no steps and log retrieval returns BlobNotFound. GitHub direct clone still fails DNS. No root cause inferred. Browser/whole-repo unit/typecheck/performance qualification remains blocked.
+- LE-05/06: no qualified versioned recording manifest and no verified stable event identity/integrity contract for motion. Both remain intentionally inactive. The candidate intake does not authorize or play events. Financial or runtime authority is unchanged.
+- Exact reviewed diff at a5f42a19: 19 commits ahead / 0 behind baseline; nine files confined to frontend library, component, tests, docs and branch-only CI. Formal owner checklist remains **2/20**; eight isolated logic tests are additional scoped evidence, not release gates.
+- Evidence: [exact integrated preview](https://tatd-observatory-lctdc3rjp-forgedfromwood.vercel.app/#flywheel), [Vercel build](https://vercel.com/forgedfromwood/tatd-observatory/3NjVfPM553CpkhXaY2i9zaAZ9KrF), [CI run](https://github.com/baum777/-IV/actions/runs/48228692690), [candidate diff](https://github.com/baum777/-IV/compare/8bdaf13c35c840b2cf7a4ea964b82981cc1ae88e...a5f42a1995c09d0be1fff46dde2251ab9b2f4a28).

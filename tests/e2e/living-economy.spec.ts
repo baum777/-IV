@@ -1,6 +1,6 @@
 import {test,expect} from "@playwright/test";
 
-test.describe("IV-LP-011 living economy structural baseline",()=>{
+test.describe("IV-LP-011 living economy structural and interaction gates",()=>{
  test("static architecture is usable without projection or motion",async({page})=>{
   await page.emulateMedia({reducedMotion:"reduce"});
   await page.route("**/api/overview",route=>route.fulfill({status:503,body:"Unavailable"}));
@@ -45,4 +45,57 @@ test.describe("IV-LP-011 living economy structural baseline",()=>{
   await scene.getByRole("button",{name:"Learning",exact:true}).click();
   await expect(scene.getByRole("heading",{name:"Learning / architecture"})).toBeVisible();
  });
+});
+
+test("policy walkthrough is explicit, finite and independent of projection",async({page})=>{
+ await page.route("**/api/overview",route=>route.fulfill({status:503,body:"Unavailable"}));
+ await page.emulateMedia({reducedMotion:"no-preference"});
+ await page.goto("/");
+ const scene=page.getByRole("region",{name:"The cognitive organism"});
+ await expect(scene.locator("[data-policy-motion]")).toHaveCount(0);
+ await scene.getByRole("button",{name:"Genesis geometry"}).click();
+ await expect(scene.getByRole("status")).toContainText("Point → line → triangle → tetrahedron");
+ await expect(scene.locator("[data-policy-motion]")).toHaveCount(1);
+ await expect.poll(()=>scene.evaluate(el=>el.getAnimations({subtree:true}).filter(a=>a.playState==="running").length),{timeout:3000}).toBe(0);
+ await scene.getByRole("button",{name:"Creator allocation"}).click();
+ await expect(scene.getByRole("region",{name:"Eligible creator revenue"})).toHaveAttribute("data-policy-focus","true");
+ await expect(scene.getByRole("region",{name:"Qualified external net profit"})).not.toHaveAttribute("data-policy-focus","true");
+ await scene.getByRole("button",{name:"Profit allocation"}).click();
+ await expect(scene.getByRole("status")).toContainText("Paper PnL is excluded");
+ await expect(scene.getByRole("region",{name:"Qualified external net profit"})).toHaveAttribute("data-policy-focus","true");
+ await scene.getByRole("button",{name:"Evidence",exact:true}).click();
+ await expect(scene.locator("[data-policy-motion]")).toHaveCount(0);
+ await expect(scene).toContainText("No eligible published event records");
+});
+
+test("reduced motion preserves walkthrough and disables overlays",async({page})=>{
+ await page.emulateMedia({reducedMotion:"reduce"});
+ await page.route("**/api/overview",route=>route.fulfill({status:503,body:"Unavailable"}));
+ await page.goto("/");
+ const scene=page.getByRole("region",{name:"The cognitive organism"});
+ await scene.getByRole("button",{name:"Genesis geometry"}).click();
+ await expect(scene.getByRole("status")).toContainText("Four equivalent identities");
+ await expect(scene.locator("[data-policy-motion]")).toBeHidden();
+ await expect(scene.getByRole("img")).toBeVisible();
+ expect(await scene.evaluate(el=>el.getAnimations({subtree:true}).filter(a=>a.playState==="running").length)).toBe(0);
+});
+
+test("published evidence records retain scope and source; never trigger motion",async({page})=>{
+ const at=new Date(Date.now()-1000).toISOString();
+ const sourceRevision="a".repeat(40);
+ const data={version:"tatd.public-observatory.v2",publishedAt:at,sourceRevision,
+   events:[{id:"fixture-record-1",at,agent:"M01",source:"NATIVE",scope:"PAPER",stage:"HYPOTHESIS",summary:"Test-only synthetic fixture",evidence:"VERIFIED"},
+           {id:"fixture-record-2",at,agent:"M02",source:"NATIVE",scope:"PAPER",stage:"DECISION",summary:"Pending test-only fixture",evidence:"PENDING"}]};
+ await page.route("**/api/overview",route=>route.fulfill({json:{mode:"SNAPSHOT",data}}));
+ await page.goto("/");
+ const scene=page.getByRole("region",{name:"The cognitive organism"});
+ await scene.getByRole("button",{name:"Evidence",exact:true}).click();
+ await expect(scene).toContainText(sourceRevision);
+ await scene.getByLabel("Event record").selectOption("fixture-record-1");
+ await expect(scene).toContainText("NATIVE · PAPER");
+ await expect(scene).toContainText("Test-only synthetic fixture");
+ await expect(scene.getByLabel("Event record").locator('option[value="fixture-record-2"]')).toHaveCount(0);
+ await scene.getByLabel("Agent",{exact:true}).selectOption("M02");
+ await expect(scene).toContainText("No eligible published event records");
+ await expect(scene.locator("[data-policy-motion]")).toHaveCount(0);
 });

@@ -99,3 +99,27 @@ test("published evidence records retain scope and source; never trigger motion",
  await expect(scene).toContainText("No eligible published event records");
  await expect(scene.locator("[data-policy-motion]")).toHaveCount(0);
 });
+
+test("independent domains preserve static policy during stale and invalid projections",async({page})=>{
+ const t=Date.now(),iso=(x:number)=>new Date(x).toISOString();
+ const at=iso(t-1000);
+ const data={version:"tatd.public-observatory.v2",publishedAt:at,sourceRevision:"b".repeat(40),
+  market:{observedAt:at},
+  lifecycles:{market:{state:"LIVE",observedAt:at},cognition:{state:"WAITING",observedAt:at},economy:{state:"BLOCKED",observedAt:at},publication:{state:"LIVE",observedAt:at},knowledge:{state:"LIVE",observedAt:iso(t-130000)}}};
+ await page.route("**/api/overview",route=>route.fulfill({json:{mode:"CONNECTED",data}}));
+ await page.goto("/");
+ const scene=page.getByRole("region",{name:"The cognitive organism"});
+ await expect(scene.locator('[data-domain="market"]')).toHaveAttribute("data-liveness","CURRENT");
+ await expect(scene.locator('[data-domain="knowledge"]')).toHaveAttribute("data-liveness","STALE");
+ await expect(scene.locator('[data-domain="cognition"]')).toHaveAttribute("data-liveness","INACTIVE");
+ await expect(scene.locator('[data-domain="finance"]')).toHaveAttribute("data-liveness","UNVERIFIED");
+ await expect(scene.locator("[data-policy-motion]")).toHaveCount(0);
+ await expect(scene).toContainText("L2 EVENT MOTION: inactive");
+ await page.unroute("**/api/overview");
+ await page.route("**/api/overview",route=>route.fulfill({json:{mode:"CONNECTED",data:{...data,sourceRevision:"invalid"}}}));
+ await page.reload();
+ await expect(scene.locator('[data-domain="market"]')).toHaveAttribute("data-liveness","INVALID");
+ await expect(scene.getByRole("region",{name:"Eligible creator revenue"})).toBeVisible();
+ await expect(scene.locator("[data-policy-motion]")).toHaveCount(0);
+ await expect(scene).toContainText("L1 REPLAY: inactive");
+});

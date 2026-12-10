@@ -77,8 +77,8 @@ test("failed projection settles honestly across hero, domains and public evidenc
  await expect(page.locator("#identity .iv-status b")).toHaveText("UNAVAILABLE");
  await expect(page.locator("#identity .iv-status")).toContainText("could not be retrieved");
  await expect(page.locator("#proof .iv-proof-grid strong")).toHaveText(["UNAVAILABLE","UNAVAILABLE","UNAVAILABLE","UNAVAILABLE"]);
- await expect(page.locator("#flywheel [data-domain]")).toHaveCount(7);
- for(const chip of await page.locator("#flywheel [data-domain]").all())await expect(chip).not.toContainText("CHECKING");
+ await expect(page.locator("#organism [data-domain]")).toHaveCount(7);
+ for(const chip of await page.locator("#organism [data-domain]").all())await expect(chip).not.toContainText("CHECKING");
  await expect(page.locator(".iv-reference-card-sub")).toHaveText(["Layered triangular geometry","Flowing wave geometry","Orbital ellipse geometry","Nested square geometry"]);
  await expect(page.locator("#expansion .iv-audit-disclosure").last()).not.toHaveAttribute("open","");
  await page.getByText("Venue scope and evidence boundaries",{exact:true}).click();
@@ -102,7 +102,7 @@ test.describe("static landing",()=>{
   await page.goto("/");
   await expect(page.locator("#identity .iv-status b")).toHaveText("NOT VERIFIED");
   await expect(page.locator("#proof .iv-proof-grid strong")).toHaveText(["NOT VERIFIED","NOT VERIFIED","NOT VERIFIED","NOT VERIFIED"]);
-  for(const chip of await page.locator("#flywheel [data-domain]").all())await expect(chip).toContainText("NOT VERIFIED");
+  for(const chip of await page.locator("#organism [data-domain]").all())await expect(chip).toContainText("NOT VERIFIED");
   await expect(page.locator("#identity .iv-status")).toContainText("JavaScript-enabled browser");
   await expect(page.getByRole("heading",{name:"How the system works"})).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang","en");

@@ -1,18 +1,18 @@
 import Link from "next/link";
 
 export const metadata = {
-  title: "Datenschutz",
-  description: "Datenschutz notice pending publication.",
+  title: "Privacy Policy",
+  description: "Privacy notice pending publication.",
   robots: { index: false, follow: false },
 };
 
-export default function DatenschutzPage() {
+export default function PrivacyPage() {
   return (
     <div className="iv-page">
-      <section className="iv-panel" aria-labelledby="datenschutz-title">
+      <section className="iv-panel" aria-labelledby="privacy-title">
         <div className="iv-section-head">
           <span className="iv-kicker">LEGAL</span>
-          <h1 id="datenschutz-title">Datenschutz</h1>
+          <h1 id="privacy-title">Privacy Policy</h1>
         </div>
         <p className="iv-note">
           Status: to be completed. This page does not yet contain a published

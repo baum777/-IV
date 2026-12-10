@@ -40,7 +40,7 @@ test.describe("IV-LP-012 organism and metabolism structure",()=>{
   await page.keyboard.press("Enter");
   await expect(evidence).toHaveAttribute("aria-pressed","true");
   await expect(organism.getByRole("heading",{name:"Public evidence inspector"})).toBeVisible();
-  await expect(organism).toContainText("UNAVAILABLE · The public projection could not be retrieved.");
+  await expect(organism).toContainText("UNAVAILABLE · INTERRUPTED");
   await expect(organism.getByText("Source revision",{exact:true})).toBeVisible();
   await expect(organism.getByText("Published at",{exact:true})).toBeVisible();
   const overflow=await organism.evaluate(el=>el.scrollWidth>el.clientWidth+1);

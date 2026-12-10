@@ -88,7 +88,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <ThemeController/>
       <ThemeToggle/>
       <PublicDataProvider><main id="main" className="min-w-0 mx-auto w-full max-w-[1440px]">{children}</main></PublicDataProvider>
-      <footer className="iv-global-footer"><nav className="iv-footer-nav" aria-label="Footer navigation"><div><h2>Product</h2><Link href="/observatory">Observatory →</Link><Link href="/agents">Agents →</Link><Link href="/economy">Economy →</Link></div><div><h2>Knowledge</h2><Link href="/research">Research →</Link><Link href="/docs">Documentation →</Link></div><div><h2>Boundaries</h2><Link href="/docs#limitations">Token &amp; Risk →</Link><Link href="/docs#security">Security →</Link></div><div><h2>Legal</h2><Link href="/impressum">Impressum →</Link><Link href="/datenschutz">Datenschutz →</Link></div></nav><p>Experimental system · Read-only public evidence · No guaranteed returns or token-holder profit rights.</p></footer>
+      <footer className="iv-global-footer"><nav className="iv-footer-nav" aria-label="Footer navigation"><div><h2>Product</h2><Link href="/observatory">Observatory →</Link><Link href="/agents">Agents →</Link><Link href="/economy">Economy →</Link></div><div><h2>Knowledge</h2><Link href="/research">Research →</Link><Link href="/docs">Documentation →</Link></div><div><h2>Boundaries</h2><Link href="/docs#limitations">Token &amp; Risk →</Link><Link href="/docs#security">Security →</Link></div><div><h2>Legal</h2><Link href="/impressum">Legal Notice →</Link><Link href="/privacy">Privacy Policy →</Link></div></nav><p>Experimental system · Read-only public evidence · No guaranteed returns or token-holder profit rights.</p></footer>
     </body>
   </html>;
 }

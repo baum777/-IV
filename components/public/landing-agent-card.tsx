@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import {useCallback,useEffect,useRef,useState,type PointerEvent,type MouseEvent,type ReactNode} from "react";
+import {useCallback,useEffect,useRef,useState,type PointerEvent,type MouseEvent,type ReactNode,type CSSProperties} from "react";
 import {identities,freshAt,type PublicReading} from "@/lib/public-v2";
 
 type Identity = typeof identities[number];
@@ -8,7 +8,7 @@ type Gesture = {id:number;startX:number;startY:number;lastY:number;lastAt:number
 const reduce=()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const mobile=()=>window.matchMedia("(max-width:768px)").matches;
 
-export function LandingAgentCard({identity,reading,now,glyph}:{identity:Identity;reading:PublicReading|null;now:number;glyph:ReactNode}){
+export function LandingAgentCard({identity,reading,now,glyph,accent=identity.color}:{identity:Identity;reading:PublicReading|null;now:number;glyph:ReactNode;accent?:string}){
  const dialog=useRef<HTMLDialogElement>(null),panel=useRef<HTMLElement>(null),shade=useRef<HTMLDivElement>(null),content=useRef<HTMLDivElement>(null),trigger=useRef<HTMLAnchorElement>(null);
  const animation=useRef<Animation[]>([]),gesture=useRef<Gesture|null>(null),position=useRef(0);
  const [opened,setOpened]=useState(false);
@@ -20,7 +20,7 @@ export function LandingAgentCard({identity,reading,now,glyph}:{identity:Identity
  const rows=[["Cognition",cognition],["Knowledge","Private by default"],["Portfolio",portfolio]];
  const paint=useCallback((y:number)=>{
   position.current=y;const p=panel.current,s=shade.current;
-  if(p)p.style.transform=reduce()?"":`translateY(${y}px)`;
+  if(p)p.style.transform=reduce()||!mobile()?"":`translateY(${y}px)`;
   if(s)s.style.opacity=String(.55*(1-Math.min(1,y/Math.max(1,p?.offsetHeight??1))));
  },[]);
  const stop=useCallback(()=>{
@@ -35,7 +35,8 @@ export function LandingAgentCard({identity,reading,now,glyph}:{identity:Identity
  },[stop,paint]);
  const settle=useCallback((close:boolean,velocity=0)=>{
   stop();const p=panel.current,s=shade.current;if(!p||!s)return;
-  if(reduce()||!mobile()||typeof p.animate!=="function"){if(close)finish();else paint(0);return;}
+  if(reduce()||typeof p.animate!=="function"){if(close)finish();else paint(0);return;}
+  if(!mobile()){if(!close){paint(0);return;}const a=p.animate([{transform:"translateX(0)"},{transform:"translateX(100%)"}],{duration:280,easing:"cubic-bezier(.4,0,.2,1)",fill:"forwards"});const b=s.animate([{opacity:.5},{opacity:0}],{duration:220,fill:"forwards"});animation.current=[a,b];a.finished.then(()=>{if(animation.current[0]===a)finish();},()=>{});return;}
   const start=position.current,height=p.offsetHeight,target=close?height:0;
   // Damped oscillator, sampled over 400ms (k=420, c=36, m=.95).
   const frames=close?[start,target]:Array.from({length:25},(_,i)=>{
@@ -85,12 +86,15 @@ export function LandingAgentCard({identity,reading,now,glyph}:{identity:Identity
   return()=>{node.removeEventListener("touchstart",start);node.removeEventListener("touchmove",moving);node.removeEventListener("touchend",ending);node.removeEventListener("touchcancel",ending);};
  },[begin,move,end]);
  useEffect(()=>{const media=window.matchMedia("(prefers-reduced-motion: reduce)");const change=()=>{if(media.matches){stop();paint(0);}};media.addEventListener("change",change);return()=>media.removeEventListener("change",change);},[stop,paint]);
- const open=(e:MouseEvent<HTMLAnchorElement>)=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!dialog.current?.showModal)return;e.preventDefault();paint(0);dialog.current.showModal();setOpened(true);};
- return <div className="iv-landing-agent" style={{borderTop:"2px solid "+identity.color}}>
-  <span style={{color:identity.color}}>{glyph}</span><span className="iv-kicker">{identity.id} · W-{identity.id}</span><h3>{identity.name}</h3>
-  <small>Independent knowledge &amp; decisions</small>
-  <dl>{rows.map(([label,value])=><div key={label} className="iv-pair"><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
-  <Link href="/agents" ref={trigger} className="iv-inline-link" aria-haspopup="dialog" aria-expanded={opened} onClick={open}>Explore {identity.name} →</Link>
+ const open=(e:MouseEvent<HTMLAnchorElement>)=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!dialog.current?.showModal)return;e.preventDefault();paint(0);dialog.current.showModal();setOpened(true);const p=panel.current,s=shade.current;if(p&&s&&!reduce()&&typeof p.animate==="function"){const axis=mobile()?"Y":"X";const a=p.animate([{transform:`translate${axis}(100%)`},{transform:`translate${axis}(0)`}],{duration:mobile()?380:320,easing:"cubic-bezier(.16,1,.3,1)"});const b=s.animate([{opacity:0},{opacity:mobile()?.55:.5}],{duration:280,easing:"cubic-bezier(.16,1,.3,1)"});animation.current=[a,b];a.finished.then(()=>{if(animation.current[0]===a){animation.current=[];paint(0);}},()=>{});}};
+ return <article className="iv-landing-agent" style={{"--iv-agent-accent":accent} as CSSProperties}>
+  <Link href="/agents" ref={trigger} className="iv-reference-card-link" aria-label={`Explore ${identity.name}`} aria-haspopup="dialog" aria-expanded={opened} onClick={open}>
+   <div className="iv-reference-card-head"><span className="iv-reference-glyph">{glyph}</span><span className="iv-reference-status"><i aria-hidden="true"/>{!reading?"Checking":cognition}</span></div>
+   <span className="iv-kicker">{identity.id} · W-{identity.id}</span><h3>{identity.name}</h3>
+   <p className="iv-reference-card-sub">Independent knowledge &amp; decisions</p>
+   <dl className="iv-reference-card-rows">{rows.map(([label,value])=><div key={label} className="iv-pair"><dt>{label}</dt><dd><i aria-hidden="true"/>{value}</dd></div>)}</dl>
+   <span className="iv-reference-card-cta">View identity <span aria-hidden="true">→</span></span>
+  </Link>
   <dialog ref={dialog} className="iv-agent-dialog" aria-labelledby={"iv-expanded-"+identity.id} onCancel={e=>{e.preventDefault();settle(true);}} onClose={()=>{stop();paint(0);setOpened(false);trigger.current?.focus();}}>
    <div ref={shade} className="iv-agent-shade" aria-hidden="true" onClick={()=>settle(true)}/>
    <section ref={panel} className="iv-expanded-panel">
@@ -99,15 +103,14 @@ export function LandingAgentCard({identity,reading,now,glyph}:{identity:Identity
      <header><span className="iv-kicker">{identity.id} · W-{identity.id}</span><button type="button" aria-label="Close agent details" onClick={()=>settle(true)}>×</button></header>
     </div>
     <div ref={content} className="iv-agent-scroll">
-     <h2 id={"iv-expanded-"+identity.id}>{identity.name}</h2><p>Independent knowledge &amp; decisions</p>
+     <div className="iv-reference-panel-hero"><span className="iv-reference-glyph">{glyph}</span><div><span className="iv-kicker">INDEPENDENT COGNITION / {identity.id}</span><h2 id={"iv-expanded-"+identity.id}>{identity.name}</h2><p>Independent knowledge &amp; decisions</p></div></div><div className="iv-reference-panel-group"><h3>Status overview</h3>
      <dl>{rows.map(([label,value])=><div className="iv-pair" key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
       <div className="iv-pair"><dt>Qualification</dt><dd>{row?.qualification??"Unavailable"}</dd></div>
-      <div className="iv-pair"><dt>Last published observation (UTC)</dt><dd>{row?.lastObservedAt??"Unavailable"}</dd></div></dl>
-     <h3>Current focus</h3><p>No current focus published</p>
+      <div className="iv-pair"><dt>Last published observation (UTC)</dt><dd>{row?.lastObservedAt??"Unavailable"}</dd></div></dl></div>
+     <div className="iv-reference-panel-group"><h3>Current focus</h3><p>No current focus published</p></div>
      <p className="iv-note">Model, provider and wallet are resources, not identity. Logical account names do not establish deployed custody.</p>
-     <Link href="/agents" className="iv-button primary" onClick={()=>finish()}>View identities →</Link>
-    </div>
+    </div><footer className="iv-reference-panel-footer"><Link href="/agents" className="iv-button primary" onClick={()=>finish()}>View identities →</Link><Link href="/observatory" className="iv-button" onClick={()=>finish()}>View evidence →</Link></footer>
    </section>
   </dialog>
- </div>;
+ </article>;
 }

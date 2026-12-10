@@ -1,4 +1,6 @@
 "use client";
+import Link from "next/link";
+import {domainLabel,projectionLabel,projectionReason,evidenceTime} from "./landing-presentation";
 import {useEffect,useId,useRef,useState} from "react";
 import {createReplay,type VerifiedRecording} from "@/lib/living-economy-playback.mjs";
 import {EvidenceReplayControls} from "./evidence-replay-controls";
@@ -10,7 +12,7 @@ import {VISUAL_DOMAINS,resolveVisualDomains} from "@/lib/living-economy-evidence
 const organs = [
  {id:"perception",name:"Perception",description:"Market discovery, evidence and opportunity qualification.",x:180,y:29},
  {id:"cognition",name:"Cognition",description:"Four equal identities interpret shared evidence independently.",x:180,y:126},
- {id:"authority",name:"Authority",description:"D03 decision assessment is distinct from deterministic risk and financial admission. Rejected proposals stop at the gate.",x:180,y:222},
+ {id:"authority",name:"Authority",description:"Decision assessment is distinct from deterministic risk and financial admission. Rejected proposals stop at the gate.",x:180,y:222},
  {id:"execution",name:"Execution",description:"Bounded paper orders, independent portfolios and reconciled outcomes.",x:180,y:285},
  {id:"learning",name:"Learning",description:"Outcome attribution, reflection and revision of individual knowledge.",x:57,y:126},
  {id:"economy",name:"Economy",description:"Separate conditional creator revenue and qualified external profit allocations.",x:303,y:126},
@@ -37,8 +39,8 @@ const retained = profitPolicy.filter(a=>a.name==="Agent compounding");
 const treasury = profitPolicy.filter(a=>a.name!=="Agent compounding");
 const total = (a:readonly {pct:number}[])=>a.reduce((sum,row)=>sum+row.pct,0);
 function PolicyBar({items}:{items:readonly {name:string;pct:number}[]}){return <div className="iv-reference-policy-bar" aria-hidden="true"><div data-iv-reference-allocation="">{items.map((item,i)=><span key={item.name} style={{flexGrow:item.pct,background:["#e5e5e5","#a0a0a0","#77787b","#505156"][i%4]}}/>)}</div></div>;}
-function Rows({items}:{items:readonly {name:string;pct:number;wallet?:string}[]}){
- return <dl className={styles.allocations}>{items.map(row=><div key={row.name}><dt>{row.wallet && <span>{row.wallet} · </span>}{row.name}</dt><dd>{row.pct}%</dd></div>)}</dl>;
+function Rows({items,showCodes=true}:{items:readonly {name:string;pct:number;wallet?:string}[];showCodes?:boolean}){
+ return <dl className={styles.allocations}>{items.map(row=><div key={row.name}><dt>{showCodes && row.wallet && <span>{row.wallet} · </span>}{row.name}</dt><dd>{row.pct}%</dd></div>)}</dl>;
 }
 export function LivingEconomy({reading,now,replay=null,currentBatch=null,referenceStyle=false}:{reading:PublicReading|null;now:number;replay?:VerifiedRecording|null;currentBatch?:VerifiedRecording|null;referenceStyle?:boolean}){
  const evidenceLayer=useRef<SVGGElement>(null);
@@ -77,18 +79,18 @@ export function LivingEconomy({reading,now,replay=null,currentBatch=null,referen
   const row=events.find(e=>e.id===id);
   setEventSelection(row?{id:row.id,fingerprint:fingerprint(row)}:null);
  };
- return <section className={styles.scene} aria-labelledby="living-economy-title">
+ return <section className={styles.scene} aria-labelledby="living-economy-title" data-replay-state={qualifiedReplay?"available":"inactive"} data-current-motion-state={qualifiedCurrent?"gated":"inactive"}>
   <header className={styles.header}><div><span className="iv-kicker">IV / LIVING ECONOMY</span><h3 id="living-economy-title">The cognitive organism</h3></div><span className={styles.mode}>POLICY MODEL</span></header>
   <p>Shared perception. Independent minds. Governed action. Empirical evolution. Defined architecture, not proof of operational activity.</p>
-  <div className={styles.domainStrip} aria-label="Independent evidence freshness">{VISUAL_DOMAINS.map(key=><div key={key} data-domain={key} data-liveness={domains[key].status}><span>{key}</span><strong>{domains[key].status}</strong></div>)}</div>
-  <p className={styles.note}>Domain status describes published evidence, not motion or trading authority. Current evidence alone does not activate L2.</p>
+  <div className={styles.domainStrip} aria-label="Independent evidence freshness">{VISUAL_DOMAINS.map(key=><div key={key} data-domain={key} data-liveness={domains[key].status}><span>{key}</span><strong>{referenceStyle?domainLabel(domains[key].status):domains[key].status}</strong></div>)}</div>
+  <p className={styles.note}>{referenceStyle?projectionReason(reading):"Domain status describes published evidence, not motion or trading authority. Current evidence alone does not activate L2."}</p>
   <nav aria-label="System explorer" className={styles.controls}>{views.map(v=><button type="button" key={v.id} aria-pressed={view===v.id} onClick={()=>changeView(v.id)}>{v.name}</button>)}</nav>
   <div className={styles.explainControls} role="group" aria-label="Explain policy relationships">
    <span>Architecture walkthrough · user-triggered, not runtime activity</span>
    {([["genesis","Genesis geometry"],["cognition","Governed action"],["learning","Learning cycle"],["creator","Creator allocation"],["profit","Profit allocation"]] as const).map(([kind,label])=><button type="button" key={kind} aria-pressed={explanation?.kind===kind} onClick={()=>explain(kind)}>{label}</button>)}
    <p role="status" className={styles.explanation}>{explanation?explanations[explanation.kind]:"Select a relationship to inspect its defined structure."}</p>
   </div>
-  <div className={styles.layout}>
+  <div className={styles.layout} data-reference-layout={(referenceStyle&&!qualifiedReplay&&!qualifiedCurrent)||undefined}>
    <figure className={styles.figure}>
     <svg viewBox="0 0 360 330" role="img" aria-labelledby="le-svg-title" aria-describedby="le-svg-desc">
       <title id="le-svg-title">Six organs of the cognitive economy</title>
@@ -112,29 +114,30 @@ export function LivingEconomy({reading,now,replay=null,currentBatch=null,referen
     <figcaption>Solid: defined relationship. Dashed: conditional feedback. Authority: mandatory gate.</figcaption>
     {qualifiedReplay&&replay&&<EvidenceReplayControls key={replay.sha256} recording={replay} layerRef={evidenceLayer}/> }
    </figure>
+   {referenceStyle&&<div className="iv-audit-relationship-list"><h4>How the system works</h4><ol><li>Shared market perception → four independent cognitive identities.</li><li>Assessment → deterministic risk and financial admission → governed paper execution.</li><li>Paper outcomes → attribution → reflection → individual knowledge revision.</li><li>Economic allocations follow separate conditional policies; paper outcomes do not enter the real economy.</li></ol></div>}
    <div className={styles.inspector} aria-label="System details">
     {view==="evidence"?<>
       <h4>Public evidence inspector</h4>
       <p>Validated projection metadata; not event-level receipts or proof of autonomous execution.</p>
-      <dl className={styles.metadata}><div><dt>Projection</dt><dd>{reading?.mode??"CHECKING"}{reading?.mode==="UNAVAILABLE"?" · "+reading.reason:""}</dd></div><div><dt>Source revision</dt><dd>{data?.sourceRevision??"Unavailable"}</dd></div><div><dt>Published at</dt><dd>{data?.publishedAt??"Unavailable"}</dd></div></dl>
-      <dl className={styles.metadata}>{VISUAL_DOMAINS.map(key=><div key={key}><dt>{key}</dt><dd>{domains[key].status}{domains[key].sourceState?" · "+domains[key].sourceState:""}<br/>{domains[key].observedAt??"No observation timestamp"}</dd></div>)}</dl>
+      <dl className={styles.metadata}><div><dt>Projection</dt><dd>{referenceStyle?projectionLabel(reading):reading?.mode??"CHECKING"}{reading?.mode==="UNAVAILABLE"?" · "+(referenceStyle?projectionReason(reading):reading.reason):""}</dd></div><div><dt>Source revision</dt><dd>{data?.sourceRevision??"Unavailable"}</dd></div><div><dt>Published at</dt><dd>{referenceStyle?evidenceTime(data?.publishedAt):data?.publishedAt??"Unavailable"}</dd></div></dl>
+      <dl className={styles.metadata}>{VISUAL_DOMAINS.map(key=><div key={key}><dt>{key}</dt><dd>{referenceStyle?domainLabel(domains[key].status):domains[key].status}{domains[key].sourceState?" · "+domains[key].sourceState:""}<br/>{referenceStyle?evidenceTime(domains[key].observedAt):domains[key].observedAt??"No observation timestamp"}</dd></div>)}</dl>
       <h4>Published event records</h4><p>Recorded scope and evidence status are shown as published. No event is played automatically, and no per-event signature or causal lineage is inferred.</p>
       <div className={styles.filters}><label>Agent<select aria-label="Agent" value={agent} onChange={e=>{setAgent(e.target.value);setEventSelection(null);}}><option value="ALL">All agents / system</option>{identities.map(a=><option key={a.id} value={a.id}>{a.id} · {a.name}</option>)}</select></label><label>Stage<select aria-label="Stage" value={stage} onChange={e=>{setStage(e.target.value);setEventSelection(null);}}><option value="ALL">All stages</option>{["OBSERVATION","HYPOTHESIS","DECISION","EXECUTION","OUTCOME","REFLECTION","ASSESSMENT"].map(s=><option key={s}>{s}</option>)}</select></label></div>
       {events.length?<><label className={styles.eventPicker}>Event record<select aria-label="Event record" value={event?.id??""} onChange={e=>selectEvent(e.target.value)}><option value="">Select a published event</option>{events.map(e=><option key={e.id} value={e.id}>{e.at} · {e.agent??"System"} · {e.stage}</option>)}</select></label>{event&&<dl className={styles.metadata}><div><dt>Event ID</dt><dd>{event.id}</dd></div><div><dt>Original observation</dt><dd>{event.at}</dd></div><div><dt>Record freshness</dt><dd>{reading?.mode==="SNAPSHOT"?"Historical snapshot":Date.parse(event.at)<=now&&freshAt(event.at,now)?"Within freshness window":"Not current"} · No motion authorized</dd></div><div><dt>Source / scope</dt><dd>{event.source} · {event.scope}</dd></div><div><dt>Evidence status</dt><dd>{event.evidence}</dd></div><div><dt>Summary</dt><dd>{event.summary}</dd></div><div><dt>Projection revision</dt><dd>{data?.sourceRevision}</dd></div></dl>}</>:<p>No eligible published event records for this selection.</p>}
     </>:<><h4>{selected.name} / architecture</h4><dl className={styles.details}>{organs.filter(o=>active(o.id)).map(o=><div key={o.id}><dt>{o.name}</dt><dd>{o.description}</dd></div>)}</dl></>}
    </div>
   </div>
-  <div className={styles.identities} aria-label="Four canonical identities">{identities.map(a=><div key={a.id}><span>{a.id} · W-{a.id}</span><strong>{a.name}</strong></div>)}</div>
+  <div className={styles.identities} aria-label="Four canonical identities">{identities.map(a=><div key={a.id}><span>{a.id}{!referenceStyle&&" · W-"+a.id}</span><strong>{a.name}</strong></div>)}</div>
   <div className={styles.lanes}>
-   <section aria-labelledby="le-creator" data-policy-focus={explanation?.kind==="creator"?"true":undefined}>{motionAllowed&&explanation?.animate&&explanation.kind==="creator"&&<span key={explanation.sequence} aria-hidden="true" data-policy-motion="" className={styles.laneTrace}/> }<span className="iv-kicker">STREAM A · POLICY</span><h4 id="le-creator">Eligible creator revenue</h4><p>Only eligible settled creator revenue. Proposed nominal total trading fee: 5%; it is not identical to eligible creator revenue.</p>{referenceStyle&&<PolicyBar items={creatorPolicy}/>}<Rows items={creatorPolicy.filter(a=>a.wallet==="W00")}/><div className={styles.pool}><strong>{total(operating)}% · Operating pool</strong><Rows items={operating}/></div><p className={styles.feedback}>Conditional feedback: W01 → execution capital; W01B → cognition; W01C → infrastructure and perception.</p><p>Total allocation: {total(creatorPolicy)}%.</p></section>
-   <section aria-labelledby="le-profit" data-policy-focus={explanation?.kind==="profit"?"true":undefined}>{motionAllowed&&explanation?.animate&&explanation.kind==="profit"&&<span key={explanation.sequence} aria-hidden="true" data-policy-motion="" className={styles.laneTrace}/> }<span className="iv-kicker">STREAM B · POLICY</span><h4 id="le-profit">Qualified external net profit</h4><p className={styles.gate}>Mandatory qualification: realized external profit, costs, loss recovery, high-water mark, obligations and reserve checks.</p>{referenceStyle&&<PolicyBar items={profitPolicy}/>}<Rows items={retained}/><div className={styles.pool}><strong>{total(treasury)}% · W02 treasury</strong><Rows items={treasury}/></div><p>Total allocation: {total(profitPolicy)}%. Paper PnL never qualifies.</p></section>
+   <section aria-labelledby="le-creator" data-policy-focus={explanation?.kind==="creator"?"true":undefined}>{motionAllowed&&explanation?.animate&&explanation.kind==="creator"&&<span key={explanation.sequence} aria-hidden="true" data-policy-motion="" className={styles.laneTrace}/> }<span className="iv-kicker">STREAM A · POLICY</span><h4 id="le-creator">Eligible creator revenue</h4><p>Only eligible settled creator revenue. Proposed nominal total trading fee: 5%; it is not identical to eligible creator revenue.</p>{referenceStyle&&<PolicyBar items={creatorPolicy}/>}<Rows showCodes={!referenceStyle} items={creatorPolicy.filter(a=>a.wallet==="W00")}/><div className={styles.pool}><strong>{total(operating)}% · Operating pool</strong><Rows showCodes={!referenceStyle} items={operating}/></div><p className={styles.feedback}>{referenceStyle?"Conditional feedback: Trading capital → execution capital; Intelligence → cognition; Operations → infrastructure and perception.":"Conditional feedback: W01 → execution capital; W01B → cognition; W01C → infrastructure and perception."}</p><p>Total allocation: {total(creatorPolicy)}%.</p></section>
+   <section aria-labelledby="le-profit" data-policy-focus={explanation?.kind==="profit"?"true":undefined}>{motionAllowed&&explanation?.animate&&explanation.kind==="profit"&&<span key={explanation.sequence} aria-hidden="true" data-policy-motion="" className={styles.laneTrace}/> }<span className="iv-kicker">STREAM B · POLICY</span><h4 id="le-profit">Qualified external net profit</h4><p className={styles.gate}>Mandatory qualification: realized external profit, costs, loss recovery, high-water mark, obligations and reserve checks.</p>{referenceStyle&&<PolicyBar items={profitPolicy}/>}<Rows items={retained}/><div className={styles.pool}><strong>{total(treasury)}% · {referenceStyle?"Treasury":"W02 treasury"}</strong><Rows items={treasury}/></div><p>Total allocation: {total(profitPolicy)}%. Paper PnL never qualifies.</p></section>
   </div>
   <p className={styles.note}>All percentages refer to the respective source total. Neither lane asserts current receipts, allocations or transfers.</p>
-  <section className={styles.playbackAvailability} aria-labelledby="le-playback-title">
+  {referenceStyle?<p className={styles.note}><Link href="/docs#playback">Evidence and playback methodology →</Link></p>:<section className={styles.playbackAvailability} aria-labelledby="le-playback-title">
    <h4 id="le-playback-title">Evidence playback</h4>
    <div><strong>L0 · POLICY MODEL</strong><p>Available. Explicit architecture walkthroughs only.</p></div>
    <div data-playback="replay" data-state={qualifiedReplay?"available":"inactive"}><strong>{qualifiedReplay?"L1 REPLAY: available":"L1 REPLAY: inactive"}</strong><p>{qualifiedReplay?"Explicit historical playback controls are available beside the diagram.":"No independently qualified recording manifest is integrated. Historical projection records are available for inspection when published, not automatic playback."}</p></div>
    <div data-playback="current" data-state={qualifiedCurrent?"available":"inactive"}><strong>{qualifiedCurrent?"L2 EVENT MOTION: gated":"L2 EVENT MOTION: inactive"}</strong><p>{qualifiedCurrent?"Only independently verified, current and exactly matched new events may render.":"No qualified current-batch trust source is available for this projection. The bounded renderer remains inactive. Fresh evidence alone does not grant motion admission."}</p></div>
-  </section>
+  </section>}
  </section>;
 }

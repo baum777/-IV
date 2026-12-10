@@ -76,6 +76,11 @@ const SECTIONS = [
     "body": "Synthetic, local-fork, replay, paper, endpoint observation and real settlement evidence must remain distinguishable. Freshness, provenance and qualification are independent; paper fills and estimated costs are not actual trades or settlements. Actual inference expenses remain real operating costs even in paper-only sessions. Missing evidence is unavailable, not zero. The public consumer validates a bounded projection; the publication layer must preserve scope and privacy."
   },
   {
+    "id": "playback",
+    "title": "Evidence Playback & Technical Glossary",
+    "body": "L0 is the architectural policy model: explicit, user-triggered walkthroughs, not runtime activity. L1 is historical playback and requires an independently qualified recording manifest. L2 is event motion and requires independently verified, current, exactly matched new events and a qualified current-batch trust source. Freshness alone does not grant motion admission. Without those prerequisites the corresponding renderer remains inactive. Technical account labels: W00 is ownership and development; W01 is trading capital; W01B is intelligence; W01C is infrastructure and operations; W02 is treasury; W-M01 through W-M04 are logical individual identity accounts, not proof of deployed custody. D03 is the session-bound decision assessment extension; it is not financial authority."
+  },
+  {
     "id": "security",
     "title": "Security Boundaries",
     "body": "The public website is a read-only consumer of reviewed, sanitized projections. The private runtime retains provider access, signing, financial authority and private memory. Publication is allowlist-based; consumer contract validation rejects invalid scope. Financial admission checks authority, risk, allowance and cost reservation before dispatch or execution, with receipt reconciliation afterwards. No public mutation or execution interface is intended."
@@ -132,6 +137,7 @@ const CHAPTERS = [
     "intro": "The narrative is a target. The evidence is the record.",
     "ids": [
       "evidence",
+      "playback",
       "security",
       "qualification",
       "limitations"

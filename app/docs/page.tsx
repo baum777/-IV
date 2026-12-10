@@ -145,19 +145,19 @@ const CHAPTERS = [
   }
 ];
 
-const mono = "font-mono text-[11px] uppercase tracking-[0.14em] text-[#aaa]";
-const figure = "my-5 border border-[#383838] bg-[#101010] p-4 sm:p-6";
-const caption = "mt-4 border-t border-[#383838] pt-3 text-xs leading-relaxed text-[#b8b8b8]";
+const mono = "font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--read-muted)]";
+const figure = "my-5 border border-[var(--read-border)] bg-[var(--read-card)] p-4 sm:p-6";
+const caption = "mt-4 border-t border-[var(--read-border)] pt-3 text-xs leading-relaxed text-[var(--read-muted)]";
 
 function Flow({title,steps,note}:{title:string;steps:readonly string[];note:string}) {
   return <figure className={figure}>
     <p className={mono}>{title}</p>
     <ol className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-stretch">
       {steps.map((step,i)=><li key={step} className="flex min-w-0 flex-1 flex-col items-center gap-2 sm:flex-row">
-        {i>0&&<span aria-hidden="true" className="shrink-0 text-[#aaa]"><span className="sm:hidden">↓</span><span className="hidden sm:inline">→</span></span>}
-        <div className="flex w-full flex-1 items-center gap-3 border border-[#484848] px-3 py-3 sm:flex-col sm:items-start">
-          <span className="font-mono text-[10px] text-[#aaa]">{String(i+1).padStart(2,"0")}</span>
-          <span className="text-sm leading-snug text-[#f4f4f4]">{step}</span>
+        {i>0&&<span aria-hidden="true" className="shrink-0 text-[var(--read-muted)]"><span className="sm:hidden">↓</span><span className="hidden sm:inline">→</span></span>}
+        <div className="flex w-full flex-1 items-center gap-3 border border-[var(--read-border-strong)] px-3 py-3 sm:flex-col sm:items-start">
+          <span className="font-mono text-[10px] text-[var(--read-muted)]">{String(i+1).padStart(2,"0")}</span>
+          <span className="text-sm leading-snug text-[var(--read-text)]">{step}</span>
         </div>
       </li>)}
     </ol>
@@ -173,10 +173,10 @@ function Geometry({variant}:{variant:number}) {
 
 function Minds(){
   return <figure className={figure}>
-    <div className="border border-[#484848] py-3 text-center"><p className={mono}>Shared market evidence</p></div>
-    <div aria-hidden="true" className="py-2 text-center text-[#aaa]">↓</div>
-    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{identities.map((identity,i)=><div key={identity.id} className="flex flex-col items-center gap-2 border border-[#484848] p-3 text-center">
-      <Geometry variant={i}/><span className={mono}>{identity.id}</span><strong className="font-display text-sm">{identity.name}</strong><span className="text-xs text-[#b8b8b8]">Private knowledge<br/>Independent book</span>
+    <div className="border border-[var(--read-border-strong)] py-3 text-center"><p className={mono}>Shared market evidence</p></div>
+    <div aria-hidden="true" className="py-2 text-center text-[var(--read-muted)]">↓</div>
+    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{identities.map((identity,i)=><div key={identity.id} className="flex flex-col items-center gap-2 border border-[var(--read-border-strong)] p-3 text-center">
+      <Geometry variant={i}/><span className={mono}>{identity.id}</span><strong className="font-display text-sm">{identity.name}</strong><span className="text-xs text-[var(--read-muted)]">Private knowledge<br/>Independent book</span>
     </div>)}</div>
     <figcaption className={caption}>Shared perception. Independent cognition. The four symbols represent distinct identities, not fixed trading roles.</figcaption>
   </figure>;
@@ -188,7 +188,7 @@ function Allocation({title,items,note}:{title:string;items:readonly {name:string
     <p className={mono}>{title}</p>
     <div className="mt-4 flex h-3 w-full overflow-hidden" aria-hidden="true">{items.map((item,i)=><div key={item.name} style={{width:item.pct+"%",background:tones[i]}}/>)}</div>
     <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-4 sm:grid-cols-4">{items.map(item=><div key={item.name}>
-      <dt className="text-xs leading-relaxed text-[#b8b8b8]">{item.wallet&&<span className="block font-mono text-[10px]">{item.wallet}</span>}{item.name}</dt>
+      <dt className="text-xs leading-relaxed text-[var(--read-muted)]">{item.wallet&&<span className="block font-mono text-[10px]">{item.wallet}</span>}{item.name}</dt>
       <dd className="mt-1 font-display text-3xl tabular-nums">{item.pct}%</dd>
     </div>)}</dl>
     <figcaption className={caption}>{note}</figcaption>
@@ -200,11 +200,11 @@ function Illustration({id}:{id:string}){
     case "architecture":return <Minds/>;
     case "scanner":return <Flow title="Research-only / SC-08" steps={["Finalized + head discovery","Evidence & risk checks","Frozen watchlist / quarantine","Reference outcomes"]} note="Bounded aggregates only. Decision eligibility: false. Strategy promotion: blocked. No executable return is asserted."/>;
     case "decision":return <Flow title="Authority boundary / target" steps={["Native proposal","Optional shadow assessment","Authority, risk & cost gate","Authorized paper action"]} note="A refused request stops at admission. Assessment cannot authorize dispatch or execution; receipts must reconcile."/>;
-    case "research":return <><Flow title="Scientific learning / target" steps={["Observe & freeze","Evaluate outcome","Attribute & reflect","Abstract & validate","Revise knowledge"]} note="Reflexion + ExpeL-oriented experience abstraction. Inconclusive and negative outcomes remain evidence."/><div className="flex flex-wrap gap-2" aria-label="Evaluation horizons">{["5 min","15 min","1 hour","6 hours","24 hours","7 days"].map(h=><span key={h} className="border border-[#484848] px-3 py-2 font-mono text-xs text-[#ddd]">{h}</span>)}</div></>;
+    case "research":return <><Flow title="Scientific learning / target" steps={["Observe & freeze","Evaluate outcome","Attribute & reflect","Abstract & validate","Revise knowledge"]} note="Reflexion + ExpeL-oriented experience abstraction. Inconclusive and negative outcomes remain evidence."/><div className="flex flex-wrap gap-2" aria-label="Evaluation horizons">{["5 min","15 min","1 hour","6 hours","24 hours","7 days"].map(h=><span key={h} className="border border-[var(--read-border-strong)] px-3 py-2 font-mono text-xs text-[var(--read-muted)]">{h}</span>)}</div></>;
     case "horizons":return <Flow title="Capability progression / not dates" steps={["Genesis","Expansion","Dimension","Convergence","Autonomy"]} note="Each stage requires independent qualification; the arrows are a roadmap, not a current operational status."/>;
     case "ecosystem":return <Flow title="Conditional activation" steps={["Qualified paper field run","Authorized token launch","Settled creator rewards","Funded intelligence"]} note="Each transition requires its own evidence and authorization. A launch or revenue is not guaranteed."/>;
     case "economy":return <><Allocation title="01 / Settled creator revenue" items={creatorPolicy} note="Policy v2.0.0. Percentages of eligible creator revenue; not the nominal total trading fee."/><Allocation title="02 / Eligible realized external net profit" items={profitPolicy} note="Policy v2.0.0. 60% goes to W02, including 50% earmarked for conditional sustainability. No paper PnL enters this flow."/><Flow title="Conditional profit qualification" steps={["Realized external result","Costs & loss recovery","High-water mark","Free capital & reserve","Distribution eligibility"]} note="Earmarking is not execution, a holder entitlement or a promise of future returns."/></>;
-    case "wallets":return <figure className={figure}><p className={mono}>Logical account model / not custody evidence</p><div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">{["W00 / Development","W01 / Trading","W01B / Intelligence","W01C / Infrastructure","W02 / Treasury","W-M01 / FIRE","W-M02 / WATER","W-M03 / AIR","W-M04 / EARTH"].map(a=><div key={a} className="border border-[#484848] p-3 text-xs text-[#ddd]">{a}</div>)}</div><figcaption className={caption}>90-day reserve target · 3-hour evaluation cadence · separate LP and burn budgets. Actual custody and balances require independent evidence.</figcaption></figure>;
+    case "wallets":return <figure className={figure}><p className={mono}>Logical account model / not custody evidence</p><div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">{["W00 / Development","W01 / Trading","W01B / Intelligence","W01C / Infrastructure","W02 / Treasury","W-M01 / FIRE","W-M02 / WATER","W-M03 / AIR","W-M04 / EARTH"].map(a=><div key={a} className="border border-[var(--read-border-strong)] p-3 text-xs text-[var(--read-muted)]">{a}</div>)}</div><figcaption className={caption}>90-day reserve target · 3-hour evaluation cadence · separate LP and burn budgets. Actual custody and balances require independent evidence.</figcaption></figure>;
     case "payments":return <Flow title="Conditional revenue-funded bootstrap" steps={["$5 eligible W01B rewards","Qualified payment route & costs","Authorized checkout","Credit settlement","Paid-model qualification"]} note="The threshold triggers evaluation, not automatic payment or model switching."/>;
     case "security":return <Flow title="Read-only publication boundary" steps={["Private runtime","Scope & privacy filter","Signed projection","Consumer validation","Public Observatory"]} note="No public execution or financial authority. Publication is one-way."/>;
     default:return null;
@@ -214,12 +214,12 @@ function Illustration({id}:{id:string}){
 export default async function DocsPage() {
   const snapshot = await getSnapshot();
   return <div className="iv-page !gap-10">
-    <header className="relative overflow-hidden border-b border-[#383838] pb-10 pt-5 sm:pt-12">
+    <header className="relative overflow-hidden border-b border-[var(--read-border)] pb-10 pt-5 sm:pt-12">
       <div className="grid items-center gap-8 md:grid-cols-[1fr_240px]">
         <div>
           <p className={mono}>THE FOURTH / Living Whitepaper / v4.0</p>
           <h1 className="mt-4 !text-[clamp(36px,6vw,74px)]">Four minds.<br/>One evolving economy.</h1>
-          <p className="mt-5 max-w-[64ch] text-base text-[#ccc]">An experimental architecture for independent cognition, empirical learning and bounded economic capability.</p>
+          <p className="mt-5 max-w-[64ch] text-base text-[var(--read-text-secondary)]">An experimental architecture for independent cognition, empirical learning and bounded economic capability.</p>
           <div className="mt-6 flex flex-wrap gap-3"><Link href="/observatory" className="iv-button primary">View Observatory <span aria-hidden="true">↗</span></Link><Link href="/economy" className="iv-button">Economic evidence <span aria-hidden="true">↗</span></Link></div>
         </div>
         <svg viewBox="0 0 240 210" fill="none" className="mx-auto w-full max-w-[220px]" aria-hidden="true">
@@ -229,23 +229,23 @@ export default async function DocsPage() {
           <circle cx="120" cy="110" r="5" fill="#f4f4f4"/>
         </svg>
       </div>
-      <div className="mt-8 border-l border-[#888] pl-4 text-sm leading-relaxed text-[#b8b8b8]"><strong className="text-[#eee]">Reading this document.</strong> Defined architecture and adopted policy are not operational evidence. Flows show dependencies or conditional paths, not guaranteed execution. Current observations belong to the Observatory.</div>
+      <div className="mt-8 border-l border-[var(--read-border-strong)] pl-4 text-sm leading-relaxed text-[var(--read-muted)]"><strong className="text-[var(--read-text)]">Reading this document.</strong> Defined architecture and adopted policy are not operational evidence. Flows show dependencies or conditional paths, not guaranteed execution. Current observations belong to the Observatory.</div>
     </header>
     <div className="grid min-w-0 gap-8 lg:grid-cols-[200px_minmax(0,1fr)]">
       <nav aria-label="Whitepaper contents" className="lg:sticky lg:top-24 lg:self-start">
         <p className={mono}>Contents</p>
-        <ol className="mt-3 grid grid-cols-2 gap-2 lg:grid-cols-1">{CHAPTERS.map(ch=><li key={ch.n}><a href={"#chapter-"+ch.n} className="block border-b border-[#383838] py-2 text-sm text-[#ddd]"><span className="mr-2 font-mono text-xs text-[#aaa]">{ch.n}</span>{ch.title}</a><ul className="hidden lg:block">{ch.ids.map(id=>{const s=SECTIONS.find(x=>x.id===id);return s&&<li key={id}><a href={"#"+id} className="block py-1 pl-6 text-[12px] leading-relaxed text-[#aaa]">{s.title}</a></li>;})}</ul></li>)}</ol>
+        <ol className="mt-3 grid grid-cols-2 gap-2 lg:grid-cols-1">{CHAPTERS.map(ch=><li key={ch.n}><a href={"#chapter-"+ch.n} className="block border-b border-[var(--read-border)] py-2 text-sm text-[var(--read-muted)]"><span className="mr-2 font-mono text-xs text-[var(--read-muted)]">{ch.n}</span>{ch.title}</a><ul className="hidden lg:block">{ch.ids.map(id=>{const s=SECTIONS.find(x=>x.id===id);return s&&<li key={id}><a href={"#"+id} className="block py-1 pl-6 text-[12px] leading-relaxed text-[var(--read-muted)]">{s.title}</a></li>;})}</ul></li>)}</ol>
       </nav>
       <article className="min-w-0 space-y-12">
         {CHAPTERS.map(ch=><section key={ch.n} id={"chapter-"+ch.n} className="scroll-mt-24">
-          <header className="border-b border-[#555] pb-4"><p className={mono}>Chapter {ch.n}</p><h2 className="mt-2 !text-4xl">{ch.title}</h2><p className="mt-2 text-sm text-[#aaa]">{ch.intro}</p></header>
-          {ch.ids.map(id=>{const s=SECTIONS.find(x=>x.id===id);return s&&<section key={s.id} id={s.id} className="scroll-mt-24 border-b border-[#303030] py-6">
+          <header className="border-b border-[var(--read-border)] pb-4"><p className={mono}>Chapter {ch.n}</p><h2 className="mt-2 !text-4xl">{ch.title}</h2><p className="mt-2 text-sm text-[var(--read-muted)]">{ch.intro}</p></header>
+          {ch.ids.map(id=>{const s=SECTIONS.find(x=>x.id===id);return s&&<section key={s.id} id={s.id} className="scroll-mt-24 border-b border-[var(--read-border)] py-6">
             <h3 className="!text-xl sm:!text-2xl">{s.title}</h3>
-            <p className="mt-3 max-w-[78ch] text-sm leading-relaxed text-[#ccc]">{s.body}</p>
+            <p className="mt-3 max-w-[78ch] text-sm leading-relaxed text-[var(--read-text-secondary)]">{s.body}</p>
             <Illustration id={id}/>
           </section>;})}
         </section>)}
-        <details className="border border-[#383838] p-4 text-sm text-[#b8b8b8]"><summary className="cursor-pointer">Legacy snapshot provenance (not current Genesis)</summary>
+        <details className="border border-[var(--read-border)] p-4 text-sm text-[var(--read-muted)]"><summary className="cursor-pointer">Legacy snapshot provenance (not current Genesis)</summary>
           <dl className="mt-4 space-y-2 break-all font-mono text-xs">
             <div><dt>Schema version</dt><dd>{snapshot.schema_version}</dd></div>
             <div><dt>Snapshot ID</dt><dd>{snapshot.snapshot_id}</dd></div>
@@ -253,7 +253,7 @@ export default async function DocsPage() {
             <div><dt>Data mode</dt><dd>{snapshot.data_mode}</dd></div>
           </dl>
         </details>
-        <footer className="border-t border-[#383838] pt-6"><p className={mono}>Intelligence made matter.</p><p className="mt-2 text-sm text-[#b8b8b8]">Read the <Link href="/observatory" className="underline">Observatory</Link> for current qualified evidence. $IV ownership confers no equity, treasury access or rights to agent profits.</p></footer>
+        <footer className="border-t border-[var(--read-border)] pt-6"><p className={mono}>Intelligence made matter.</p><p className="mt-2 text-sm text-[var(--read-muted)]">Read the <Link href="/observatory" className="underline">Observatory</Link> for current qualified evidence. $IV ownership confers no equity, treasury access or rights to agent profits.</p></footer>
       </article>
     </div>
   </div>;

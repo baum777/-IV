@@ -1,36 +1,17 @@
 import type { MetadataRoute } from "next";
 
-import { getSnapshot } from "@/lib/data";
+// Canonical public origin and routes. Legacy archival surfaces (/desk/*,
+// /treasury, /explorer, /system) are excluded from the canonical sitemap;
+// they carry route-specific noindex instead. Build timestamps are never used
+// as publication timestamps.
+const SITE_ORIGIN = "https://iv.uniterasystems.com";
+const CANONICAL_ROUTES = ["/", "/observatory", "/agents", "/economy", "/research", "/docs"] as const;
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const base = "https://iv.uniterasystems.com";
-  const snapshot = await getSnapshot();
-  const routes = [
-    "",
-    "/observatory",
-    "/agents",
-    "/desk/research",
-    "/desk",
-    "/desk/market",
-    "/desk/memetic",
-    "/desk/ecosystem",
-    "/desk/decisions",
-    "/desk/positions",
-    "/economy",
-    "/treasury",
-    "/explorer",
-    "/research",
-    "/system",
-    "/docs",
-  ];
-  const dynamic = [
-    ...snapshot.decisions.map((decision) => `/explorer/${decision.id}`),
-    ...snapshot.research.runs.map((run) => `/research/${run.id}`),
-  ];
-  return [...routes, ...dynamic].map((path) => ({
-    url: `${base}${path}`,
-    lastModified: ["/","/observatory","/agents","/economy","/research","/docs",""].includes(path) ? undefined : new Date(snapshot.generated_at),
-    changeFrequency: path === "" ? "daily" : "hourly",
-    priority: path === "" ? 1 : 0.7,
+export default function sitemap(): MetadataRoute.Sitemap {
+  return CANONICAL_ROUTES.map((path) => ({
+    url: `${SITE_ORIGIN}${path}`,
+    lastModified: undefined,
+    changeFrequency: path === "/" ? "daily" : "weekly",
+    priority: path === "/" ? 1 : 0.8,
   }));
 }

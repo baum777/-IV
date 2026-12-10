@@ -1,14 +1,14 @@
 import type { PublicReading } from "@/lib/public-v2";
 
 const reasons = {
- MISSING: "No public projection has been published.",
+ MISSING: "No public projection was found.",
  INVALID: "The public projection did not pass validation.",
  STALE: "The last public projection is outside its freshness window.",
  INTERRUPTED: "The public projection could not be retrieved."
 } as const;
 
 export function projectionReason(reading: PublicReading|null): string {
- if (!reading) return "No browser-verified projection yet. Automatic refresh requires JavaScript.";
+ if (!reading) return "No verified reading is available in this page. In a JavaScript-enabled browser, the source is refreshed automatically.";
  return reading.mode === "UNAVAILABLE" ? reasons[reading.reason] : reading.mode === "SNAPSHOT" ? "Historical publication; not current activity." : "Validated public projection.";
 }
 export function projectionLabel(reading: PublicReading|null): string {

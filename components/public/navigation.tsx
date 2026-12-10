@@ -4,7 +4,7 @@ import {usePathname} from "next/navigation";
 import {useEffect,useRef} from "react";
 const routes=[["/observatory","Observatory"],["/agents","Agents"],["/economy","Economy"],["/research","Research"],["/docs","Docs"]];
 // Legal pages are current public pages, not archival legacy surfaces.
-const legalRoutes=["/impressum","/datenschutz"];
+const legalRoutes=["/impressum","/privacy"];
 export function PublicNavigation(){
  const path=usePathname();
  const dialog=useRef<HTMLDialogElement>(null);

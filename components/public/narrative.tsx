@@ -4,9 +4,10 @@ import {profitPolicy,identities,marketIsCurrent,lifecycleDisplay} from "@/lib/pu
 import {usePublicData} from "./public-data";
 import {SustainabilityChain} from "./ecosystem";
 import {CAPABILITY_CLASS_ORDER,CAPABILITY_CLASS_LABEL,CAPABILITY_CLASS_DEFINITION,EVOLUTION_HORIZONS,VENUES} from "@/lib/ecosystem";
-import {LivingEconomy} from "./living-economy";
+import {CognitiveOrganism} from "./cognitive-organism";
+import {EconomicMetabolism} from "./economic-metabolism";
 import {LandingAgentCard} from "./landing-agent-card";
-import {useEffect,useRef,type ReactNode} from "react";
+import {useEffect,useRef,useState,type ReactNode} from "react";
 import "./reference-landing.css";
 import {projectionLabel,projectionReason,evidenceTime} from "./landing-presentation";
 function Section({id,n,title,children}:{id:string;n:string;title:string;children:ReactNode}){
@@ -32,6 +33,15 @@ export function NarrativeLanding(){
  const market=marketIsCurrent(r,now);
  const published=data?.publishedAt;
  const narrative=useRef<HTMLDivElement>(null);
+ const [walkthrough,setWalkthrough]=useState<{kind:string|null;animate:boolean}|null>(null);
+ const [motionAllowed,setMotionAllowed]=useState(false);
+ useEffect(()=>{
+  const preference=window.matchMedia("(prefers-reduced-motion: reduce)");
+  const sync=()=>setMotionAllowed(!preference.matches);
+  sync();preference.addEventListener("change",sync);
+  return()=>preference.removeEventListener("change",sync);
+ },[]);
+ const explainWalkthrough=(kind:string|null)=>setWalkthrough(kind?{kind,animate:motionAllowed&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches}:null);
  useEffect(()=>{
   const root=narrative.current;
   if(!root||typeof IntersectionObserver==="undefined")return;
@@ -94,21 +104,19 @@ export function NarrativeLanding(){
  <div className="iv-narrative-minds">{identities.map(a=><LandingAgentCard key={a.id} identity={a} reading={r} now={now} accent={visuals[a.id].accent} visualForm={visuals[a.id].form} glyph={<Geometry variant={visuals[a.id].variant}/>}/>)}</div></div>
  <div className="iv-reference-index">04 IDENTITIES / INDEPENDENT COGNITION</div>
  </section>
- <Section id="engine" n="03 / THE INTELLIGENCE ENGINE" title="Hypotheses change. Evidence remains.">
- <p>Observation becomes experience through a controlled cycle. Reflection and experience abstraction inform knowledge development; deterministic risk and financial admission retain authority. This is the target architecture, not proof of autonomous execution.</p>
- <ol className="iv-narrative-flow">{[["Perception","Discovery and market context"],["Cognition","Individual hypotheses"],["Decision","Assessment and authority gate"],["Execution","Governed paper actions"],["Experience","Outcome and attribution"],["Evolution","Reflection, validation and revision"]].map(([a,b],i)=><li key={a}><span className="iv-kicker">0{i+1}</span><h3>{a}</h3><small>{b}</small></li>)}</ol>
- <p className="iv-note">Persistent knowledge is private by default. <Link href="/docs#research">Research methodology →</Link></p>
- </Section>
- <Section id="flywheel" n="04 / ECONOMIC METABOLISM · TARGET POLICY" title="A conditional economic flywheel.">
- <p>Two separate flows: settled creator revenue may fund operations; only qualified realized external net profit may enter the sustainability mechanism.</p>
- <LivingEconomy reading={r} now={now} referenceStyle/>
- <div className="iv-sustain-hero"><strong>{profitPolicy.filter(p=>p.name==="Buyback & liquidity"||p.name==="Buyback & burn").reduce((n,p)=>n+p.pct,0)}<span>%</span></strong><div><h3>Conditional $IV sustainability</h3><p>{profitPolicy.find(p=>p.name==="Buyback & liquidity")?.pct}% buyback and liquidity; {profitPolicy.find(p=>p.name==="Buyback & burn")?.pct}% buyback and verified burn. 90-day operating reserve target. Three-hour treasury evaluation is not execution or a holder entitlement.</p></div></div>
- <SustainabilityChain/>
- </Section>
+	<Section id="organism" n="03 / THE COGNITIVE ORGANISM" title="Defined architecture, not proof of operational activity.">
+	<CognitiveOrganism reading={r} now={now} walkthrough={walkthrough} onExplain={explainWalkthrough} motionAllowed={motionAllowed} />
+	</Section>
+	<Section id="flywheel" n="04 / ECONOMIC METABOLISM · TARGET POLICY" title="A conditional economic flywheel.">
+	<p>Two separate flows: settled creator revenue may fund operations; only qualified realized external net profit may enter the sustainability mechanism.</p>
+	<EconomicMetabolism walkthrough={walkthrough} onExplain={explainWalkthrough} motionAllowed={motionAllowed} />
+	<div className="iv-sustain-hero"><strong>{profitPolicy.filter(p=>p.name==="Buyback & liquidity"||p.name==="Buyback & burn").reduce((n,p)=>n+p.pct,0)}<span>%</span></strong><div><h3>Conditional $IV sustainability</h3><p>{profitPolicy.find(p=>p.name==="Buyback & liquidity")?.pct}% buyback and liquidity; {profitPolicy.find(p=>p.name==="Buyback & burn")?.pct}% buyback and verified burn. 90-day operating reserve target. Three-hour treasury evaluation is not execution or a holder entitlement.</p></div></div>
+	<SustainabilityChain/>
+	</Section>
  <Section id="expansion" n="05 / EVOLUTION HORIZONS" title="Beyond a single market."><p className="iv-expansion-statement">Montra is our genesis. <em>Not our boundary.</em></p><details className="iv-audit-disclosure"><summary>How to read capability stages</summary><div className="iv-class-key" role="list" aria-label="Capability classes">{CAPABILITY_CLASS_ORDER.map(value=><div role="listitem" key={value} className="iv-class-item"><span className="iv-class" data-class={value}>{CAPABILITY_CLASS_LABEL[value]}</span><p>{CAPABILITY_CLASS_DEFINITION[value]}</p></div>)}</div></details><ol className="iv-horizons iv-landing-horizons" aria-label="Evolution horizons">{EVOLUTION_HORIZONS.map((h,i)=><li key={h.id} data-class={h.class}><span className="iv-kicker">{String(i+1).padStart(2,"0")} · {h.id}</span><h3>{h.title}</h3><span className="iv-class" data-class={h.class}>{CAPABILITY_CLASS_LABEL[h.class]}</span><details><summary>Scope and limits</summary><p>{h.position}</p></details></li>)}</ol><details className="iv-audit-disclosure"><summary>Venue scope and evidence boundaries</summary><table className="iv-landing-venues"><caption>Venue scope</caption><thead><tr><th scope="col">Venue</th><th scope="col">Status</th><th scope="col">Boundary</th></tr></thead><tbody>{VENUES.map(v=><tr key={v.id}><th scope="row">{v.name}</th><td><span className="iv-class" data-class={v.class}>{CAPABILITY_CLASS_LABEL[v.class]}</span></td><td>{v.boundary}</td></tr>)}</tbody></table><p className="iv-note">Venue names describe market classes the architecture is built to address. No integration, partnership, coverage or trading activity is asserted beyond the published projection.</p></details></Section>
  <Section id="proof" n="06 / PUBLIC EVIDENCE" title="Don't trust the narrative. Observe the system.">
  <p>Market observations, agent development, decisions and economic outcomes are published as evidence, not promises.</p>
- <dl className="iv-proof-grid">{([["Market","market"],["Cognition","cognition"],["Knowledge","knowledge"],["Economy","economy"]] as const).map(([label,key])=><div key={key}><dt>{label}</dt><dd><strong>{r?lifecycleDisplay(r,key,now):"NOT VERIFIED"}</strong><small>{!r||r.mode==="UNAVAILABLE"?projectionReason(r):data?.lifecycles?.[key]?.note??(data?.lifecycles?.[key]?"No additional detail published":"No domain observation published")}</small>{data?.lifecycles?.[key]?.observedAt?<time dateTime={data.lifecycles[key]!.observedAt!}>{evidenceTime(data.lifecycles[key]!.observedAt)}</time>:<small>Observation time unavailable</small>}<Link className="iv-inline-link" href={key==="economy"?"/economy":key==="cognition"?"/agents":key==="knowledge"?"/research":"/observatory"}>Details →</Link></dd></div>)}</dl>
+ <dl className="iv-proof-grid">{([["Market","market"],["Cognition","cognition"],["Knowledge","knowledge"],["Economy","economy"]] as const).map(([label,key])=><div key={key}><dt>{label}</dt><dd><strong>{r?lifecycleDisplay(r,key,now):"NOT VERIFIED"}</strong><small>{!r||r.mode==="UNAVAILABLE"?"No public projection published.":data?.lifecycles?.[key]?.note??(data?.lifecycles?.[key]?"No additional detail published":"No domain observation published")}</small>{data?.lifecycles?.[key]?.observedAt?<time dateTime={data.lifecycles[key]!.observedAt!}>{evidenceTime(data.lifecycles[key]!.observedAt)}</time>:<small>Observation time unavailable</small>}<Link className="iv-inline-link" href={key==="economy"?"/economy":key==="cognition"?"/agents":key==="knowledge"?"/research":"/observatory"}>Details →</Link></dd></div>)}</dl>
  <div className="iv-actions"><Link href="/observatory" className="iv-button primary">Open Observatory →</Link><Link href="/docs" className="iv-button">Methodology &amp; risks →</Link></div>
  </Section>
  <div className="iv-reference-cursor" aria-hidden="true"/>

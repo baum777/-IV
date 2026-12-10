@@ -3,7 +3,7 @@ import Link from "next/link";
 import {useCallback,useEffect,useRef,useState,type PointerEvent,type MouseEvent,type ReactNode,type CSSProperties} from "react";
 import {identities,freshAt,type PublicReading} from "@/lib/public-v2";
 
-import {projectionReason,evidenceTime} from "./landing-presentation";
+import {evidenceTime} from "./landing-presentation";
 
 type Identity = typeof identities[number];
 type Gesture = {id:number;startX:number;startY:number;lastY:number;lastAt:number;velocity:number;base:number;claimed:boolean;source:"pointer"|"touch"};
@@ -110,7 +110,7 @@ export function LandingAgentCard({identity,reading,now,glyph,visualForm,accent=i
      <dl>{rows.map(([label,value])=><div className="iv-pair" key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
       <div className="iv-pair"><dt>Qualification</dt><dd>{row?.qualification??"Unavailable"}</dd></div>
       <div className="iv-pair"><dt>Last published observation</dt><dd>{evidenceTime(row?.lastObservedAt)}</dd></div></dl></div>
-     <div className="iv-reference-panel-group"><h3>Current focus</h3><p>No current focus published</p>{activity.find(e=>e.stage==="HYPOTHESIS")&&<p>Last published hypothesis: {activity.find(e=>e.stage==="HYPOTHESIS")?.summary}</p>}{!reading||reading.mode==="UNAVAILABLE"?<p className="iv-note">{projectionReason(reading)}</p>:null}</div>
+     <div className="iv-reference-panel-group"><h3>Current focus</h3><p>No current focus published</p>{activity.find(e=>e.stage==="HYPOTHESIS")&&<p>Last published hypothesis: {activity.find(e=>e.stage==="HYPOTHESIS")?.summary}</p>}{!reading||reading.mode==="UNAVAILABLE"?<p className="iv-note">No public projection published.</p>:null}</div>
      <div className="iv-reference-panel-group"><h3>Recent activity</h3>{activity.length?<ul className="iv-reference-activity">{activity.map(e=><li key={e.id}><span>{e.stage} · {e.evidence} · {e.scope}</span><time dateTime={e.at}>{evidenceTime(e.at)}</time></li>)}</ul>:<p>No recent activity published</p>}</div>
      <div className="iv-reference-panel-group"><h3>Published counters</h3><dl className="iv-reference-stats">{([["Predictions",row?.predictions],["Outcomes",row?.outcomes],["Reflections",row?.reflections]] as const).map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value??"—"}</dd></div>)}</dl></div>
 

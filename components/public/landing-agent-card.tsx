@@ -10,7 +10,7 @@ type Gesture = {id:number;startX:number;startY:number;lastY:number;lastAt:number
 const reduce=()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const mobile=()=>window.matchMedia("(max-width:768px)").matches;
 
-export function LandingAgentCard({identity,reading,now,glyph,accent=identity.color}:{identity:Identity;reading:PublicReading|null;now:number;glyph:ReactNode;accent?:string}){
+export function LandingAgentCard({identity,reading,now,glyph,visualForm,accent=identity.color}:{identity:Identity;reading:PublicReading|null;now:number;glyph:ReactNode;visualForm:string;accent?:string}){
  const dialog=useRef<HTMLDialogElement>(null),panel=useRef<HTMLElement>(null),shade=useRef<HTMLDivElement>(null),content=useRef<HTMLDivElement>(null),trigger=useRef<HTMLAnchorElement>(null);
  const animation=useRef<Animation[]>([]),gesture=useRef<Gesture|null>(null),position=useRef(0);
  const [opened,setOpened]=useState(false);
@@ -93,7 +93,7 @@ export function LandingAgentCard({identity,reading,now,glyph,accent=identity.col
  return <article className="iv-landing-agent" style={{"--iv-agent-accent":accent} as CSSProperties}>
   <Link href="/agents" ref={trigger} className="iv-reference-card-link" aria-label={`Explore ${identity.name}`} aria-haspopup="dialog" aria-expanded={opened} onClick={open}>
    <div className="iv-reference-card-head"><span className="iv-reference-glyph">{glyph}</span><span className="iv-reference-status"><i aria-hidden="true"/>{!reading?"Not verified":cognition}</span></div>
-   <span className="iv-kicker">{identity.id}</span><h3>{identity.name}</h3>
+   <span className="iv-kicker">{identity.id}</span><h3>{identity.name}</h3><p className="iv-reference-card-sub">{visualForm}</p>
    
    <dl className="iv-reference-card-rows">{rows.map(([label,value])=><div key={label} className="iv-pair"><dt>{label}</dt><dd><i aria-hidden="true"/>{value}</dd></div>)}</dl>
    <span className="iv-reference-card-cta">View identity <span aria-hidden="true">→</span></span>
@@ -106,11 +106,11 @@ export function LandingAgentCard({identity,reading,now,glyph,accent=identity.col
      <header><span className="iv-kicker">{identity.id} · W-{identity.id}</span><button type="button" aria-label="Close agent details" onClick={()=>settle(true)}>×</button></header>
     </div>
     <div ref={content} className="iv-agent-scroll">
-     <div className="iv-reference-panel-hero"><span className="iv-reference-glyph">{glyph}</span><div><span className="iv-kicker">INDEPENDENT COGNITION / {identity.id}</span><h2 id={"iv-expanded-"+identity.id}>{identity.name}</h2></div></div><div className="iv-reference-panel-group"><h3>Status overview</h3>
+     <div className="iv-reference-panel-hero"><span className="iv-reference-glyph">{glyph}</span><div><span className="iv-kicker">INDEPENDENT COGNITION / {identity.id}</span><h2 id={"iv-expanded-"+identity.id}>{identity.name}</h2><p>{visualForm}</p></div></div><div className="iv-reference-panel-group"><h3>Status overview</h3>
      <dl>{rows.map(([label,value])=><div className="iv-pair" key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
       <div className="iv-pair"><dt>Qualification</dt><dd>{row?.qualification??"Unavailable"}</dd></div>
       <div className="iv-pair"><dt>Last published observation</dt><dd>{evidenceTime(row?.lastObservedAt)}</dd></div></dl></div>
-     <div className="iv-reference-panel-group"><h3>Current focus</h3><p>No current focus published</p>{!reading||reading.mode==="UNAVAILABLE"?<p className="iv-note">{projectionReason(reading)}</p>:null}</div>
+     <div className="iv-reference-panel-group"><h3>Current focus</h3><p>No current focus published</p>{activity.find(e=>e.stage==="HYPOTHESIS")&&<p>Last published hypothesis: {activity.find(e=>e.stage==="HYPOTHESIS")?.summary}</p>}{!reading||reading.mode==="UNAVAILABLE"?<p className="iv-note">{projectionReason(reading)}</p>:null}</div>
      <div className="iv-reference-panel-group"><h3>Recent activity</h3>{activity.length?<ul className="iv-reference-activity">{activity.map(e=><li key={e.id}><span>{e.stage} · {e.evidence} · {e.scope}</span><time dateTime={e.at}>{evidenceTime(e.at)}</time></li>)}</ul>:<p>No recent activity published</p>}</div>
      <div className="iv-reference-panel-group"><h3>Published counters</h3><dl className="iv-reference-stats">{([["Predictions",row?.predictions],["Outcomes",row?.outcomes],["Reflections",row?.reflections]] as const).map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value??"—"}</dd></div>)}</dl></div>
 

@@ -100,7 +100,7 @@ export function NarrativeLanding(){
  </Section>
  <Section id="flywheel" n="04 / ECONOMIC METABOLISM · TARGET POLICY" title="A conditional economic flywheel.">
  <p>Two separate flows: settled creator revenue may fund operations; only qualified realized external net profit may enter the sustainability mechanism.</p>
- <LivingEconomy reading={r} now={now}/>
+ <LivingEconomy reading={r} now={now} referenceStyle/>
  <div className="iv-sustain-hero"><strong>{profitPolicy.filter(p=>p.name==="Buyback & liquidity"||p.name==="Buyback & burn").reduce((n,p)=>n+p.pct,0)}<span>%</span></strong><div><h3>Conditional $IV sustainability</h3><p>{profitPolicy.find(p=>p.name==="Buyback & liquidity")?.pct}% buyback and liquidity; {profitPolicy.find(p=>p.name==="Buyback & burn")?.pct}% buyback and verified burn. 90-day operating reserve target. Three-hour treasury evaluation is not execution or a holder entitlement.</p></div></div>
  <SustainabilityChain/>
  </Section>

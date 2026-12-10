@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import {TreasuryCycle} from "./treasury-cycle";
 import {usePublicData} from "./public-data";
+import {projectionLabel,projectionReason} from "./landing-presentation";
 import { amount, identities, sessionDisplay, lifecycleDisplay, marketIsCurrent, freshAt, selfSufficiency, bootstrapThresholdNusd, preferredIntelligence, verifiedLaunch, type PublicReading, type PublicProjectionV2 } from "@/lib/public-v2";
 import launchRecord from "@/lib/launch-record.json";
 
@@ -23,7 +24,7 @@ function Pair({label,value}:{label:ReactNode;value:ReactNode}){return <div class
 function Status({r,now}:{r:PublicReading|null;now:number}){
  const d=r&&r.mode!=="UNAVAILABLE"?r.data:undefined;
  const s=sessionDisplay(r,now);
- return <div className="iv-status" role="status"><span className="iv-status-dot"/><b>{r?r.mode==="UNAVAILABLE"?"UNAVAILABLE · "+r.reason:r.mode:"CHECKING PROJECTION"}</b><span>Session: {s}</span><span>Market: {marketIsCurrent(r,now)?"CURRENT":"NOT CURRENTLY VERIFIED"}</span><time>{d?iso(d.publishedAt):"—"}</time></div>;
+ return <div className="iv-status" role="status"><span className="iv-status-dot"/><b>{r?r.mode==="UNAVAILABLE"?"UNAVAILABLE · "+r.reason:r.mode:projectionLabel(null)}</b>{!r&&<span>{projectionReason(null)}</span>}<span>Session: {s}</span><span>Market: {marketIsCurrent(r,now)?"CURRENT":"NOT CURRENTLY VERIFIED"}</span><time>{d?iso(d.publishedAt):"—"}</time></div>;
 }
 function SystemOverview({data,r,now}:{data:Data;r:PublicReading|null;now:number}){
  const token=data?.token,record=verifiedLaunch.safeParse(launchRecord);

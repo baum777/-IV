@@ -3,6 +3,8 @@ import Link from "next/link";
 import {useCallback,useEffect,useRef,useState,type PointerEvent,type MouseEvent,type ReactNode,type CSSProperties} from "react";
 import {identities,freshAt,type PublicReading} from "@/lib/public-v2";
 
+import {projectionReason,evidenceTime} from "./landing-presentation";
+
 type Identity = typeof identities[number];
 type Gesture = {id:number;startX:number;startY:number;lastY:number;lastAt:number;velocity:number;base:number;claimed:boolean;source:"pointer"|"touch"};
 const reduce=()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -90,9 +92,9 @@ export function LandingAgentCard({identity,reading,now,glyph,accent=identity.col
  const open=(e:MouseEvent<HTMLAnchorElement>)=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!dialog.current?.showModal)return;e.preventDefault();paint(0);dialog.current.showModal();setOpened(true);const p=panel.current,s=shade.current;if(p&&s&&!reduce()&&typeof p.animate==="function"){const axis=mobile()?"Y":"X";const a=p.animate([{transform:`translate${axis}(100%)`},{transform:`translate${axis}(0)`}],{duration:mobile()?380:320,easing:"cubic-bezier(.16,1,.3,1)"});const b=s.animate([{opacity:0},{opacity:mobile() ? .55 : .5}],{duration:280,easing:"cubic-bezier(.16,1,.3,1)"});animation.current=[a,b];a.finished.then(()=>{if(animation.current[0]===a){animation.current=[];paint(0);}},()=>{});}};
  return <article className="iv-landing-agent" style={{"--iv-agent-accent":accent} as CSSProperties}>
   <Link href="/agents" ref={trigger} className="iv-reference-card-link" aria-label={`Explore ${identity.name}`} aria-haspopup="dialog" aria-expanded={opened} onClick={open}>
-   <div className="iv-reference-card-head"><span className="iv-reference-glyph">{glyph}</span><span className="iv-reference-status"><i aria-hidden="true"/>{!reading?"Checking":cognition}</span></div>
-   <span className="iv-kicker">{identity.id} · W-{identity.id}</span><h3>{identity.name}</h3>
-   <p className="iv-reference-card-sub">Independent knowledge &amp; decisions</p>
+   <div className="iv-reference-card-head"><span className="iv-reference-glyph">{glyph}</span><span className="iv-reference-status"><i aria-hidden="true"/>{!reading?"Not verified":cognition}</span></div>
+   <span className="iv-kicker">{identity.id}</span><h3>{identity.name}</h3>
+   
    <dl className="iv-reference-card-rows">{rows.map(([label,value])=><div key={label} className="iv-pair"><dt>{label}</dt><dd><i aria-hidden="true"/>{value}</dd></div>)}</dl>
    <span className="iv-reference-card-cta">View identity <span aria-hidden="true">→</span></span>
   </Link>
@@ -104,14 +106,14 @@ export function LandingAgentCard({identity,reading,now,glyph,accent=identity.col
      <header><span className="iv-kicker">{identity.id} · W-{identity.id}</span><button type="button" aria-label="Close agent details" onClick={()=>settle(true)}>×</button></header>
     </div>
     <div ref={content} className="iv-agent-scroll">
-     <div className="iv-reference-panel-hero"><span className="iv-reference-glyph">{glyph}</span><div><span className="iv-kicker">INDEPENDENT COGNITION / {identity.id}</span><h2 id={"iv-expanded-"+identity.id}>{identity.name}</h2><p>Independent knowledge &amp; decisions</p></div></div><div className="iv-reference-panel-group"><h3>Status overview</h3>
+     <div className="iv-reference-panel-hero"><span className="iv-reference-glyph">{glyph}</span><div><span className="iv-kicker">INDEPENDENT COGNITION / {identity.id}</span><h2 id={"iv-expanded-"+identity.id}>{identity.name}</h2></div></div><div className="iv-reference-panel-group"><h3>Status overview</h3>
      <dl>{rows.map(([label,value])=><div className="iv-pair" key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
       <div className="iv-pair"><dt>Qualification</dt><dd>{row?.qualification??"Unavailable"}</dd></div>
-      <div className="iv-pair"><dt>Last published observation (UTC)</dt><dd>{row?.lastObservedAt??"Unavailable"}</dd></div></dl></div>
-     <div className="iv-reference-panel-group"><h3>Current focus</h3><p>No current focus published</p></div>
-     <div className="iv-reference-panel-group"><h3>Recent activity</h3>{activity.length?<ul className="iv-reference-activity">{activity.map(e=><li key={e.id}><span>{e.stage} · {e.evidence} · {e.scope}</span><time dateTime={e.at}>{e.at}</time></li>)}</ul>:<p>No recent activity published</p>}</div>
+      <div className="iv-pair"><dt>Last published observation</dt><dd>{evidenceTime(row?.lastObservedAt)}</dd></div></dl></div>
+     <div className="iv-reference-panel-group"><h3>Current focus</h3><p>No current focus published</p>{!reading||reading.mode==="UNAVAILABLE"?<p className="iv-note">{projectionReason(reading)}</p>:null}</div>
+     <div className="iv-reference-panel-group"><h3>Recent activity</h3>{activity.length?<ul className="iv-reference-activity">{activity.map(e=><li key={e.id}><span>{e.stage} · {e.evidence} · {e.scope}</span><time dateTime={e.at}>{evidenceTime(e.at)}</time></li>)}</ul>:<p>No recent activity published</p>}</div>
      <div className="iv-reference-panel-group"><h3>Published counters</h3><dl className="iv-reference-stats">{([["Predictions",row?.predictions],["Outcomes",row?.outcomes],["Reflections",row?.reflections]] as const).map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value??"—"}</dd></div>)}</dl></div>
-     <p className="iv-note">Model, provider and wallet are resources, not identity. Logical account names do not establish deployed custody.</p>
+
     </div><footer className="iv-reference-panel-footer"><Link href="/agents" className="iv-button primary" onClick={()=>finish()}>View identities →</Link><Link href="/observatory" className="iv-button" onClick={()=>finish()}>View evidence →</Link></footer>
    </section>
   </dialog>

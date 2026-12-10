@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { domainLabel, projectionLabel, projectionReason, evidenceTime } from "./landing-presentation";
+import { domainLabel, projectionLabel, evidenceTime } from "./landing-presentation";
 import { useEffect, useId, useRef, useState } from "react";
 import { createReplay, type VerifiedRecording } from "@/lib/living-economy-playback.mjs";
 import { EvidenceReplayControls } from "./evidence-replay-controls";
@@ -146,7 +146,7 @@ export function CognitiveOrganism({ reading, now, replay = null, currentBatch = 
               <dl className={styles.metadata}>
                 <div>
                   <dt>Projection</dt>
-                  <dd>{projectionLabel(reading)}{reading?.mode === "UNAVAILABLE" ? " · " + projectionReason(reading) : ""}</dd>
+                  <dd>{projectionLabel(reading)}{reading?.mode === "UNAVAILABLE" ? " · " + reading.reason : ""}</dd>
                 </div>
                 <div>
                   <dt>Source revision</dt>

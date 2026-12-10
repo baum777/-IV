@@ -13,7 +13,7 @@ function Section({id,n,title,children}:{id:string;n:string;title:string;children
  return <section id={id} className="iv-narrative-section" aria-labelledby={id+"-title"}><div className="iv-kicker">{n}</div><h2 id={id+"-title"} data-iv-architecture-reveal="">{title}</h2>{children}</section>;
 }
 const line={fill:"none",stroke:"currentColor",strokeWidth:1.05,vectorEffect:"non-scaling-stroke" as const};
-const accentColors=["#E0823A","#3FC1C9","#9FB4FF","#8C9A4A"] as const;
+const visuals={M01:{variant:0,accent:"#E0823A",form:"Layered triangular geometry"},M02:{variant:1,accent:"#3FC1C9",form:"Flowing wave geometry"},M03:{variant:2,accent:"#9FB4FF",form:"Orbital ellipse geometry"},M04:{variant:3,accent:"#8C9A4A",form:"Nested square geometry"}} as const;
 function Geometry({variant}:{variant:number}){
  return <svg viewBox="0 0 100 100" aria-hidden="true">
  {variant===0?Array.from({length:9},(_,i)=><path key={i} {...line} d={`M ${50-4.8*i} ${78-1.6*i} L 50 ${12+4.4*i} L ${50+4.8*i} ${78-1.6*i} Z`}/>):variant===1?Array.from({length:10},(_,i)=><path key={i} {...line} d={`M 13 ${24+i*5.8} C 34 ${8+i*5.8}, 66 ${40+i*5.8}, 87 ${24+i*5.8}`}/>):variant===2?Array.from({length:10},(_,i)=><ellipse key={i} {...line} cx="50" cy="50" rx="38" ry={9+i*2.7} transform={`rotate(${i*18} 50 50)`}/>):Array.from({length:9},(_,i)=><rect key={i} {...line} x={15+i*3.8} y={15+i*3.8} width={70-i*7.6} height={70-i*7.6} transform={`rotate(${i*5.5} 50 50)`}/>)}
@@ -89,9 +89,9 @@ export function NarrativeLanding(){
  </header>
  <section id="cognition" className="iv-narrative-section iv-reference-minds" aria-labelledby="cognition-title">
  <div className="iv-reference-minds-layout"><div className="iv-reference-minds-heading"><div className="iv-kicker">02 / INDEPENDENT COGNITION</div><h2 id="cognition-title" data-iv-architecture-reveal="">Four minds.<br/><span>One system.</span></h2>
- <p>Four persistent identities share infrastructure and market evidence, not necessarily conclusions. Each develops individual knowledge, hypotheses, strategies and economic books. Model, provider and wallet are resources, not identity. Logical account names do not establish deployed custody.</p>
+ <p>Four persistent identities share infrastructure and market evidence, not necessarily conclusions. Each develops individual knowledge, hypotheses, strategies and economic books. Model, provider and wallet are resources, not identity. Logical account names do not establish deployed custody. Elemental symbols distinguish identities visually, not by assigned trading role.</p>
  <div className="iv-reference-index">M01 — M04 / SELECT AN IDENTITY</div><Link href="/agents" className="iv-inline-link">Explore the four identities →</Link></div>
- <div className="iv-narrative-minds">{identities.map((a,i)=><LandingAgentCard key={a.id} identity={a} reading={r} now={now} accent={accentColors[i]} glyph={<Geometry variant={i}/>}/>)}</div></div>
+ <div className="iv-narrative-minds">{identities.map(a=><LandingAgentCard key={a.id} identity={a} reading={r} now={now} accent={visuals[a.id].accent} visualForm={visuals[a.id].form} glyph={<Geometry variant={visuals[a.id].variant}/>}/>)}</div></div>
  <div className="iv-reference-index">04 IDENTITIES / INDEPENDENT COGNITION</div>
  </section>
  <Section id="engine" n="03 / THE INTELLIGENCE ENGINE" title="Hypotheses change. Evidence remains.">

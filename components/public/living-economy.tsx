@@ -79,7 +79,7 @@ export function LivingEconomy({reading,now,replay=null,currentBatch=null,referen
   const row=events.find(e=>e.id===id);
   setEventSelection(row?{id:row.id,fingerprint:fingerprint(row)}:null);
  };
- return <section className={styles.scene} aria-labelledby="living-economy-title">
+ return <section className={styles.scene} aria-labelledby="living-economy-title" data-replay-state={qualifiedReplay?"available":"inactive"} data-current-motion-state={qualifiedCurrent?"gated":"inactive"}>
   <header className={styles.header}><div><span className="iv-kicker">IV / LIVING ECONOMY</span><h3 id="living-economy-title">The cognitive organism</h3></div><span className={styles.mode}>POLICY MODEL</span></header>
   <p>Shared perception. Independent minds. Governed action. Empirical evolution. Defined architecture, not proof of operational activity.</p>
   <div className={styles.domainStrip} aria-label="Independent evidence freshness">{VISUAL_DOMAINS.map(key=><div key={key} data-domain={key} data-liveness={domains[key].status}><span>{key}</span><strong>{referenceStyle?domainLabel(domains[key].status):domains[key].status}</strong></div>)}</div>
@@ -90,7 +90,7 @@ export function LivingEconomy({reading,now,replay=null,currentBatch=null,referen
    {([["genesis","Genesis geometry"],["cognition","Governed action"],["learning","Learning cycle"],["creator","Creator allocation"],["profit","Profit allocation"]] as const).map(([kind,label])=><button type="button" key={kind} aria-pressed={explanation?.kind===kind} onClick={()=>explain(kind)}>{label}</button>)}
    <p role="status" className={styles.explanation}>{explanation?explanations[explanation.kind]:"Select a relationship to inspect its defined structure."}</p>
   </div>
-  <div className={styles.layout} data-reference-layout={referenceStyle||undefined}>
+  <div className={styles.layout} data-reference-layout={(referenceStyle&&!qualifiedReplay&&!qualifiedCurrent)||undefined}>
    <figure className={styles.figure}>
     <svg viewBox="0 0 360 330" role="img" aria-labelledby="le-svg-title" aria-describedby="le-svg-desc">
       <title id="le-svg-title">Six organs of the cognitive economy</title>
@@ -133,7 +133,7 @@ export function LivingEconomy({reading,now,replay=null,currentBatch=null,referen
    <section aria-labelledby="le-profit" data-policy-focus={explanation?.kind==="profit"?"true":undefined}>{motionAllowed&&explanation?.animate&&explanation.kind==="profit"&&<span key={explanation.sequence} aria-hidden="true" data-policy-motion="" className={styles.laneTrace}/> }<span className="iv-kicker">STREAM B · POLICY</span><h4 id="le-profit">Qualified external net profit</h4><p className={styles.gate}>Mandatory qualification: realized external profit, costs, loss recovery, high-water mark, obligations and reserve checks.</p>{referenceStyle&&<PolicyBar items={profitPolicy}/>}<Rows items={retained}/><div className={styles.pool}><strong>{total(treasury)}% · {referenceStyle?"Treasury":"W02 treasury"}</strong><Rows items={treasury}/></div><p>Total allocation: {total(profitPolicy)}%. Paper PnL never qualifies.</p></section>
   </div>
   <p className={styles.note}>All percentages refer to the respective source total. Neither lane asserts current receipts, allocations or transfers.</p>
-  {referenceStyle?<p className={styles.note}><Link href="/docs#evidence">Evidence and playback methodology →</Link></p>:<section className={styles.playbackAvailability} aria-labelledby="le-playback-title">
+  {referenceStyle?<p className={styles.note}><Link href="/docs#playback">Evidence and playback methodology →</Link></p>:<section className={styles.playbackAvailability} aria-labelledby="le-playback-title">
    <h4 id="le-playback-title">Evidence playback</h4>
    <div><strong>L0 · POLICY MODEL</strong><p>Available. Explicit architecture walkthroughs only.</p></div>
    <div data-playback="replay" data-state={qualifiedReplay?"available":"inactive"}><strong>{qualifiedReplay?"L1 REPLAY: available":"L1 REPLAY: inactive"}</strong><p>{qualifiedReplay?"Explicit historical playback controls are available beside the diagram.":"No independently qualified recording manifest is integrated. Historical projection records are available for inspection when published, not automatic playback."}</p></div>

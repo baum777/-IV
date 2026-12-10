@@ -55,8 +55,10 @@ export function NarrativeLanding(){
   const visibility=()=>{if(document.hidden)stop();};
   const reduce=()=>{if(preference.matches)stop();};
   root.querySelectorAll("[data-iv-architecture-reveal]").forEach(target=>observer.observe(target));
+  const bars=new IntersectionObserver(entries=>{for(const entry of entries){if(!entry.isIntersecting)continue;bars.unobserve(entry.target);if(preference.matches||document.hidden)continue;const target=entry.target;const animation=target.animate([{transform:"scaleX(0)"},{transform:"scaleX(1)"}],{duration:800,easing:"cubic-bezier(.15,.7,.25,1)"});active.set(target,animation);animation.finished.then(()=>active.delete(target),()=>active.delete(target));}},{threshold:.18});
+  root.querySelectorAll("[data-iv-reference-allocation]").forEach(target=>bars.observe(target));
   document.addEventListener("visibilitychange",visibility);preference.addEventListener("change",reduce);
-  return()=>{observer.disconnect();stop();document.removeEventListener("visibilitychange",visibility);preference.removeEventListener("change",reduce);};
+  return()=>{observer.disconnect();bars.disconnect();stop();document.removeEventListener("visibilitychange",visibility);preference.removeEventListener("change",reduce);};
  },[]);
  useEffect(()=>{
   const root=narrative.current,ring=root?.querySelector<HTMLElement>(".iv-reference-cursor");

@@ -197,7 +197,7 @@ body{background:#090909;color:#f4f4f4}
 }
 @media(prefers-reduced-motion:reduce){.iv-narrative .iv-status-dot[data-checking=true]{animation:none}}
 
-.iv-footer-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;max-width:1120px;margin:12px auto 24px;text-align:left}.iv-footer-nav h2{font:500 13px var(--font-mono);text-transform:uppercase;letter-spacing:.08em;color:#e5e5e5}.iv-footer-nav a{display:flex;align-items:center;min-height:44px;font-size:13px}.iv-footer-nav a:hover{text-decoration:underline}.iv-footer-nav a:focus-visible{outline:2px solid #fff;outline-offset:2px}@media(max-width:600px){.iv-footer-nav{grid-template-columns:1fr;gap:12px}}
+.iv-footer-nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px;max-width:1120px;margin:12px auto 24px;text-align:left}.iv-footer-nav h2{font:500 13px var(--font-mono);text-transform:uppercase;letter-spacing:.08em;color:#e5e5e5}.iv-footer-nav a{display:flex;align-items:center;min-height:44px;font-size:13px}.iv-footer-nav a:hover{text-decoration:underline}.iv-footer-nav a:focus-visible{outline:2px solid #fff;outline-offset:2px}@media(max-width:600px){.iv-footer-nav{grid-template-columns:1fr;gap:12px}}
 
 
 /* Identity details use the native top layer and preserve normal content scrolling. */

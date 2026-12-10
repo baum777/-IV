@@ -11,8 +11,9 @@ test.describe("IV-LP-011 living economy structural and interaction gates",()=>{
    await expect(scene.getByRole("term").filter({hasText:new RegExp("^"+name+"$")})).toBeVisible();
   }
   for(const [id,name] of [["M01","FIRE"],["M02","WATER"],["M03","AIR"],["M04","EARTH"]]){
-   await expect(scene.getByText(id,{exact:true})).toBeVisible();
-   await expect(scene.getByText(name,{exact:true})).toBeVisible();
+   const owners=scene.getByLabel("Four canonical identities");
+   await expect(owners.getByText(id,{exact:true})).toBeVisible();
+   await expect(owners.getByText(name,{exact:true})).toBeVisible();
   }
   const a=scene.getByRole("region",{name:"Eligible creator revenue"});
   const b=scene.getByRole("region",{name:"Qualified external net profit"});

@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import {TreasuryCycle} from "./treasury-cycle";
+import {EcosystemExpansion} from "./ecosystem";
 import {usePublicData} from "./public-data";
 import { amount, identities, sessionDisplay, lifecycleDisplay, marketIsCurrent, freshAt, selfSufficiency, bootstrapThresholdNusd, preferredIntelligence, verifiedLaunch, type PublicReading, type PublicProjectionV2 } from "@/lib/public-v2";
 import launchRecord from "@/lib/launch-record.json";
@@ -198,6 +199,7 @@ function Market({data,current=false}:{data:Data;current?:boolean}){
   {a&&a.kinds.length?<details className="iv-wallets"><summary>Observations by kind</summary><dl>{a.kinds.map(k=><Pair key={k.name} label={k.name} value={k.value}/>)}</dl></details>:null}
   <details className="iv-wallets"><summary>Recent Montra launches</summary>{m&&m.launches.length?<div className="iv-transactions">{m.launches.map(l=><div key={l.at+"-"+l.token}><b>{l.evidence}</b><code>{l.token}</code><span>{iso(l.at)}</span>{l.poolId&&<small>Pool {l.poolId.slice(0,18)}…</small>}</div>)}</div>:<p className="iv-note">No published launch observations.</p>}</details>
   <p className="iv-note">Source observation {iso(m?.observedAt)}. A launch lead is provisional sequencer evidence until it reaches the finalized class; discovery does not wait for the finalized tag.</p>
+  <details className="iv-wallets"><summary>Venue metrics and capability</summary><EcosystemExpansion data={data} current={current}/></details>
  </Panel>;
 }
 function Settlement({data}:{data:Data}){

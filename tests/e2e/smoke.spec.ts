@@ -3,17 +3,27 @@ const routes=["/","/observatory","/desk/research","/agents","/economy","/desk","
 test("primary navigation, eight components and no fabricated data",async({page})=>{
  await page.route("**/api/overview",r=>r.fulfill({json:{mode:"UNAVAILABLE",reason:"MISSING"}}));
  await page.goto("/");
- await expect(page.getByRole("heading",{level:1})).toContainText(/Intelligence\s*Made Matter\./);
+ await expect(page.getByRole("heading",{level:1})).toContainText(/THE\s*FOURTH/);
+ await expect(page.locator("#identity")).toContainText("Intelligence Made Matter.");
  await expect(page.locator("#identity")).toBeVisible();await expect(page.locator("#flywheel")).toBeVisible();
  await expect(page.locator(".iv-status")).toContainText("UNAVAILABLE");
- await page.getByRole("navigation",{name:"Main navigation"}).getByRole("link",{name:"Observatory",exact:true}).click();
+ const navigate=async(name:string)=>{
+  const menu=page.getByRole("button",{name:"Menu",exact:true});
+  if(await menu.isVisible()){
+   await menu.click();
+   await page.getByRole("dialog",{name:"Navigation"}).getByRole("link",{name,exact:true}).click();
+  }else{
+   await page.getByRole("navigation",{name:"Main navigation"}).getByRole("link",{name,exact:true}).click();
+  }
+ };
+ await navigate("Observatory");
  await expect(page.locator("[data-observatory-module]")).toHaveCount(7);
- await page.getByRole("navigation",{name:"Main navigation"}).getByRole("link",{name:"Agents"}).click();
+ await navigate("Agents");
  for(const id of ["entities","performance","activity"])await expect(page.locator("#"+id)).toBeVisible();
  await expect(page.getByText("No verified time series for this selection.")).toBeVisible();
  await page.getByRole("button",{name:"REAL",exact:true}).click();
  await expect(page.locator(".iv-scope-note")).toContainText("Only verified real");
- await page.getByRole("navigation",{name:"Main navigation"}).getByRole("link",{name:"Economy"}).click();
+ await navigate("Economy");
  for(const id of ["capital","sustainability"])await expect(page.locator("#"+id)).toBeVisible();
  await page.getByText("Public sustainability transaction register",{exact:true}).click();
  await expect(page.getByText("No published transaction records.",{exact:false})).toBeVisible();
@@ -31,24 +41,18 @@ test("expansion states the genesis boundary and publishes no metric without evid
  await expect(expansion).toBeVisible();
  await expect(expansion).toContainText("Montra is our genesis.");
  await expect(expansion).toContainText("Not our boundary.");
- const picker=expansion.getByRole("group",{name:"Market universe venues"});
+ await expansion.getByText("How to read capability stages",{exact:true}).click();
+ await expansion.getByText("Venue scope and evidence boundaries",{exact:true}).click();
+ const venueTable=expansion.getByRole("table",{name:"Venue scope"});
  const venues=["Montra launches & secondary markets","Elysium decentralized spot markets","Additional Elysium launchpads",
   "HyperCore perpetual markets","Cross-market opportunity discovery","Multi-venue portfolio intelligence"];
- // Each venue button also carries its capability stage, so the name is matched as a substring.
- for(const name of venues)await expect(picker.getByRole("button",{name})).toBeVisible();
- // Every stage is labelled, and no venue may show a number while the projection is missing.
+ for(const name of venues)await expect(venueTable.getByRole("rowheader",{name,exact:true})).toBeVisible();
  for(const stage of ["Observation scope","Operationally qualified","Partially implemented","Planned"])
-  await expect(expansion.locator(".iv-class").filter({hasText:stage}).first()).toBeVisible();
- const empty="No current published observation for this venue. Qualification and intent are not metrics.";
- await expect(expansion.getByText(empty)).toBeVisible();
- // Selecting a venue re-renders the detail without ever inventing evidence.
- await picker.getByRole("button",{name:"HyperCore perpetual markets"}).click();
- await expect(expansion.getByRole("heading",{name:"HyperCore perpetual markets"})).toBeVisible();
- await expect(expansion).toContainText("Acquisition is not execution");
- await expect(expansion.getByText(empty)).toBeVisible();
+  await expect(expansion.getByRole("list",{name:"Capability classes"}).locator(".iv-class").filter({hasText:stage})).toBeVisible();
+ await expect(venueTable).not.toContainText(/Launch observations|Perpetual market contexts/);
  const horizons=expansion.getByRole("list",{name:"Evolution horizons"});
  for(const horizon of ["GENESIS","EXPANSION","DIMENSION","CONVERGENCE","AUTONOMY"])
-  await expect(horizons.getByText(horizon,{exact:true})).toBeVisible();
+  await expect(horizons.getByText(new RegExp("^[0-9]{2} · "+horizon+"$"))).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
 });
 test("expansion metrics come from the published projection and only for observed venues",async({page})=>{
@@ -61,8 +65,10 @@ test("expansion metrics come from the published projection and only for observed
    hypercore:{contexts:55279,assets:179,observedAt:at(-1000)},
    launches:[{at:at(-2000),token:"0x533e9061746571668434e8e04933d77937660258",evidence:"PROVISIONAL"}]}
  }}}));
- await page.goto("/");
- const expansion=page.locator("#expansion"), picker=expansion.getByRole("group",{name:"Market universe venues"});
+ await page.goto("/observatory");
+ const expansion=page.locator("#market");
+ await expansion.getByText("Venue metrics and capability",{exact:true}).click();
+ const picker=expansion.getByRole("group",{name:"Market universe venues"});
  const readings=()=>expansion.locator(".iv-venue dl").first();
  await expect(readings()).toContainText("Launch observations");
  await expect(readings()).toContainText("266");

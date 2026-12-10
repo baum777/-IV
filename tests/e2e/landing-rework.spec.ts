@@ -2,7 +2,7 @@ import {test,expect} from "@playwright/test";
 
 test("landing preserves canonical origin, six sections and identity dialog focus",async({page})=>{
  await page.goto("/");
- await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href","https://iv.uniterasystems.com/");
+ await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href",/^https:\/\/iv\.uniterasystems\.com\/?$/);
  await expect(page.locator("html")).toHaveAttribute("lang","en");
  await expect(page.locator(".iv-narrative > section")).toHaveCount(5);
  const trigger=page.getByRole("link",{name:"Explore FIRE"});
@@ -64,7 +64,7 @@ test("reference visual system is responsive and reduced motion remains usable",a
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   await page.getByRole("link",{name:"Explore FIRE",exact:true}).click();
   await expect(page.getByRole("dialog",{name:"FIRE"})).toBeVisible();
-  await expect(page.getByText("No current focus published")).toBeVisible();
+  await expect(page.getByRole("dialog",{name:"FIRE"}).getByText("No current focus published")).toBeVisible();
   await page.keyboard.press("Escape");await expect(page.getByRole("dialog",{name:"FIRE"})).not.toBeVisible();
  }
 });

@@ -455,3 +455,114 @@ textarea {
     animation: none;
   }
 }
+
+/* Reading theme (IV-LP-012 §12). Scoped to reading surfaces; the hero,
+   Four Minds, the organism diagram and operational observatory surfaces
+   stay dark. Explicit data-theme wins over the system preference. */
+.iv-reading-surface {
+  --read-bg: #090909;
+  --read-surface: #101113;
+  --read-card: #151515;
+  --read-border: #343437;
+  --read-border-strong: #484848;
+  --read-text: #f4f4f4;
+  --read-text-secondary: #c9c9c9;
+  --read-muted: #a0a0a0;
+  --read-focus: #f4f4f4;
+  --read-active: #8baf83;
+  --read-transitional: #e8a36d;
+  --read-unavailable: #8a8a8a;
+  color: var(--read-text);
+  color-scheme: dark;
+}
+
+[data-theme="light"] .iv-reading-surface {
+  --read-bg: #f4f3ef;
+  --read-surface: #fbfaf7;
+  --read-card: #fbfaf7;
+  --read-border: #d9d6ce;
+  --read-border-strong: #c4c0b6;
+  --read-text: #090909;
+  --read-text-secondary: #2a2a2a;
+  --read-muted: #5c5e63;
+  --read-focus: #090909;
+  --read-active: #2e6b3f;
+  --read-transitional: #7a5b0e;
+  --read-unavailable: #5c5e63;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: light) {
+  html:not([data-theme]) .iv-reading-surface {
+    --read-bg: #f4f3ef;
+    --read-surface: #fbfaf7;
+    --read-card: #fbfaf7;
+    --read-border: #d9d6ce;
+    --read-border-strong: #c4c0b6;
+    --read-text: #090909;
+    --read-text-secondary: #2a2a2a;
+    --read-muted: #5c5e63;
+    --read-focus: #090909;
+    --read-active: #2e6b3f;
+    --read-transitional: #7a5b0e;
+    --read-unavailable: #5c5e63;
+    color-scheme: light;
+  }
+}
+
+/* Full-page reading routes (docs, research, legal). The shell follows the
+   effective reading theme so the page is not framed by the dark body. */
+html[data-reading-page="true"] {
+  --read-bg: #090909;
+  --read-surface: #101113;
+  --read-card: #151515;
+  --read-border: #343437;
+  --read-border-strong: #484848;
+  --read-text: #f4f4f4;
+  --read-text-secondary: #c9c9c9;
+  --read-muted: #a0a0a0;
+  --read-focus: #f4f4f4;
+  --read-active: #8baf83;
+  --read-transitional: #e8a36d;
+  --read-unavailable: #8a8a8a;
+}
+
+html[data-reading-page="true"][data-theme="light"] {
+  --read-bg: #f4f3ef;
+  --read-surface: #fbfaf7;
+  --read-card: #fbfaf7;
+  --read-border: #d9d6ce;
+  --read-border-strong: #c4c0b6;
+  --read-text: #090909;
+  --read-text-secondary: #2a2a2a;
+  --read-muted: #5c5e63;
+  --read-focus: #090909;
+  --read-active: #2e6b3f;
+  --read-transitional: #7a5b0e;
+  --read-unavailable: #5c5e63;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: light) {
+  html[data-reading-page="true"]:not([data-theme]) {
+    --read-bg: #f4f3ef;
+    --read-surface: #fbfaf7;
+    --read-card: #fbfaf7;
+    --read-border: #d9d6ce;
+    --read-border-strong: #c4c0b6;
+    --read-text: #090909;
+    --read-text-secondary: #2a2a2a;
+    --read-muted: #5c5e63;
+    --read-focus: #090909;
+    --read-active: #2e6b3f;
+    --read-transitional: #7a5b0e;
+    --read-unavailable: #5c5e63;
+    color-scheme: light;
+  }
+}
+
+html[data-reading-page="true"] body {
+  background-color: var(--read-bg);
+  background-image: none;
+  color: var(--read-text);
+}

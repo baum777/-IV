@@ -68,3 +68,42 @@ test("reference visual system is responsive and reduced motion remains usable",a
   await page.keyboard.press("Escape");await expect(page.getByRole("dialog",{name:"FIRE"})).not.toBeVisible();
  }
 });
+
+
+test("failed projection settles honestly across hero, domains and public evidence",async({page})=>{
+ await page.route("**/api/overview",route=>route.fulfill({status:503,body:"Unavailable"}));
+ await page.goto("/");
+ await expect(page.locator("#identity .iv-status b")).toHaveText("UNAVAILABLE");
+ await expect(page.locator("#identity .iv-status")).toContainText("could not be retrieved");
+ await expect(page.locator("#proof .iv-proof-grid strong")).toHaveText(["UNAVAILABLE","UNAVAILABLE","UNAVAILABLE","UNAVAILABLE"]);
+ await expect(page.locator("#flywheel [data-domain]")).toHaveCount(7);
+ for(const chip of await page.locator("#flywheel [data-domain]").all())await expect(chip).not.toContainText("CHECKING");
+ await expect(page.locator(".iv-reference-card-sub")).toHaveText(["Layered triangular geometry","Flowing wave geometry","Orbital ellipse geometry","Nested square geometry"]);
+ await expect(page.locator("#expansion .iv-audit-disclosure").last()).not.toHaveAttribute("open","");
+ await page.getByText("Venue scope and evidence boundaries",{exact:true}).click();
+ await expect(page.locator(".iv-landing-venues")).toBeVisible();
+});
+
+test("historical projection preserves original timestamp with European display",async({page})=>{
+ const at="2026-01-15T12:00:00.000Z";
+ await page.route("**/api/overview",route=>route.fulfill({json:{mode:"SNAPSHOT",data:{version:"tatd.public-observatory.v2",publishedAt:at,sourceRevision:"a".repeat(40)}}}));
+ await page.goto("/");
+ await expect(page.locator("#identity .iv-status b")).toHaveText("HISTORICAL SNAPSHOT");
+ const time=page.locator("#identity time");
+ await expect(time).toHaveAttribute("datetime",at);
+ await expect(time).toContainText("13:00:00");
+ await expect(time).toContainText("12:00:00 UTC");
+});
+
+test.describe("static landing",()=>{
+ test.use({javaScriptEnabled:false});
+ test("no JavaScript never implies a running verification",async({page})=>{
+  await page.goto("/");
+  await expect(page.locator("#identity .iv-status b")).toHaveText("NOT VERIFIED");
+  await expect(page.locator("#proof .iv-proof-grid strong")).toHaveText(["NOT VERIFIED","NOT VERIFIED","NOT VERIFIED","NOT VERIFIED"]);
+  for(const chip of await page.locator("#flywheel [data-domain]").all())await expect(chip).toContainText("NOT VERIFIED");
+  await expect(page.locator("#identity .iv-status")).toContainText("JavaScript-enabled browser");
+  await expect(page.getByRole("heading",{name:"How the system works"})).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("lang","en");
+ });
+});

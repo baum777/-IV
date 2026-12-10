@@ -50,3 +50,21 @@ test("mobile sheet distance dismissal and reduced-motion close",async({page})=>{
  await page.getByRole("button",{name:"Close agent details"}).click();
  await expect(page.getByRole("dialog",{name:"FIRE"})).not.toBeVisible();
 });
+
+
+test("reference visual system is responsive and reduced motion remains usable",async({page})=>{
+ await page.emulateMedia({reducedMotion:"reduce"});
+ for(const width of [375,430,768,1024,1440]){
+  await page.setViewportSize({width,height:900});await page.goto("/");
+  await expect(page.locator("#identity-title")).toContainText("FOURTH");
+  await expect(page.locator(".iv-reference .iv-genesis-figure svg")).toHaveCount(1);
+  await expect(page.locator(".iv-reference .iv-landing-agent")).toHaveCount(4);
+  expect(await page.locator(".iv-reference-minds-heading").evaluate(e=>getComputedStyle(e).position)).toBe(width>=1024?"sticky":"static");
+  expect(await page.locator(".iv-narrative-minds").evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(" ").length)).toBe(width<=768?1:2);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  await page.getByRole("link",{name:"Explore FIRE",exact:true}).click();
+  await expect(page.getByRole("dialog",{name:"FIRE"})).toBeVisible();
+  await expect(page.getByText("No current focus published")).toBeVisible();
+  await page.keyboard.press("Escape");await expect(page.getByRole("dialog",{name:"FIRE"})).not.toBeVisible();
+ }
+});

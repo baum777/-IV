@@ -7,13 +7,24 @@ import {CAPABILITY_CLASS_ORDER,CAPABILITY_CLASS_LABEL,CAPABILITY_CLASS_DEFINITIO
 import {LivingEconomy} from "./living-economy";
 import {LandingAgentCard} from "./landing-agent-card";
 import {useEffect,useRef,type ReactNode} from "react";
+import "./reference-landing.css";
 function Section({id,n,title,children}:{id:string;n:string;title:string;children:ReactNode}){
  return <section id={id} className="iv-narrative-section" aria-labelledby={id+"-title"}><div className="iv-kicker">{n}</div><h2 id={id+"-title"} data-iv-architecture-reveal="">{title}</h2>{children}</section>;
 }
+const line={fill:"none",stroke:"currentColor",strokeWidth:1.05,vectorEffect:"non-scaling-stroke" as const};
+const accentColors=["#E0823A","#3FC1C9","#9FB4FF","#8C9A4A"] as const;
 function Geometry({variant}:{variant:number}){
- return <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="1.25" aria-hidden="true">
- {variant===0?<path d="M8 52 34 7 56 48 16 26 49 23 8 52"/>:variant===1?<path d="M7 39Q19 5 31 32T57 25M8 49Q32 17 56 43M13 18Q31 40 51 18"/>:variant===2?<><circle cx="32" cy="32" r="9"/><path d="M32 6V23M32 41V58M6 32H23M41 32H58M13 13 25 25M39 39 51 51M51 13 39 25M25 39 13 51"/></>:<path d="M9 9H55V55H9ZM9 24H55M9 40H55M24 9V55M40 9V55"/>}
+ return <svg viewBox="0 0 100 100" aria-hidden="true">
+ {variant===0?Array.from({length:9},(_,i)=><path key={i} {...line} d={`M ${50-4.8*i} ${78-1.6*i} L 50 ${12+4.4*i} L ${50+4.8*i} ${78-1.6*i} Z`}/>):variant===1?Array.from({length:10},(_,i)=><path key={i} {...line} d={`M 13 ${24+i*5.8} C 34 ${8+i*5.8}, 66 ${40+i*5.8}, 87 ${24+i*5.8}`}/>):variant===2?Array.from({length:10},(_,i)=><ellipse key={i} {...line} cx="50" cy="50" rx="38" ry={9+i*2.7} transform={`rotate(${i*18} 50 50)`}/>):Array.from({length:9},(_,i)=><rect key={i} {...line} x={15+i*3.8} y={15+i*3.8} width={70-i*7.6} height={70-i*7.6} transform={`rotate(${i*5.5} 50 50)`}/>)}
  </svg>;
+}
+function Sigil(){
+ return <svg viewBox="0 0 420 420" aria-hidden="true"><defs><linearGradient id="iv-reference-metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="#f4f4f4"/><stop offset="48%" stopColor="#85878a"/><stop offset="100%" stopColor="#323438"/></linearGradient></defs>
+ <circle cx="210" cy="210" r="177" fill="none" stroke="#27282b"/><circle cx="210" cy="210" r="154" fill="none" stroke="#222326" strokeDasharray="2 8"/>
+ <path d="M210 13V49 M210 371V407 M13 210H49 M371 210H407" stroke="#78797b" fill="none"/>
+ <path d="M95 90 L147 90 L115 329 L63 329 Z M164 90 L216 90 L236 235 L304 90 L357 90 L242 329 L195 329 Z" fill="url(#iv-reference-metal)"/>
+ <path d="M105 103 L135 103 L105 315 L75 315 M177 103 L205 103 L232 270 L312 103 L340 103" fill="none" stroke="#f4f4f4" opacity=".28"/>
+ <circle cx="210" cy="210" r="199" fill="none" stroke="#1c1d20" strokeDasharray="1 15"/></svg>;
 }
 export function NarrativeLanding(){
  const {reading:r,now}=usePublicData(),data=r&&r.mode!=="UNAVAILABLE"?r.data:undefined;
@@ -35,7 +46,7 @@ export function NarrativeLanding(){
     if(seen.has(target)||document.hidden||preference.matches)continue;
     seen.add(target);
     // One finite architectural accent, not event evidence. Content stays visible.
-    const animation=target.animate([{opacity:.78,transform:"translateY(3px)"},{opacity:1,transform:"translateY(0px)"}],{duration:480,easing:"cubic-bezier(.2,.8,.2,1)"});
+    const animation=target.animate([{opacity:.65,transform:"translateY(10px)"},{opacity:1,transform:"translateY(0px)"}],{duration:400,easing:"cubic-bezier(.16,1,.3,1)"});
     active.set(target,animation);
     const finished=()=>{if(active.get(target)===animation)active.delete(target);};
     animation.finished.then(finished,finished);
@@ -44,29 +55,44 @@ export function NarrativeLanding(){
   const visibility=()=>{if(document.hidden)stop();};
   const reduce=()=>{if(preference.matches)stop();};
   root.querySelectorAll("[data-iv-architecture-reveal]").forEach(target=>observer.observe(target));
+  const bars=new IntersectionObserver(entries=>{for(const entry of entries){if(!entry.isIntersecting)continue;bars.unobserve(entry.target);if(preference.matches||document.hidden)continue;const target=entry.target;const animation=target.animate([{transform:"scaleX(0)"},{transform:"scaleX(1)"}],{duration:800,easing:"cubic-bezier(.15,.7,.25,1)"});active.set(target,animation);animation.finished.then(()=>active.delete(target),()=>active.delete(target));}},{threshold:.18});
+  root.querySelectorAll("[data-iv-reference-allocation]").forEach(target=>bars.observe(target));
   document.addEventListener("visibilitychange",visibility);preference.addEventListener("change",reduce);
-  return()=>{observer.disconnect();stop();document.removeEventListener("visibilitychange",visibility);preference.removeEventListener("change",reduce);};
+  return()=>{observer.disconnect();bars.disconnect();stop();document.removeEventListener("visibilitychange",visibility);preference.removeEventListener("change",reduce);};
  },[]);
- return <div ref={narrative} className="iv-page iv-narrative">
+ useEffect(()=>{
+  const root=narrative.current,ring=root?.querySelector<HTMLElement>(".iv-reference-cursor");
+  if(!root||!ring)return;
+  const fine=window.matchMedia("(pointer:fine) and (hover:hover)"),reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
+  const hide=()=>{ring.dataset.visible="false";};
+  const move=(e:PointerEvent)=>{
+   if(!fine.matches||reduced.matches||e.pointerType!=="mouse"||document.querySelector("dialog[open]")){hide();return;}
+   ring.style.transform=`translate3d(${e.clientX-12}px,${e.clientY-12}px,0)`;
+   ring.dataset.visible="true";ring.dataset.link=String(e.target instanceof Element&&!!e.target.closest("a,button"));
+  };
+  root.addEventListener("pointermove",move,{passive:true});root.addEventListener("pointerleave",hide);
+  fine.addEventListener("change",hide);reduced.addEventListener("change",hide);
+  return()=>{root.removeEventListener("pointermove",move);root.removeEventListener("pointerleave",hide);fine.removeEventListener("change",hide);reduced.removeEventListener("change",hide);};
+ },[]);
+ return <div ref={narrative} className="iv-page iv-narrative iv-reference">
  <header id="identity" className="iv-genesis" aria-labelledby="identity-title">
-  <div className="iv-genesis-copy"><span className="iv-kicker">THE FOURTH / GENESIS / 001</span>
-  <h1 id="identity-title">Intelligence<br/>Made Matter.</h1>
+  <div className="iv-reference-meta"><span>MONOLITHIC INTELLIGENCE</span><span>PROTOCOL / 004</span></div><div className="iv-reference-hero-layout"><div className="iv-genesis-copy"><span className="iv-kicker">THE FOURTH / GENESIS / 001</span>
+  <h1 id="identity-title">THE<br/>FOURTH<span className="iv-reference-token"> / $IV</span></h1><p className="iv-reference-tagline">Intelligence Made Matter.</p>
   <p className="iv-genesis-lead">Four minds. One evolving economy.</p>
   <p>An experimental cognitive economy built to observe markets, investigate hypotheses and develop independent intelligence under governed economic controls.</p>
   <div className="iv-actions"><Link href="/observatory" className="iv-button primary">Enter Observatory <span aria-hidden="true">→</span></Link><Link href="/docs" className="iv-button">Living Whitepaper →</Link></div>
   <p className="iv-status" role="status"><span aria-hidden="true" className="iv-status-dot" data-checking={!r}/><b>{r?r.mode==="UNAVAILABLE"?"UNAVAILABLE · "+r.reason:r.mode:"CHECKING PROJECTION"}</b><span>{market?"Current market observation":"Current market not verified"}</span>{published?<time dateTime={published}>{published} UTC</time>:<span>Publication time unavailable</span>}<noscript>Projection status unavailable</noscript></p>
   </div>
-  <figure className="iv-genesis-figure" data-iv-architecture-reveal="" aria-hidden="true"><svg viewBox="0 0 360 360">
-  <g fill="none" stroke="#373737" strokeWidth=".8"><circle cx="180" cy="180" r="83"/><circle cx="180" cy="180" r="119"/><circle cx="180" cy="180" r="157"/><path d="M180 12V348M12 180H348" strokeDasharray="2 7"/></g>
-  <path className="iv-genesis-edge" d="M180 37 48 254 310 254 180 37 192 172 48 254 310 254 192 172" fill="#ffffff" fillOpacity=".025" stroke="#e8e8e8" strokeWidth="1.3" pathLength="1"/>
-  {[[180,37],[48,254],[310,254],[192,172]].map(([x,y])=><g key={x+":"+y}><circle cx={x} cy={y} r="11" fill="#090909" stroke="#777"/><circle cx={x} cy={y} r="3" fill="#f4f4f4"/></g>)}
-  <text x="180" y="338" textAnchor="middle" fill="#a0a0a0" fontSize="9" letterSpacing="3">IV / EMBODIMENT</text></svg><figcaption>POINT · LINE · TRIANGLE · TETRAHEDRON</figcaption></figure>
+  <figure className="iv-genesis-figure" aria-hidden="true"><Sigil/><figcaption>FIG. 01 — THE FOURTH / SYMBOL</figcaption></figure></div>
+ <div className="iv-reference-hero-bottom"><span>01 — 04 / INDEPENDENT IDENTITIES</span><a href="#cognition">SCROLL TO EXPLORE ↓</a><span>IV / GENESIS</span></div>
  </header>
- <Section id="cognition" n="02 / INDEPENDENT COGNITION" title="Shared perception. Independent cognition.">
+ <section id="cognition" className="iv-narrative-section iv-reference-minds" aria-labelledby="cognition-title">
+ <div className="iv-reference-minds-layout"><div className="iv-reference-minds-heading"><div className="iv-kicker">02 / INDEPENDENT COGNITION</div><h2 id="cognition-title" data-iv-architecture-reveal="">Four minds.<br/><span>One system.</span></h2>
  <p>Four persistent identities share infrastructure and market evidence, not necessarily conclusions. Each develops individual knowledge, hypotheses, strategies and economic books. Model, provider and wallet are resources, not identity.</p>
- <div className="iv-narrative-minds">{identities.map((a,i)=><LandingAgentCard key={a.id} identity={a} reading={r} now={now} glyph={<Geometry variant={i}/>}/>)}</div>
- <Link href="/agents" className="iv-inline-link">Explore the four identities →</Link>
- </Section>
+ <div className="iv-reference-index">M01 — M04 / SELECT AN IDENTITY</div><Link href="/agents" className="iv-inline-link">Explore the four identities →</Link></div>
+ <div className="iv-narrative-minds">{identities.map((a,i)=><LandingAgentCard key={a.id} identity={a} reading={r} now={now} accent={accentColors[i]} glyph={<Geometry variant={i}/>}/>)}</div></div>
+ <div className="iv-reference-index">04 IDENTITIES / INDEPENDENT COGNITION</div>
+ </section>
  <Section id="engine" n="03 / THE INTELLIGENCE ENGINE" title="Hypotheses change. Evidence remains.">
  <p>Observation becomes experience through a controlled cycle. Reflection and experience abstraction inform knowledge development; deterministic risk and financial admission retain authority. This is the target architecture, not proof of autonomous execution.</p>
  <ol className="iv-narrative-flow">{[["Perception","Discovery and market context"],["Cognition","Individual hypotheses"],["Decision","Assessment and authority gate"],["Execution","Governed paper actions"],["Experience","Outcome and attribution"],["Evolution","Reflection, validation and revision"]].map(([a,b],i)=><li key={a}><span className="iv-kicker">0{i+1}</span><h3>{a}</h3><small>{b}</small></li>)}</ol>
@@ -74,7 +100,7 @@ export function NarrativeLanding(){
  </Section>
  <Section id="flywheel" n="04 / ECONOMIC METABOLISM · TARGET POLICY" title="A conditional economic flywheel.">
  <p>Two separate flows: settled creator revenue may fund operations; only qualified realized external net profit may enter the sustainability mechanism.</p>
- <LivingEconomy reading={r} now={now}/>
+ <LivingEconomy reading={r} now={now} referenceStyle/>
  <div className="iv-sustain-hero"><strong>{profitPolicy.filter(p=>p.name==="Buyback & liquidity"||p.name==="Buyback & burn").reduce((n,p)=>n+p.pct,0)}<span>%</span></strong><div><h3>Conditional $IV sustainability</h3><p>{profitPolicy.find(p=>p.name==="Buyback & liquidity")?.pct}% buyback and liquidity; {profitPolicy.find(p=>p.name==="Buyback & burn")?.pct}% buyback and verified burn. 90-day operating reserve target. Three-hour treasury evaluation is not execution or a holder entitlement.</p></div></div>
  <SustainabilityChain/>
  </Section>
@@ -84,5 +110,6 @@ export function NarrativeLanding(){
  <dl className="iv-proof-grid">{([["Market","market"],["Cognition","cognition"],["Knowledge","knowledge"],["Economy","economy"]] as const).map(([label,key])=><div key={key}><dt>{label}</dt><dd><strong>{r?lifecycleDisplay(r,key,now):"CHECKING"}</strong><small>{r?.mode==="UNAVAILABLE"?r.reason:data?.lifecycles?.[key]?.note??"No reason published"}</small>{data?.lifecycles?.[key]?.observedAt?<time dateTime={data.lifecycles[key]!.observedAt!}>{data.lifecycles[key]!.observedAt} UTC</time>:<small>Observation time unavailable</small>}<Link className="iv-inline-link" href={key==="economy"?"/economy":key==="cognition"?"/agents":key==="knowledge"?"/research":"/observatory"}>Details →</Link></dd></div>)}</dl>
  <div className="iv-actions"><Link href="/observatory" className="iv-button primary">Open Observatory →</Link><Link href="/docs" className="iv-button">Methodology &amp; risks →</Link></div>
  </Section>
+ <div className="iv-reference-cursor" aria-hidden="true"/>
  </div>;
 }

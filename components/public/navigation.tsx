@@ -14,8 +14,8 @@ export function PublicNavigation(){
   const sync=()=>{if(media.matches)dialog.current?.close();};
   media.addEventListener("change",sync);return()=>media.removeEventListener("change",sync);
  },[]);
- return <><header className="iv-header"><div className="iv-header-inner">
-  <Link href="/" className="iv-logo" aria-label="THE FOURTH home" aria-current={path==="/"? "page":undefined}><span>THE FOURTH<small>INTELLIGENCE MADE MATTER.</small></span></Link>
+ return <><header className={"iv-header"+(path==="/"?" iv-reference-header":"")}><div className="iv-header-inner">
+  <Link href="/" className="iv-logo" aria-label="THE FOURTH home" aria-current={path==="/"? "page":undefined}>{path==="/"&&<span className="iv-reference-brand-mark" aria-hidden="true">IV</span>}<span>THE FOURTH<small>INTELLIGENCE MADE MATTER.</small></span></Link>
   <nav className="iv-desktop-nav" aria-label="Main navigation">{routes.map(([href,name])=><Link key={href} href={href} aria-current={path===href?"page":undefined}>{name}</Link>)}</nav>
   <button ref={trigger} type="button" className="iv-mobile-menu" aria-haspopup="dialog" aria-controls="iv-mobile-navigation" onClick={()=>dialog.current?.showModal()}>Menu</button>
  </div></header>

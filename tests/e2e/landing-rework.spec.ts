@@ -2,7 +2,8 @@ import {test,expect} from "@playwright/test";
 
 test("landing preserves canonical origin, six sections and identity dialog focus",async({page})=>{
  await page.goto("/");
- await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href","https://iv.uniterasystems.com/");
+ // D13: the canonical root is emitted without a trailing slash; Next normalizes it.
+ await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href","https://iv.uniterasystems.com");
  await expect(page.locator("html")).toHaveAttribute("lang","en");
  await expect(page.locator(".iv-narrative > section")).toHaveCount(5);
  const trigger=page.getByRole("link",{name:"Explore FIRE"});

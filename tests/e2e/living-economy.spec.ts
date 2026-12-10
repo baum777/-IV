@@ -11,7 +11,7 @@ test.describe("IV-LP-011 living economy structural and interaction gates",()=>{
    await expect(scene.getByRole("term").filter({hasText:new RegExp("^"+name+"$")})).toBeVisible();
   }
   for(const [id,name] of [["M01","FIRE"],["M02","WATER"],["M03","AIR"],["M04","EARTH"]]){
-   await expect(scene.getByText(id+" · W-"+id,{exact:true})).toBeVisible();
+   await expect(scene.getByText(id,{exact:true})).toBeVisible();
    await expect(scene.getByText(name,{exact:true})).toBeVisible();
   }
   const a=scene.getByRole("region",{name:"Eligible creator revenue"});
@@ -21,9 +21,10 @@ test.describe("IV-LP-011 living economy structural and interaction gates",()=>{
   for(const p of ["20%","56%","16%","8%"])await expect(a.getByText(p,{exact:true})).toBeVisible();
   for(const p of ["40%","10%","35%","15%"])await expect(b.getByText(p,{exact:true})).toBeVisible();
   await expect(b).toContainText("Paper PnL never qualifies.");
-  await expect(scene).toContainText("L1 REPLAY: inactive");
-  await expect(scene).toContainText("L2 EVENT MOTION: inactive");
-  await expect(scene.getByRole("img")).toHaveAccessibleName("Six organs of the cognitive economy");
+  await expect(scene).toHaveAttribute("data-replay-state","inactive");
+  await expect(scene).toHaveAttribute("data-current-motion-state","inactive");
+  if((page.viewportSize()?.width??1440)>768)await expect(scene.getByRole("img")).toHaveAccessibleName("Six organs of the cognitive economy");
+  await expect(scene.getByRole("heading",{name:"How the system works"})).toBeVisible();
  });
  test("keyboard explorer, unavailable evidence and 320px width",async({page})=>{
   await page.setViewportSize({width:320,height:800});
@@ -35,7 +36,7 @@ test.describe("IV-LP-011 living economy structural and interaction gates",()=>{
   await page.keyboard.press("Enter");
   await expect(evidence).toHaveAttribute("aria-pressed","true");
   await expect(scene.getByRole("heading",{name:"Public evidence inspector"})).toBeVisible();
-  await expect(scene).toContainText("UNAVAILABLE · INTERRUPTED");
+  await expect(scene).toContainText("UNAVAILABLE · The public projection could not be retrieved.");
   await expect(scene.getByText("Source revision",{exact:true})).toBeVisible();
   await expect(scene.getByText("Published at",{exact:true})).toBeVisible();
   const overflow=await scene.evaluate(el=>el.scrollWidth>el.clientWidth+1);
@@ -76,7 +77,8 @@ test("reduced motion preserves walkthrough and disables overlays",async({page})=
  await scene.getByRole("button",{name:"Genesis geometry"}).click();
  await expect(scene.getByRole("status")).toContainText("Four equivalent identities");
  await expect(scene.locator("[data-policy-motion]")).toBeHidden();
- await expect(scene.getByRole("img")).toBeVisible();
+ if((page.viewportSize()?.width??1440)>768)await expect(scene.getByRole("img")).toBeVisible();
+ else await expect(scene.getByRole("heading",{name:"How the system works"})).toBeVisible();
  expect(await scene.evaluate(el=>el.getAnimations({subtree:true}).filter(a=>a.playState==="running").length)).toBe(0);
 });
 
@@ -114,14 +116,14 @@ test("independent domains preserve static policy during stale and invalid projec
  await expect(scene.locator('[data-domain="cognition"]')).toHaveAttribute("data-liveness","INACTIVE");
  await expect(scene.locator('[data-domain="finance"]')).toHaveAttribute("data-liveness","UNVERIFIED");
  await expect(scene.locator("[data-policy-motion]")).toHaveCount(0);
- await expect(scene).toContainText("L2 EVENT MOTION: inactive");
+ await expect(scene).toHaveAttribute("data-current-motion-state","inactive");
  await page.unroute("**/api/overview");
  await page.route("**/api/overview",route=>route.fulfill({json:{mode:"CONNECTED",data:{...data,sourceRevision:"invalid"}}}));
  await page.reload();
  await expect(scene.locator('[data-domain="market"]')).toHaveAttribute("data-liveness","INVALID");
  await expect(scene.getByRole("region",{name:"Eligible creator revenue"})).toBeVisible();
  await expect(scene.locator("[data-policy-motion]")).toHaveCount(0);
- await expect(scene).toContainText("L1 REPLAY: inactive");
+ await expect(scene).toHaveAttribute("data-replay-state","inactive");
 });
 
 test("playback availability is explicit and cannot substitute historical evidence",async({page})=>{
@@ -131,12 +133,12 @@ test("playback availability is explicit and cannot substitute historical evidenc
  await page.route("**/api/overview",route=>route.fulfill({json:{mode:"SNAPSHOT",data}}));
  await page.goto("/");
  const scene=page.getByRole("region",{name:"The cognitive organism"});
- const playback=scene.getByRole("region",{name:"Evidence playback"});
- await expect(playback.locator('[data-playback="replay"]')).toHaveAttribute("data-state","inactive");
- await expect(playback.locator('[data-playback="current"]')).toHaveAttribute("data-state","inactive");
- await expect(playback.getByRole("button")).toHaveCount(0);
+ await expect(scene.getByRole("link",{name:"Evidence and playback methodology"})).toHaveAttribute("href","/docs#playback");
+ await expect(scene).toHaveAttribute("data-replay-state","inactive");
+ await expect(scene).toHaveAttribute("data-current-motion-state","inactive");
+ await expect(scene.getByRole("region",{name:"Evidence playback"})).toHaveCount(0);
  await expect(scene.locator("[data-policy-motion]")).toHaveCount(0);
- await expect(scene).toContainText("No qualified current-batch trust source");
+ await expect(scene.locator("[data-evidence-layer=replay] > *, [data-evidence-layer=current] > *")).toHaveCount(0);
 });
 
 test("chapter reveal is finite, visible without motion and never repeats",async({page})=>{

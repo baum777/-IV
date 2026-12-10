@@ -17,11 +17,12 @@ export function LandingAgentCard({identity,reading,now,glyph,accent=identity.col
  const current=reading?.mode==="CONNECTED"&&freshAt(row?.lastObservedAt,now);
  const cognition=row?.state?(current?row.state:"Last published · "+row.state):"Unavailable";
  const portfolio=row?.paper?(current?"Paper record published":"Historical paper record"):"Unavailable";
+ const activity=(data?.events??[]).filter(e=>e.agent===identity.id&&(e.evidence==="VERIFIED"||e.evidence==="OBSERVED")).sort((a,b)=>Date.parse(b.at)-Date.parse(a.at)).slice(0,5);
  const rows=[["Cognition",cognition],["Knowledge","Private by default"],["Portfolio",portfolio]];
  const paint=useCallback((y:number)=>{
   position.current=y;const p=panel.current,s=shade.current;
   if(p)p.style.transform=reduce()||!mobile()?"":`translateY(${y}px)`;
-  if(s)s.style.opacity=String(.55*(1-Math.min(1,y/Math.max(1,p?.offsetHeight??1))));
+  if(s)s.style.opacity=String((mobile()?.55:.5)*(1-Math.min(1,y/Math.max(1,p?.offsetHeight??1))));
  },[]);
  const stop=useCallback(()=>{
   const p=panel.current;
@@ -108,6 +109,8 @@ export function LandingAgentCard({identity,reading,now,glyph,accent=identity.col
       <div className="iv-pair"><dt>Qualification</dt><dd>{row?.qualification??"Unavailable"}</dd></div>
       <div className="iv-pair"><dt>Last published observation (UTC)</dt><dd>{row?.lastObservedAt??"Unavailable"}</dd></div></dl></div>
      <div className="iv-reference-panel-group"><h3>Current focus</h3><p>No current focus published</p></div>
+     <div className="iv-reference-panel-group"><h3>Recent activity</h3>{activity.length?<ul className="iv-reference-activity">{activity.map(e=><li key={e.id}><span>{e.stage} · {e.evidence} · {e.scope}</span><time dateTime={e.at}>{e.at}</time></li>)}</ul>:<p>No recent activity published</p>}</div>
+     <div className="iv-reference-panel-group"><h3>Published counters</h3><dl className="iv-reference-stats">{[["Predictions",row?.predictions],["Outcomes",row?.outcomes],["Reflections",row?.reflections]].map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value??"—"}</dd></div>)}</dl></div>
      <p className="iv-note">Model, provider and wallet are resources, not identity. Logical account names do not establish deployed custody.</p>
     </div><footer className="iv-reference-panel-footer"><Link href="/agents" className="iv-button primary" onClick={()=>finish()}>View identities →</Link><Link href="/observatory" className="iv-button" onClick={()=>finish()}>View evidence →</Link></footer>
    </section>

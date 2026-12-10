@@ -22,7 +22,7 @@ export function LandingAgentCard({identity,reading,now,glyph,accent=identity.col
  const paint=useCallback((y:number)=>{
   position.current=y;const p=panel.current,s=shade.current;
   if(p)p.style.transform=reduce()||!mobile()?"":`translateY(${y}px)`;
-  if(s)s.style.opacity=String((mobile()?.55:.5)*(1-Math.min(1,y/Math.max(1,p?.offsetHeight??1))));
+  if(s)s.style.opacity=String((mobile() ? .55 : .5)*(1-Math.min(1,y/Math.max(1,p?.offsetHeight??1))));
  },[]);
  const stop=useCallback(()=>{
   const p=panel.current;
@@ -87,7 +87,7 @@ export function LandingAgentCard({identity,reading,now,glyph,accent=identity.col
   return()=>{node.removeEventListener("touchstart",start);node.removeEventListener("touchmove",moving);node.removeEventListener("touchend",ending);node.removeEventListener("touchcancel",ending);};
  },[begin,move,end]);
  useEffect(()=>{const media=window.matchMedia("(prefers-reduced-motion: reduce)");const change=()=>{if(media.matches){stop();paint(0);}};media.addEventListener("change",change);return()=>media.removeEventListener("change",change);},[stop,paint]);
- const open=(e:MouseEvent<HTMLAnchorElement>)=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!dialog.current?.showModal)return;e.preventDefault();paint(0);dialog.current.showModal();setOpened(true);const p=panel.current,s=shade.current;if(p&&s&&!reduce()&&typeof p.animate==="function"){const axis=mobile()?"Y":"X";const a=p.animate([{transform:`translate${axis}(100%)`},{transform:`translate${axis}(0)`}],{duration:mobile()?380:320,easing:"cubic-bezier(.16,1,.3,1)"});const b=s.animate([{opacity:0},{opacity:mobile()?.55:.5}],{duration:280,easing:"cubic-bezier(.16,1,.3,1)"});animation.current=[a,b];a.finished.then(()=>{if(animation.current[0]===a){animation.current=[];paint(0);}},()=>{});}};
+ const open=(e:MouseEvent<HTMLAnchorElement>)=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!dialog.current?.showModal)return;e.preventDefault();paint(0);dialog.current.showModal();setOpened(true);const p=panel.current,s=shade.current;if(p&&s&&!reduce()&&typeof p.animate==="function"){const axis=mobile()?"Y":"X";const a=p.animate([{transform:`translate${axis}(100%)`},{transform:`translate${axis}(0)`}],{duration:mobile()?380:320,easing:"cubic-bezier(.16,1,.3,1)"});const b=s.animate([{opacity:0},{opacity:mobile() ? .55 : .5}],{duration:280,easing:"cubic-bezier(.16,1,.3,1)"});animation.current=[a,b];a.finished.then(()=>{if(animation.current[0]===a){animation.current=[];paint(0);}},()=>{});}};
  return <article className="iv-landing-agent" style={{"--iv-agent-accent":accent} as CSSProperties}>
   <Link href="/agents" ref={trigger} className="iv-reference-card-link" aria-label={`Explore ${identity.name}`} aria-haspopup="dialog" aria-expanded={opened} onClick={open}>
    <div className="iv-reference-card-head"><span className="iv-reference-glyph">{glyph}</span><span className="iv-reference-status"><i aria-hidden="true"/>{!reading?"Checking":cognition}</span></div>
@@ -110,7 +110,7 @@ export function LandingAgentCard({identity,reading,now,glyph,accent=identity.col
       <div className="iv-pair"><dt>Last published observation (UTC)</dt><dd>{row?.lastObservedAt??"Unavailable"}</dd></div></dl></div>
      <div className="iv-reference-panel-group"><h3>Current focus</h3><p>No current focus published</p></div>
      <div className="iv-reference-panel-group"><h3>Recent activity</h3>{activity.length?<ul className="iv-reference-activity">{activity.map(e=><li key={e.id}><span>{e.stage} · {e.evidence} · {e.scope}</span><time dateTime={e.at}>{e.at}</time></li>)}</ul>:<p>No recent activity published</p>}</div>
-     <div className="iv-reference-panel-group"><h3>Published counters</h3><dl className="iv-reference-stats">{[["Predictions",row?.predictions],["Outcomes",row?.outcomes],["Reflections",row?.reflections]].map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value??"—"}</dd></div>)}</dl></div>
+     <div className="iv-reference-panel-group"><h3>Published counters</h3><dl className="iv-reference-stats">{([["Predictions",row?.predictions],["Outcomes",row?.outcomes],["Reflections",row?.reflections]] as const).map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value??"—"}</dd></div>)}</dl></div>
      <p className="iv-note">Model, provider and wallet are resources, not identity. Logical account names do not establish deployed custody.</p>
     </div><footer className="iv-reference-panel-footer"><Link href="/agents" className="iv-button primary" onClick={()=>finish()}>View identities →</Link><Link href="/observatory" className="iv-button" onClick={()=>finish()}>View evidence →</Link></footer>
    </section>

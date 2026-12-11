@@ -5,6 +5,8 @@ import {usePublicData} from "./public-data";
 import {SustainabilityChain} from "./ecosystem";
 import {CAPABILITY_CLASS_ORDER,CAPABILITY_CLASS_LABEL,CAPABILITY_CLASS_DEFINITION,EVOLUTION_HORIZONS,VENUES} from "@/lib/ecosystem";
 import {CognitiveOrganism} from "./cognitive-organism";
+import {IdentityGlyph} from "./anatomy-diagram";
+import {identityVisuals as visuals} from "./anatomy-model";
 import {EconomicMetabolism} from "./economic-metabolism";
 import {LandingAgentCard} from "./landing-agent-card";
 import {useEffect,useRef,useState,type ReactNode} from "react";
@@ -13,13 +15,7 @@ import {projectionLabel,projectionReason,evidenceTime} from "./landing-presentat
 function Section({id,n,title,children}:{id:string;n:string;title:string;children:ReactNode}){
  return <section id={id} className="iv-narrative-section" aria-labelledby={id+"-title"}><div className="iv-kicker">{n}</div><h2 id={id+"-title"} data-iv-architecture-reveal="">{title}</h2>{children}</section>;
 }
-const line={fill:"none",stroke:"currentColor",strokeWidth:1.05,vectorEffect:"non-scaling-stroke" as const};
-const visuals={M01:{variant:0,accent:"#E0823A",form:"Layered triangular geometry"},M02:{variant:1,accent:"#3FC1C9",form:"Flowing wave geometry"},M03:{variant:2,accent:"#9FB4FF",form:"Orbital ellipse geometry"},M04:{variant:3,accent:"#8C9A4A",form:"Nested square geometry"}} as const;
-function Geometry({variant}:{variant:number}){
- return <svg viewBox="0 0 100 100" aria-hidden="true">
- {variant===0?Array.from({length:9},(_,i)=><path key={i} {...line} d={`M ${50-4.8*i} ${78-1.6*i} L 50 ${12+4.4*i} L ${50+4.8*i} ${78-1.6*i} Z`}/>):variant===1?Array.from({length:10},(_,i)=><path key={i} {...line} d={`M 13 ${24+i*5.8} C 34 ${8+i*5.8}, 66 ${40+i*5.8}, 87 ${24+i*5.8}`}/>):variant===2?Array.from({length:10},(_,i)=><ellipse key={i} {...line} cx="50" cy="50" rx="38" ry={9+i*2.7} transform={`rotate(${i*18} 50 50)`}/>):Array.from({length:9},(_,i)=><rect key={i} {...line} x={15+i*3.8} y={15+i*3.8} width={70-i*7.6} height={70-i*7.6} transform={`rotate(${i*5.5} 50 50)`}/>)}
- </svg>;
-}
+function Geometry({variant}:{variant:number}){return <svg viewBox="0 0 100 100" aria-hidden="true"><IdentityGlyph variant={variant}/></svg>;}
 function Sigil(){
  return <svg viewBox="0 0 420 420" aria-hidden="true"><defs><linearGradient id="iv-reference-metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="#f4f4f4"/><stop offset="48%" stopColor="#85878a"/><stop offset="100%" stopColor="#323438"/></linearGradient></defs>
  <circle cx="210" cy="210" r="177" fill="none" stroke="#27282b"/><circle cx="210" cy="210" r="154" fill="none" stroke="#222326" strokeDasharray="2 8"/>
@@ -104,9 +100,10 @@ export function NarrativeLanding(){
  <div className="iv-narrative-minds">{identities.map(a=><LandingAgentCard key={a.id} identity={a} reading={r} now={now} accent={visuals[a.id].accent} visualForm={visuals[a.id].form} glyph={<Geometry variant={visuals[a.id].variant}/>}/>)}</div></div>
  <div className="iv-reference-index">04 IDENTITIES / INDEPENDENT COGNITION</div>
  </section>
-	<Section id="organism" n="03 / THE COGNITIVE ORGANISM" title="Defined architecture, not proof of operational activity.">
-	<CognitiveOrganism reading={r} now={now} walkthrough={walkthrough} onExplain={explainWalkthrough} motionAllowed={motionAllowed} />
-	</Section>
+ <section id="organism" className="iv-narrative-section iv-anatomy-section" aria-labelledby="organism-title">
+  <span id="engine" className="iv-anatomy-anchor" aria-hidden="true"/>
+  <CognitiveOrganism reading={r} now={now} walkthrough={walkthrough} onExplain={explainWalkthrough} motionAllowed={motionAllowed}/>
+ </section>
 	<Section id="flywheel" n="04 / ECONOMIC METABOLISM · TARGET POLICY" title="A conditional economic flywheel.">
 	<p>Two separate flows: settled creator revenue may fund operations; only qualified realized external net profit may enter the sustainability mechanism.</p>
 	<EconomicMetabolism walkthrough={walkthrough} onExplain={explainWalkthrough} motionAllowed={motionAllowed} />

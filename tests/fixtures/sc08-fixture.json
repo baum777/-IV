@@ -1,6 +1,6 @@
 {
   "version": "tatd.public-observatory.v2",
-  "publishedAt": "2026-12-11T10:00:00.000Z",
+  "publishedAt": "1970-01-01T00:20:01.000Z",
   "sourceRevision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "agents": [],
   "scanner": {
@@ -21,8 +21,8 @@
         "captures": 1,
         "events": 1,
         "assets": 1,
-        "marketAt": "2026-12-11T09:58:09.000Z",
-        "observedAt": "2026-12-11T09:59:59.000Z",
+        "marketAt": "1970-01-01T00:18:10.000Z",
+        "observedAt": "1970-01-01T00:19:50.000Z",
         "ageSeconds": 111,
         "truncated": false
       },
@@ -39,17 +39,8 @@
       }
     ],
     "opportunities": null,
-    "monitoring": {
-      "required": 1,
-      "quarantined": 0,
-      "unavailable": 1
-    },
-    "outcomes": {
-      "state": "UNAVAILABLE",
-      "horizons": [],
-      "truncated": false,
-      "executableReturnsAvailable": false
-    },
+    "monitoring": null,
+    "outcomes": null,
     "reports": []
   }
 }

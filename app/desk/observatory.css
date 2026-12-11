@@ -1,7 +1,7 @@
 .obs {
   --obs-line: var(--border);
   --obs-muted: var(--text-muted);
-  --obs-gold: var(--brand-gold-light);
+  --obs-gold: var(--brand-gold-text);
   --obs-bg: var(--surface);
   padding: clamp(12px, 2.7vw, 36px);
   color: var(--text-primary);

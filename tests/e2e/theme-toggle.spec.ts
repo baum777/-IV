@@ -19,15 +19,19 @@ test("light is the unconditional default and the anatomy diagram inherits the th
  await expect(anatomy).toHaveCSS("background-color","rgb(244, 243, 239)");
  await expect(economy).toHaveCSS("background-color","rgb(244, 243, 239)");
  expect(await economy.innerText()).toBe(policy);
- // Brand/hero surface is preserved; the anatomy diagram inherits the global theme.
+ // The landing and anatomy inherit the global theme on the current document.
  expect(await page.locator("#identity").evaluate(e=>getComputedStyle(e).backgroundColor)).toBe(heroBackground);
- await expect(page.locator(".iv-anatomy-visual")).toHaveAttribute("data-diagram-theme","light");
+ await expect(page.locator(".iv-anatomy-visual")).toHaveCSS("background-color","rgb(244, 243, 239)");
+ await dark.click();
+ await expect(page.locator(".iv-anatomy-visual")).toHaveCSS("background-color","rgb(9, 9, 9)");
+ await light.click();
+ await expect(page.locator(".iv-anatomy-visual")).toHaveCSS("background-color","rgb(244, 243, 239)");
  await page.reload();await expect(light).toHaveAttribute("aria-pressed","true");
  await page.goto("/docs");await expect(light).toHaveAttribute("aria-pressed","true");
  await dark.click();await expect(page.locator("html")).toHaveAttribute("data-theme","dark");
  await page.goto("/");await expect(anatomy).toHaveCSS("background-color","rgb(9, 11, 15)");
  await expect(economy).toHaveCSS("background-color","rgb(9, 11, 15)");
- await expect(page.locator(".iv-anatomy-visual")).toHaveAttribute("data-diagram-theme","dark");
+ await expect(page.locator(".iv-anatomy-visual")).toHaveCSS("background-color","rgb(9, 9, 9)");
  // The toggle is available on the operational routes too.
  await page.goto("/observatory");await expect(page.locator(".iv-header").getByRole("button",{name:"Dark mode",exact:true})).toHaveAttribute("aria-pressed","true");
  await page.goto("/economy");await expect(page.locator(".iv-header").getByRole("button",{name:"Dark mode",exact:true})).toHaveAttribute("aria-pressed","true");

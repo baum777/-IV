@@ -14,9 +14,3 @@ export const views=[
  {id:"economy",name:"Economy",caption:"04 / CONDITIONAL RESOURCES",description:"Qualified resources support the system. Paper outcomes never fund it.",organs:["economy","cognition","authority"],edges:["resources","external"],defaultOrgan:"economy"},
  {id:"evidence",name:"Evidence",caption:"05 / SOURCE-BOUND OBSERVATION",description:"Published evidence is distinct from the architecture.",organs:[],edges:[],defaultOrgan:"cognition"}
 ] as const;
-export const identityVisuals={
- M01:{variant:0,accent:"#E0823A",ink:"#B3561C",form:"Layered triangular geometry"},
- M02:{variant:1,accent:"#3FC1C9",ink:"#1E7F86",form:"Flowing wave geometry"},
- M03:{variant:2,accent:"#9FB4FF",ink:"#4C5FD6",form:"Orbital ellipse geometry"},
- M04:{variant:3,accent:"#8C9A4A",ink:"#5F6B2A",form:"Nested square geometry"}
-} as const;

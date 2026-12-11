@@ -9,6 +9,7 @@ import { identities, lifecycleDisplay, freshAt, type PublicReading } from "@/lib
 import styles from "./living-economy.module.css";
 import { VISUAL_DOMAINS, resolveVisualDomains } from "@/lib/living-economy-evidence.mjs";
 import {organs,views,type Organ} from "./anatomy-model";
+import {IdentityReference} from "./identity-topology";
 import {AnatomyDiagram} from "./anatomy-diagram";
 import "./anatomy.css";
 
@@ -32,9 +33,6 @@ export function CognitiveOrganism({ reading, now, replay = null, currentBatch = 
   const [stage, setStage] = useState("ALL");
   const [organ,setOrgan]=useState<Organ>("cognition");
   const [zoom,setZoom]=useState(false);
-  // IV-WEB-003 P02: the anatomy diagram inherits the global theme instead of
-  // carrying its own forced dark palette.
-  const diagramTheme=typeof document!=="undefined"?(document.documentElement.dataset.theme==="light"?"light":"dark"):"dark";
   const [sequence,setSequence]=useState(0);
   const changeView = (next: typeof views[number]["id"]) => { setView(next); setOrgan(views.find(v=>v.id===next)!.defaultOrgan); onExplain(null); };
   const selected = views.find((v) => v.id === view)!;
@@ -57,18 +55,19 @@ export function CognitiveOrganism({ reading, now, replay = null, currentBatch = 
     setEventSelection(row ? { id: row.id, fingerprint: fingerprint(row) } : null);
   };
   return <section className="iv-anatomy iv-reading-surface" aria-label="The cognitive organism" data-replay-state={qualifiedReplay?"available":"inactive"} data-current-motion-state={qualifiedCurrent?"gated":"inactive"}>
- <div className="iv-anatomy-intro"><div><p className="iv-anatomy-kicker">03 / THE COGNITIVE ORGANISM</p><h2 id="organism-title" data-iv-architecture-reveal="">Four minds.<br/><span>One interconnected system.</span></h2></div><div className="iv-anatomy-copy"><p>THE FOURTH is designed as a sovereign cognitive organism. Four persistent identities interpret shared market evidence independently, make their own decisions and evolve their strategies, models and tools within delegated authority.</p><p>Individual PAPER experiments and separately authorized REAL activity are intended to run in parallel. An independent meta-intelligence challenges hypotheses and abstracts shared knowledge without veto or command authority. Agents may evolve their use of resources and governance through evidence. Financial markets are the first application domain.</p><p className="iv-anatomy-qualification">Constitution v2 target architecture, not proof of autonomous operation. No model-weight training, validated trading edge or guaranteed performance improvement is implied.</p></div></div>
+ <div className="iv-anatomy-intro"><div><p className="iv-anatomy-kicker">03 / THE COGNITIVE ORGANISM</p><h2 id="organism-title" data-iv-architecture-reveal="">Four minds.<br/><span>One interconnected system.</span></h2></div><div className="iv-anatomy-copy"><p>THE FOURTH is designed as a sovereign cognitive organism. Four persistent identities interpret shared market evidence independently, make their own decisions and evolve their strategies, models and tools within delegated authority.</p><p>Individual PAPER experiments and separately authorized REAL activity are intended to run in parallel. An independent meta-intelligence challenges hypotheses and abstracts shared knowledge without veto or command authority. Agents may evolve their use of resources and governance through evidence. Financial markets are the first application domain.</p><p className="iv-anatomy-qualification">Constitution v3.1 target architecture, not proof of autonomous operation. No model-weight training, validated trading edge or guaranteed performance improvement is implied.</p></div></div>
+ <IdentityReference identity="D03">Scientific SHADOW provides independent critique. The Treasury lane requires its own qualification and grant.</IdentityReference>
  <div className="iv-anatomy-how"><div><p className="iv-anatomy-kicker">READ THE STRUCTURE</p><h3>How the system works</h3></div>{[["Information","Perception → Cognition"],["Independent action","Decision → Admission → PAPER / REAL"],["Learning feedback","Outcomes → Learning → Cognition"],["Resource path","Qualified inflows → Economy → System"]].map(([label,value],i)=><div key={label}><p className="iv-anatomy-kicker">0{i+1} / {label}</p><p>{value}</p></div>)}</div>
  <div className="iv-anatomy-explorer">
- <div className="iv-anatomy-top"><p className="iv-anatomy-kicker">IV / ORGANISM EXPLORER</p><span className="iv-anatomy-model">CONSTITUTION V2 / TARGET</span></div>
+ <div className="iv-anatomy-top"><p className="iv-anatomy-kicker">IV / ORGANISM EXPLORER</p><span className="iv-anatomy-model">CONSTITUTION V3.1 / TARGET</span></div>
  <nav className="iv-anatomy-tabs" aria-label="System explorer">{views.map(v=><button type="button" key={v.id} aria-pressed={view===v.id} onClick={()=>changeView(v.id)}>{v.name}</button>)}</nav>
  <div className="iv-anatomy-view-intro"><div><p className="iv-anatomy-kicker">{selected.caption}</p><h3>{selected.description}</h3></div>{view!=="evidence"&&<button type="button" className="iv-anatomy-trace" onClick={()=>trace("trace")}><span aria-hidden="true">▷ </span>Trace relationships</button>}</div>
  <details className="iv-anatomy-walkthrough"><summary>Architecture walkthrough</summary><div role="group" aria-label="Explain policy relationships">{([["genesis","Genesis geometry"],["cognition","Governed action"],["learning","Learning cycle"]] as const).map(([kind,label])=><button type="button" key={kind} aria-pressed={walkthrough?.kind===kind} onClick={()=>trace(kind)}>{label}</button>)}</div></details>
  <p className="iv-anatomy-feedback" role="status">{message}</p>
  <div className="iv-anatomy-workspace">
-  <figure className="iv-anatomy-visual" data-diagram-theme={diagramTheme} suppressHydrationWarning>
+  <figure className="iv-anatomy-visual">
   <div className="iv-anatomy-visual-head"><p className="iv-anatomy-kicker">SYSTEM ANATOMY / FIG. 03</p><div><button type="button" className="iv-anatomy-zoom" aria-pressed={zoom} onClick={()=>setZoom(!zoom)}>{zoom?"Fit diagram":"Zoom diagram"}</button></div></div>
-  <div className={"iv-anatomy-scroll"+(zoom?" is-zoomed":"")} tabIndex={zoom?0:undefined} aria-label={zoom?"Scrollable enlarged diagram":undefined}><AnatomyDiagram active={selected.organs} activeEdges={selected.edges} selected={organ} onSelect={selectOrgan} paper={diagramTheme==="light"} motion={motion} sequence={sequence} evidenceLayer={evidenceLayer} currentLayer={currentLayer}/></div>
+  <div className={"iv-anatomy-scroll"+(zoom?" is-zoomed":"")} tabIndex={zoom?0:undefined} role={zoom?"region":undefined} aria-label={zoom?"Scrollable enlarged diagram":undefined}><AnatomyDiagram active={selected.organs} activeEdges={selected.edges} selected={organ} onSelect={selectOrgan} motion={motion} sequence={sequence} evidenceLayer={evidenceLayer} currentLayer={currentLayer}/></div>
  <figcaption className="iv-anatomy-legend"><span><i/>Defined relationship</span><span><i className="conditional"/>Conditional relationship</span></figcaption><p className="iv-anatomy-diagram-note">Conceptual architecture. Meta-intelligence is optional advisory, not an admission gate. PAPER and REAL require separate authorization. No live activity is simulated.</p>
  {qualifiedReplay&&replay&&<div className="iv-anatomy-replay"><EvidenceReplayControls key={replay.sha256} recording={replay} layerRef={evidenceLayer}/></div>}
  </figure>

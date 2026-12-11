@@ -11,9 +11,10 @@
   --border-strong: #39404b;
   --text-primary: #eeeae2;
   --text-secondary: #a0a7b1;
-  --text-muted: #747c89;
+  --text-muted: #9099a6;
   --brand-gold: #c4a36e;
   --brand-gold-light: #e4c994;
+  --brand-gold-text: #e4c994;
   --agent-m01: #508fcf;
   --agent-m02: #a78bfa;
   --agent-m03: #36b5a0;
@@ -28,7 +29,7 @@
   --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
 }
 
-[data-theme="light"] {
+:root:not([data-theme="dark"]) {
   --background: #f4f3ef;
   --surface: #f7f5f0;
   --surface-raised: #efeae1;
@@ -37,9 +38,10 @@
   --border-strong: #b9b6ae;
   --text-primary: #090909;
   --text-secondary: #3a3a3a;
-  --text-muted: #6c6c6c;
+  --text-muted: #605d56;
   --brand-gold: #9a7d48;
   --brand-gold-light: #a87d40;
+  --brand-gold-text: #735621;
   --positive: #2e6b3f;
   --negative: #b34040;
   --warning: #8a5a10;

@@ -44,25 +44,25 @@ export function EconomicMetabolism({ walkthrough, onExplain, motionAllowed }: { 
         {motionAllowed && walkthrough?.animate && walkthrough.kind === "creator" && <span key="focus" aria-hidden="true" data-policy-motion="" className={styles.laneTrace} />}
         <span className="iv-kicker">STREAM A · POLICY</span>
         <h3 id="em-creator">Eligible creator revenue</h3>
-        <p>Only eligible settled creator revenue. The 80% operating share retains its baseline allocation across trading capital, intelligence and infrastructure. The constitutional target removes the mandatory agent-level 70/30 base/variable rule. Agents manage their available own resources; the regular agent revenue formula remains subject to adopted policy.</p>
+        <p>The 80% operating share covers agent revenue, intelligence and infrastructure. Constitution v3.1 gives each of the four agents 25% of qualified available unallocated net W01 revenue after applicable authorized obligations. Entitlement, transfer authorization and settled balances are separate.</p>
         <PolicyBar items={creatorPolicy} />
         <Rows items={creatorPolicy.filter((a) => a.wallet === "W00")} />
         <div className={styles.pool}><strong>{total(operating)}% · Operating pool</strong><Rows items={operating} /></div>
-        <p className={styles.feedback}>Conditional feedback: Trading capital → execution capital; Intelligence → cognition; Operations → infrastructure and perception.</p>
+        <p className={styles.feedback}>Conditional feedback: Agent revenue → individually governed resources; Intelligence → cognition; Operations → infrastructure and perception.</p>
         <p>Total allocation: {total(creatorPolicy)}%.</p>
       </section>
       <section aria-labelledby="em-profit" data-policy-focus={focus("profit") ? "true" : undefined}>
         {motionAllowed && walkthrough?.animate && walkthrough.kind === "profit" && <span key="focus" aria-hidden="true" data-policy-motion="" className={styles.laneTrace} />}
         <span className="iv-kicker">STREAM B · POLICY</span>
         <h3 id="em-profit">Qualified external net profit</h3>
-        <p className={styles.gate}>Target qualification: settled external realized net profit in the defined accounting window, including realized losses and attributable fees, funding and gas. Protect actual obligations, pending settlements, margin and authorized reservations without double counting. No historical high-water-mark gate, mandatory prior-loss catch-up or fixed reserve horizon in the target.</p>
+        <p className={styles.gate}>Target qualification: settled external realized net profit in a daily 24-hour UTC accounting window, including realized losses and attributable fees, funding and gas. Protect actual obligations, pending settlements, margin and authorized reservations without double counting. No historical high-water-mark gate, mandatory prior-loss catch-up or fixed reserve horizon in the target.</p>
         <PolicyBar items={profitPolicy} />
         <Rows items={retained} />
         <div className={styles.pool}><strong>{total(treasuryLpBurn)}% · Treasury, liquidity and burn</strong><Rows items={treasuryLpBurn} /></div>
         <div className={styles.pool}><strong>{total(loyalty)}% · Holder loyalty (distinct liability)</strong><Rows items={loyalty} /></div>
         <p>Total allocation: {total(profitPolicy)}%. Paper PnL, principal, unrealized gains, external financing and own-token appreciation never qualify. Holder loyalty is funded from qualified available realized net profit and is a liability, not a guaranteed return.</p>
       </section>
-      <p className={styles.note}>All percentages refer to the respective source total. The 10% treasury bucket is not a mandatory reserve-duration target. Liquidity and burn budgets remain separate. Baseline parameters may change only through valid delegated governance or owner authority. Neither lane asserts current receipts, allocations or transfers.</p>
+      <p className={styles.note}>All percentages refer to the respective source total. Treasury evaluates every three hours, and Loyalty has a separate 96-hour epoch. Evaluation, execution authority, funding and settlement are distinct states. Baseline parameters may change only through valid delegated governance or owner authority. Neither lane asserts current receipts, allocations or transfers.</p>
       <p className={styles.note}><Link href="/docs#playback">Evidence and playback methodology →</Link></p>
     </section>
   );

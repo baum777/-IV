@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-const ROUTES = ["/", "/docs", "/economy", "/research", "/impressum", "/privacy"];
+const ROUTES = ["/", "/docs", "/economy", "/research", "/impressum", "/privacy", "/system"];
 
 test.describe("accessibility (axe) — IV-LP-012 §17", () => {
   for (const route of ROUTES) {

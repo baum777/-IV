@@ -162,7 +162,7 @@ export function SectionHeading({
     <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-4">
       <div className="max-w-2xl">
         {eyebrow ? (
-          <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.2em] text-brand-gold">{eyebrow}</p>
+          <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.2em] text-[var(--brand-gold-text)]">{eyebrow}</p>
         ) : null}
         <h1 className="font-display text-2xl font-medium tracking-tight text-text-primary md:text-3xl">{title}</h1>
         {description ? <p className="mt-2 text-sm leading-relaxed text-text-secondary">{description}</p> : null}

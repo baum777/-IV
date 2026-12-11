@@ -2,7 +2,7 @@ import {test,expect} from "@playwright/test";
 import {readFileSync} from "node:fs";
 
 const sceneOf=(page:import("@playwright/test").Page)=>page.getByRole("region",{name:"The cognitive organism"});
-const chapters=["System","Cognition","Learning","Economy","Evidence"];
+const chapters=["System","Cognition","Learning","Economy","Evidence"] as const;
 test("all five explorer views and five walkthroughs are keyboard-operable",async({page})=>{
  await page.route("**/api/overview",route=>route.fulfill({status:503,body:"Unavailable"}));
  await page.emulateMedia({reducedMotion:"reduce"});await page.goto("/");

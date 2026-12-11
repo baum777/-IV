@@ -297,3 +297,32 @@ html[data-reading-page="true"][data-theme="light"] .iv-wallets {
     color: #e5e5e5;
   }
 }
+
+
+/* IV-LP-012: persistent theme control in the actual sticky header. */
+.iv-header .iv-header-controls{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex:none}
+.iv-header .iv-theme-toggle{display:inline-flex;align-items:stretch;gap:2px;border:1px solid #676767;padding:2px;border-radius:4px;background:#101113;color:#bcbcbc;flex:none}
+.iv-header .iv-theme-option{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;padding:0 10px;font:12px var(--font-mono);border:1px solid transparent;border-radius:2px;background:transparent;color:inherit;cursor:pointer;white-space:nowrap}
+.iv-header .iv-theme-option[aria-pressed=true]{background:#f4f3ef;color:#090909;border-color:#f4f3ef}
+.iv-header .iv-theme-option[aria-pressed=true] svg,.iv-header .iv-theme-option[aria-pressed=true] span{color:#090909}
+.iv-header .iv-theme-option:hover:not([aria-pressed=true]){border-color:#aaa;color:#f4f4f4}
+.iv-header .iv-theme-option:disabled{cursor:default}
+.iv-header .iv-theme-option:focus-visible{outline:2px solid #f4f4f4;outline-offset:2px}
+@media(max-width:1180px){
+ .iv-header .iv-logo small{display:none}
+ .iv-header .iv-theme-label{display:none}
+ .iv-header .iv-theme-option{padding:0}
+ .iv-header .iv-header-inner{gap:12px}
+ .iv-header .iv-desktop-nav{gap:clamp(10px,1.3vw,16px)}
+}
+@media(max-width:768px){
+ .iv-header.iv-reference-header .iv-header-inner,.iv-header .iv-header-inner{padding:8px 12px;gap:8px}
+ .iv-header .iv-logo{gap:6px;letter-spacing:.07em;font-size:12px}
+ .iv-header .iv-header-controls{gap:6px}
+ .iv-header .iv-mobile-menu{padding:0 9px}
+}
+@media(max-width:360px){.iv-header .iv-reference-brand-mark{display:none}.iv-header .iv-logo{font-size:11px}}
+/* Keep selected ink readable even against legacy full-page reading overrides. */
+html[data-reading-page="true"] .iv-header .iv-theme-option[aria-pressed=true],
+html[data-reading-page="true"] .iv-header .iv-theme-option[aria-pressed=true] *{color:#090909}
+@media(forced-colors:active){.iv-header .iv-theme-option[aria-pressed=true]{border:2px solid Highlight;forced-color-adjust:auto}.iv-header .iv-theme-option:focus-visible{outline-color:Highlight}}

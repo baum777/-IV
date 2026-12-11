@@ -12,8 +12,10 @@ test("all five explorer views and five walkthroughs are keyboard-operable",async
   await button.focus();await page.keyboard.press("Enter");
   await expect(button).toHaveAttribute("aria-pressed","true");
   await expect(nav.locator('button[aria-pressed="true"]')).toHaveCount(1);
-  await expect(scene.getByRole("heading",{name:name==="Evidence"?"Public evidence inspector":name+" / architecture"})).toBeVisible();
+  const expected={System:"Cognition",Cognition:"Cognition",Learning:"Learning",Economy:"Economy",Evidence:"Public evidence inspector"}[name]!;
+  await expect(scene.getByRole("complementary",{name:"Context inspector"}).getByRole("heading",{name:expected,exact:true})).toBeVisible();
  }
+ await scene.getByText("Architecture walkthrough",{exact:true}).click();
  for(const name of ["Genesis geometry","Governed action","Learning cycle"]){
   const button=scene.getByRole("button",{name,exact:true});await button.focus();await page.keyboard.press("Space");
   await expect(button).toHaveAttribute("aria-pressed","true");await expect(scene.getByRole("status")).not.toBeEmpty();
@@ -64,6 +66,7 @@ test("scene settles at idle; measure finite policy animation frame intervals",as
   obs.disconnect();return {samples,added};
  });
  expect(idle.samples).toEqual([0,0,0,0,0]);expect(idle.added).toBe(0);
+ await scene.getByText("Architecture walkthrough",{exact:true}).click();
  const metrics=await scene.evaluate(async el=>{
   const button=Array.from(el.querySelectorAll("button")).find(b=>b.textContent==="Genesis geometry")!;
   const intervals:number[]=[];let last=0,start=0;

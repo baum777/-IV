@@ -7,6 +7,7 @@
 // Backend at 7b2a3996: 88 scanner, 1627 full, 164 subtests, 7 optional skips.
 import { expect, test, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 
 const unavailable = {
   schema:"tatd.montra.public-scanner.v1",classification:"ENDPOINT_OBSERVATION",
@@ -66,8 +67,7 @@ test("legacy and explicit unavailable projections do not invent counts",async({p
   await layout(page);await shot(page,"unavailable");
 });
 test("actual local Python cross-contract fixture reaches the browser",async({page})=>{
-  const file=process.env.SC08_FIXTURE;
-  if(!file)throw new Error("SC08_FIXTURE is required");
+  const file=process.env.SC08_FIXTURE ?? resolve(__dirname, "../fixtures/sc08-fixture.json");
   const data=JSON.parse(readFileSync(file,"utf8"));
   await open(page,{mode:"SNAPSHOT",data});
   await expect(page.locator(".iv-status")).toContainText("SNAPSHOT");

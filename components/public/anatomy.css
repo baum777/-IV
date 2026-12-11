@@ -38,8 +38,7 @@
 .iv-anatomy .iv-anatomy-feedback{font-size:12px;color:var(--read-muted);min-height:1.5em;margin:0 0 12px}
 .iv-anatomy-workspace{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(295px,1fr);gap:18px;align-items:start}
 .iv-anatomy-visual{--diagram-bg:#090909;--diagram-node:#151515;--diagram-line:#777;--diagram-text:#f4f4f4;--diagram-muted:#aaa;--diagram-grid:#222;background:var(--diagram-bg);color:var(--diagram-text);border:1px solid var(--diagram-line);padding:14px;margin:0;color-scheme:dark}
-.iv-anatomy-visual[data-diagram-theme=paper],
-.iv-anatomy-visual[data-diagram-theme=light]{--diagram-bg:#F4F3EF;--diagram-node:#FBFAF7;--diagram-line:#77736a;--diagram-text:#090909;--diagram-muted:#5C5E63;--diagram-grid:#D9D6CE;color-scheme:light}
+html:not([data-theme=dark]) .iv-anatomy-visual{--diagram-bg:#F4F3EF;--diagram-node:#FBFAF7;--diagram-line:#77736a;--diagram-text:#090909;--diagram-muted:#5C5E63;--diagram-grid:#D9D6CE;color-scheme:light}
 .iv-anatomy-visual .iv-anatomy-kicker,.iv-anatomy-visual .iv-anatomy-diagram-note{color:var(--diagram-muted)}
 .iv-anatomy-visual-head>div{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
 .iv-anatomy-visual button{border-color:var(--diagram-line);color:var(--diagram-text);font-size:11px}

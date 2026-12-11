@@ -1,11 +1,15 @@
 import {test,expect} from "@playwright/test";
 
-test("landing preserves canonical origin, six sections and identity dialog focus",async({page})=>{
+test("landing preserves canonical origin, existing sections, topology and identity dialog focus",async({page})=>{
  await page.goto("/");
  // D13: the canonical root is emitted without a trailing slash; Next normalizes it.
  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href","https://iv.uniterasystems.com");
  await expect(page.locator("html")).toHaveAttribute("lang","en");
- await expect(page.locator(".iv-narrative > section")).toHaveCount(5);
+ const sections = page.locator(".iv-narrative > section");
+ await expect(sections).toHaveCount(6);
+ expect(await sections.evaluateAll(nodes => nodes.map(node => node.id))).toEqual([
+   "cognition", "identity-topology", "organism", "flywheel", "expansion", "proof",
+ ]);
  const trigger=page.locator("article.iv-landing-agent").first().locator("a:has-text('View identity →')");
  await trigger.click();
  const dialog=page.getByRole("dialog",{name:"FIRE"});
@@ -65,7 +69,7 @@ test("reference visual system is responsive and reduced motion remains usable",a
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   await page.locator("article.iv-landing-agent").first().locator("a:has-text('View identity →')").click();
   await expect(page.getByRole("dialog",{name:"FIRE"})).toBeVisible();
-  await expect(page.getByText("No current focus published")).toBeVisible();
+  await expect(page.getByRole("dialog",{name:"FIRE"}).getByText("No current focus published")).toBeVisible();
   await page.keyboard.press("Escape");await expect(page.getByRole("dialog",{name:"FIRE"})).not.toBeVisible();
  }
 });
@@ -79,7 +83,7 @@ test("failed projection settles honestly across hero, domains and public evidenc
  await expect(page.locator("#proof .iv-proof-grid strong")).toHaveText(["UNAVAILABLE","UNAVAILABLE","UNAVAILABLE","UNAVAILABLE"]);
  await expect(page.locator("#organism [data-domain]")).toHaveCount(7);
  for(const chip of await page.locator("#organism [data-domain]").all())await expect(chip).not.toContainText("CHECKING");
- await expect(page.locator(".iv-reference-card-sub")).toHaveText(["Layered triangular geometry","Flowing wave geometry","Orbital ellipse geometry","Nested square geometry"]);
+ await expect(page.locator(".iv-reference-card-sub")).toHaveText(["Asymmetric angular network","Flowing curvilinear network","Open radial network","Closed crystalline lattice"]);
  await expect(page.locator("#expansion .iv-audit-disclosure").last()).not.toHaveAttribute("open","");
  await page.getByText("Venue scope and evidence boundaries",{exact:true}).click();
  await expect(page.locator(".iv-landing-venues")).toBeVisible();

@@ -1,0 +1,40 @@
+.iv-identity-art{display:block;width:52px;height:52px;flex:none;color:var(--identity-ink,var(--text-secondary))}
+/* Conceptual artwork is monochrome; operational identity accents remain separate. */
+.iv-identity-image-light{display:inline}
+.iv-identity-image-dark{display:none}
+html[data-theme=dark] .iv-identity-image-light{display:none}
+html[data-theme=dark] .iv-identity-image-dark{display:inline}
+.iv-identity-topology .iv-identity-art{width:clamp(44px,7vw,72px);height:auto;aspect-ratio:1}
+.iv-identity-topology,.iv-identity-reference{color:var(--text-primary);background:var(--surface);border:1px solid var(--border);padding:clamp(14px,3vw,32px)}
+.iv-identity-topology{scroll-margin-top:100px;display:grid;gap:20px}
+.iv-identity-topology header{max-width:70ch}
+.iv-identity-topology h2{font:600 clamp(25px,4vw,48px)/1.1 var(--font-display)}
+.iv-identity-topology h3{margin:0 0 8px;font:500 13px/1.3 var(--font-mono);text-transform:uppercase;letter-spacing:.08em}
+.iv-identity-topology p,.iv-identity-reference p{margin:8px 0;color:var(--text-secondary);line-height:1.55}
+.iv-identity-stages,.iv-identity-associated{display:grid;min-width:0}
+.iv-identity-associated{border-top:1px dashed var(--border-strong);padding-top:16px}
+.iv-identity-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:7px;align-items:start}
+.iv-identity-node{min-width:0;border:1px solid var(--border);background:var(--surface-raised)}
+.iv-identity-node[open]{border-color:var(--text-muted)}
+.iv-identity-node summary{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;min-height:110px;scroll-margin-block:100px 20px;padding:10px 6px;cursor:pointer;list-style:none}
+.iv-identity-node summary::-webkit-details-marker{display:none}
+.iv-identity-node summary::after{content:"＋";color:var(--text-secondary)}
+.iv-identity-node[open] summary::after{content:"−"}
+.iv-identity-name{font:600 14px/1.15 var(--font-display);overflow-wrap:anywhere}
+.iv-identity-archetype,.iv-identity-provenance{font:11px/1.4 var(--font-mono);overflow-wrap:anywhere;color:var(--text-secondary)}
+.iv-identity-detail{padding:10px 12px;border-top:1px solid var(--border);font-size:14px}
+.iv-identity-connector{text-align:center;padding:3px;color:var(--text-secondary);font:20px var(--font-mono)}
+.iv-reflection-lanes{display:grid;gap:10px;margin:12px 0}
+.iv-reflection-lanes dt{font-weight:600}
+.iv-reflection-lanes dd{margin:4px 0 0;color:var(--text-secondary)}
+.iv-identity-reference{display:flex;align-items:flex-start;gap:14px;margin:12px 0}
+.iv-identity-reference a{color:var(--text-primary);text-decoration:underline;text-underline-offset:3px}
+.iv-identity-node summary:focus-visible,.iv-identity-reference :focus-visible{outline:2px solid var(--text-primary);outline-offset:2px}
+.iv-identity-node,.iv-identity-ink{--identity-ink:var(--identity-ink-light,var(--text-secondary))}
+html[data-theme=dark] :is(.iv-identity-node,.iv-identity-ink){--identity-ink:var(--identity-ink-dark,var(--text-secondary))}
+.iv-identity-ink .iv-anatomy-disc{stroke:var(--identity-ink)}
+.iv-identity-ink .iv-identity-linework{color:var(--identity-ink)}
+.iv-agent-top .iv-identity-art{width:36px;height:36px;margin-inline-end:auto;margin-inline-start:8px}
+.iv-agent.iv-identity-ink{border-top-color:var(--identity-ink)}
+.iv-agent .iv-identity-agent-title{color:var(--identity-ink)}
+.iv-legend button.iv-identity-ink{color:var(--identity-ink)}

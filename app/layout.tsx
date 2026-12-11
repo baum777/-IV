@@ -8,6 +8,7 @@ import { ThemeController } from "@/components/public/theme-controller";
 import { ThemeInitializer } from "@/components/public/theme-initializer";
 import "./globals.css";
 import "./public-v2.css";
+import "@/components/public/identity-topology.css";
 
 const display = localFont({
   src: [{ path: "./fonts/space-grotesk-latin.woff2", weight: "400 600" }],
@@ -75,19 +76,16 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return <html lang="en" suppressHydrationWarning className={display.variable+" "+sans.variable+" "+mono.variable}>
+    <head>
+      {/* Apply the stored theme before any page content can paint. */}
+      <script id="iv-theme-init" dangerouslySetInnerHTML={{ __html: `(() => {
+        let theme = "light";
+        try { if (localStorage.getItem("iv-theme") === "dark") theme = "dark"; } catch {}
+        document.documentElement.dataset.theme = theme;
+      })();` }} />
+    </head>
     <body className="min-h-dvh antialiased">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-surface-raised focus:px-3 focus:py-2 focus:text-sm">Skip to content</a>
-      {/* IV-WEB-003 P01: early theme init runs before first paint. Light is the
-         unconditional first-visit default; the operating-system preference is
-         never used as the theme selector. An explicit stored selection wins. */}
-      <script
-        id="iv-theme-init"
-        suppressHydrationWarning
-        dangerouslySetInnerHTML={{
-          __html:
-            "(function(){try{var key=\"iv-theme\",root=document.documentElement,stored=localStorage.getItem(key);if(stored===\"light\"||stored===\"dark\")root.dataset.theme=stored;else root.dataset.theme=\"light\";}catch(){}})();",
-        }}
-      />
       <ThemeInitializer/>
       <PublicNavigation/>
       <ThemeController/>

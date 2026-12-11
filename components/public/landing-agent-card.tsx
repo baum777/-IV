@@ -1,8 +1,11 @@
 "use client";
 import Link from "next/link";
-import {useCallback,useEffect,useRef,useState,type PointerEvent,type MouseEvent,type ReactNode,type CSSProperties} from "react";
+import {useCallback,useEffect,useRef,useState,type PointerEvent,type MouseEvent} from "react";
 import {identities,freshAt,type PublicReading} from "@/lib/public-v2";
 
+import { IdentityArt } from "@/components/brand/identity-art";
+import { identityRegistry } from "@/lib/identity-registry";
+import { identityInk } from "./identity-topology";
 import {evidenceTime} from "./landing-presentation";
 
 type Identity = typeof identities[number];
@@ -10,7 +13,8 @@ type Gesture = {id:number;startX:number;startY:number;lastY:number;lastAt:number
 const reduce=()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const mobile=()=>window.matchMedia("(max-width:768px)").matches;
 
-export function LandingAgentCard({identity,reading,now,glyph,visualForm,accent=identity.color}:{identity:Identity;reading:PublicReading|null;now:number;glyph:ReactNode;visualForm:string;accent?:string}){
+export function LandingAgentCard({identity,reading,now}:{identity:Identity;reading:PublicReading|null;now:number}){
+ const visual=identityRegistry[identity.id];
  const dialog=useRef<HTMLDialogElement>(null),panel=useRef<HTMLElement>(null),shade=useRef<HTMLDivElement>(null),content=useRef<HTMLDivElement>(null),trigger=useRef<HTMLAnchorElement>(null);
  const animation=useRef<Animation[]>([]),gesture=useRef<Gesture|null>(null),position=useRef(0);
  const [opened,setOpened]=useState(false);
@@ -89,11 +93,11 @@ export function LandingAgentCard({identity,reading,now,glyph,visualForm,accent=i
   return()=>{node.removeEventListener("touchstart",start);node.removeEventListener("touchmove",moving);node.removeEventListener("touchend",ending);node.removeEventListener("touchcancel",ending);};
  },[begin,move,end]);
  useEffect(()=>{const media=window.matchMedia("(prefers-reduced-motion: reduce)");const change=()=>{if(media.matches){stop();paint(0);}};media.addEventListener("change",change);return()=>media.removeEventListener("change",change);},[stop,paint]);
- const open=(e:MouseEvent<HTMLAnchorElement>)=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!dialog.current?.showModal)return;e.preventDefault();paint(0);dialog.current.showModal();setOpened(true);const p=panel.current,s=shade.current;if(p&&s&&!reduce()&&typeof p.animate==="function"){const axis=mobile()?"Y":"X";const a=p.animate([{transform:`translate${axis}(100%)`},{transform:`translate${axis}(0)`}],{duration:mobile()?380:320,easing:"cubic-bezier(.16,1,.3,1)"});const b=s.animate([{opacity:0},{opacity:mobile() ? .55 : .5}],{duration:280,easing:"cubic-bezier(.16,1,.3,1)"});animation.current=[a,b];a.finished.then(()=>{if(animation.current[0]===a){animation.current=[];paint(0);}},()=>{});}};
- return <article className="iv-landing-agent" style={{"--iv-agent-accent":accent} as CSSProperties}>
+ const open=(e:MouseEvent<HTMLAnchorElement>)=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!dialog.current?.showModal)return;e.preventDefault();paint(0);dialog.current.showModal();setOpened(true);const p=panel.current,s=shade.current;if(p&&s&&!reduce()&&typeof p.animate==="function"){const axis=mobile()?"Y":"X";const a=p.animate([{transform:mobile()?"translateY(12px)":`translate${axis}(100%)`},{transform:`translate${axis}(0)`}],{duration:mobile()?380:320,easing:"cubic-bezier(.16,1,.3,1)"});const b=s.animate([{opacity:0},{opacity:mobile() ? .55 : .5}],{duration:280,easing:"cubic-bezier(.16,1,.3,1)"});animation.current=[a,b];a.finished.then(()=>{if(animation.current[0]===a){animation.current=[];paint(0);}},()=>{});}};
+ return <article className="iv-landing-agent iv-identity-ink" style={identityInk(identity.id)}>
   <Link href="/agents" ref={trigger} className="iv-reference-card-link" aria-haspopup="dialog" aria-expanded={opened} onClick={open}>
-   <div className="iv-reference-card-head"><span className="iv-reference-glyph">{glyph}</span><span className="iv-reference-status"><i aria-hidden="true"/>{!reading?"Not verified":cognition}</span></div>
-   <span className="iv-kicker">{identity.id}</span><h3>{identity.name}</h3><p className="iv-reference-card-sub">{visualForm}</p>
+   <div className="iv-reference-card-head"><span className="iv-reference-glyph"><IdentityArt identity={identity.id}/></span><span className="iv-reference-status"><i aria-hidden="true"/>{!reading?"Not verified":cognition}</span></div>
+   <span className="iv-kicker">{identity.id}</span><h3>{identity.name}</h3><p className="iv-reference-card-sub">{visual.form}</p>
    
    <dl className="iv-reference-card-rows">{rows.map(([label,value])=><div key={label} className="iv-pair"><dt>{label}</dt><dd><i aria-hidden="true"/>{value}</dd></div>)}</dl>
    <span className="iv-reference-card-cta">View identity <span aria-hidden="true">→</span></span>
@@ -101,12 +105,12 @@ export function LandingAgentCard({identity,reading,now,glyph,visualForm,accent=i
   <dialog ref={dialog} className="iv-agent-dialog" aria-labelledby={"iv-expanded-"+identity.id} onCancel={e=>{e.preventDefault();settle(true);}} onClose={()=>{stop();paint(0);setOpened(false);trigger.current?.focus();}}>
    <div ref={shade} className="iv-agent-shade" aria-hidden="true" onClick={()=>settle(true)}/>
    <section ref={panel} className="iv-expanded-panel">
-    <div className="iv-agent-grab" onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={e=>end(e.pointerId,"pointer")} onPointerCancel={e=>end(e.pointerId,"pointer",true)}>
+    <div className="iv-agent-grab" onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={e=>end(e.pointerId,"pointer")} onPointerCancel={e=>end(e.pointerId,"pointer",true)} onLostPointerCapture={e=>end(e.pointerId,"pointer",true)}>
      <div className="iv-agent-handle" aria-hidden="true"><span/></div>
      <header><span className="iv-kicker">{identity.id} · W-{identity.id}</span><button type="button" aria-label="Close agent details" onClick={()=>settle(true)}>×</button></header>
     </div>
     <div ref={content} className="iv-agent-scroll">
-     <div className="iv-reference-panel-hero"><span className="iv-reference-glyph">{glyph}</span><div><span className="iv-kicker">INDEPENDENT COGNITION / {identity.id}</span><h2 id={"iv-expanded-"+identity.id}>{identity.name}</h2><p>{visualForm}</p></div></div><div className="iv-reference-panel-group"><h3>Status overview</h3>
+     <div className="iv-reference-panel-hero"><span className="iv-reference-glyph"><IdentityArt identity={identity.id}/></span><div><span className="iv-kicker">INDEPENDENT COGNITION / {identity.id}</span><h2 id={"iv-expanded-"+identity.id}>{identity.name}</h2><p>{visual.archetype} · {visual.form}</p><p>{visual.description}</p></div></div><div className="iv-reference-panel-group"><h3>Status overview</h3>
      <dl>{rows.map(([label,value])=><div className="iv-pair" key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
       <div className="iv-pair"><dt>Qualification</dt><dd>{row?.qualification??"Unavailable"}</dd></div>
       <div className="iv-pair"><dt>Last published observation</dt><dd>{evidenceTime(row?.lastObservedAt)}</dd></div></dl></div>

@@ -80,3 +80,11 @@ test("read-only endpoint",async({request})=>{
  const r=await request.get("/api/overview");expect(r.ok()).toBeTruthy();expect(r.headers()["cache-control"]).toContain("no-store");
  expect((await request.post("/api/overview")).status()).toBe(405);
 });
+
+test("archive Treasury leaves missing automation and action counts unverified", async ({ page }) => {
+  await page.goto("/treasury");
+  await expect(page.getByRole("heading", { name: "Treasury Observatory" })).toBeVisible();
+  await expect(page.getByText("UNVERIFIED", { exact: true })).toHaveCount(2);
+  await expect(page.getByText("ACTIVE", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("Actions", { exact: true }).locator("..")).toContainText("—");
+});

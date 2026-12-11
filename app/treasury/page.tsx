@@ -7,14 +7,18 @@ export const metadata = { title: "Profit Treasury" };
 export default async function TreasuryPage() {
   const snapshot = await getSnapshot();
   const treasury = snapshot.treasury;
+  const published = snapshot.data_mode === "SNAPSHOT";
+  const automation = !published || treasury.automation_paused === undefined
+    ? "UNVERIFIED"
+    : treasury.automation_paused ? "LAST PUBLISHED · PAUSED" : "LAST PUBLISHED · NOT PAUSED";
 
   return (
     <div className="space-y-4 p-4 md:p-6">
       <SectionHeading
         eyebrow="Profit Treasury"
         title="Treasury Observatory"
-        description="Positive realized net trading profits under the existing profit policy. No execution buttons. No external influence."
-        action={<StatusPill tone="border-border text-text-muted">{treasury.automation_paused ? "PAUSED" : "ACTIVE"}</StatusPill>}
+        description="Archived Treasury records and their source-reported policy."
+        action={<StatusPill tone="border-border text-text-muted">{automation}</StatusPill>}
       />
 
       <div className="grid gap-px overflow-hidden rounded border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
@@ -32,7 +36,7 @@ export default async function TreasuryPage() {
         </div>
         <div className="bg-surface px-4 py-3">
           <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-text-muted">Actions</p>
-          <p className="mt-1 font-mono text-lg text-text-primary">{treasury.actions.length}</p>
+          <p className="mt-1 font-mono text-lg text-text-primary">{published ? treasury.actions.length : "—"}</p>
         </div>
       </div>
 
@@ -43,7 +47,7 @@ export default async function TreasuryPage() {
             <EmptyState title="No treasury action was observed." description="Treasury history is populated only from observed treasury decisions." />
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" role="region" aria-label="Archived Treasury action records" tabIndex={0}>
             <table className="data-table">
               <thead>
                 <tr>

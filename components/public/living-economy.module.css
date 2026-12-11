@@ -28,3 +28,17 @@
 .playbackAvailability{margin-top:16px;border:1px solid #555;padding:12px;min-width:0}.playbackAvailability>div{border-top:1px solid #444;padding:10px 0}.playbackAvailability strong{font-size:.8rem;color:#eee}.playbackAvailability p{margin:4px 0 0}.playbackAvailability [data-state=inactive]{border-top-style:dashed}
 
 .replayControls{margin-top:12px;padding:12px;border:1px solid #777;min-width:0}.replayControls strong{font-size:.8rem}.replayControls label{display:flex;flex-direction:column;gap:6px;margin:10px 0;font-size:.8rem}.replayControls select,.replayControls input{width:100%;min-width:0;max-width:100%;accent-color:#eee}.replayControls select{background:#161616;padding:8px;min-height:44px;border:1px solid #777}.controls button:disabled{opacity:.5;cursor:default}
+
+
+/* Only the public policy reading surface follows Paper Blueprint. */
+.scene:global(.iv-economy-policy){background:var(--read-surface);color:var(--read-text);border-color:var(--read-border)}
+.scene:global(.iv-economy-policy) p,.scene:global(.iv-economy-policy) dd{color:var(--read-text-secondary)}
+.scene:global(.iv-economy-policy) .explainControls,.scene:global(.iv-economy-policy) .pool,.scene:global(.iv-economy-policy) .gate{border-color:var(--read-border-strong);background:var(--read-card)}
+.scene:global(.iv-economy-policy) .explainControls>span{color:var(--read-muted)}
+.scene:global(.iv-economy-policy) .explainControls button{color:var(--read-text);border-color:var(--read-muted)}
+.scene:global(.iv-economy-policy) .explainControls button[aria-pressed=true]{color:var(--read-bg);background:var(--read-text)}
+.scene:global(.iv-economy-policy) .allocations>div,.scene:global(.iv-economy-policy) .note{border-color:var(--read-border)}
+.scene:global(.iv-economy-policy) .feedback{border-color:var(--read-muted)}
+.scene:global(.iv-economy-policy)>section{position:relative}
+.scene:global(.iv-economy-policy) .laneTrace{border-color:var(--read-text)}
+.scene:global(.iv-economy-policy) .explainControls button:focus-visible{outline-color:var(--read-focus)}

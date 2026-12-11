@@ -18,7 +18,7 @@ test("the identity topology exposes all eleven families and both independent D03
   await expect(becoming.getByText(/Independent perspectives can converge/)).toBeVisible();
   await expect(fire.locator("..")).not.toHaveAttribute("open", "");
   await topology.getByText("THE FOURTH", { exact: true }).click();
-  await expect(topology.getByText("New conceptual IV sigil.", { exact: false })).toBeVisible();
+  await expect(topology.getByText(/Recovered original conceptual IV sigil from IV-Assets\.zip/)).toBeVisible();
   const reflection = topology.getByRole("region", { name: "Independent associated layer" });
   await reflection.getByText("REFLECTION", { exact: true }).click();
   await expect(reflection.getByText("Scientific SHADOW", { exact: true })).toBeVisible();
@@ -47,4 +47,36 @@ test("stored dark theme paints before hydration and default light ignores OS pre
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(page.locator(".iv-anatomy-visual")).toHaveCSS("background-color", "rgb(9, 9, 9)");
+});
+
+test("recovered original identity artwork is served and switches immediately in both themes", async ({ page }) => {
+  await page.goto("/#identity-topology");
+  const topology = page.getByRole("region", { name: "Identity topology" });
+  const expected = ["M01", "M02", "M03", "M04", "incision", "convergence", "obsidian", "veil", "genesis", "fourth", "D03"];
+  await expect(topology.locator("summary > svg[data-identity]")).toHaveCount(expected.length);
+  for (const id of expected) await expect(topology.locator(`summary > svg[data-identity="${id}"]`)).toHaveCount(1);
+  for (const [mode, selector, hidden, suffix] of [
+    ["Light mode", ".iv-identity-image-light", ".iv-identity-image-dark", "-transparent-light.svg"],
+    ["Dark mode", ".iv-identity-image-dark", ".iv-identity-image-light", "-transparent.svg"],
+  ]) {
+    await page.getByRole("button", { name: mode, exact: true }).click();
+    const images = topology.locator("summary > svg " + selector);
+    await expect(images).toHaveCount(11);
+    for (const image of await images.all()) {
+      await expect(image).toHaveCSS("display", "inline");
+      const href = await image.getAttribute("href");
+      expect(href).toMatch(/^\/identity\/v1\//);
+      expect(href?.endsWith(suffix)).toBe(true);
+      const response = await page.request.get(href!);
+      expect(response.ok()).toBe(true);
+      expect(response.headers()["content-type"]).toContain("image/svg+xml");
+      expect(await page.evaluate(async (src) => {
+        const image = new Image();
+        image.src = src;
+        await image.decode();
+        return image.naturalWidth > 0 && image.naturalHeight > 0;
+      }, href!)).toBe(true);
+    }
+    for (const image of await topology.locator("summary > svg " + hidden).all()) await expect(image).toHaveCSS("display", "none");
+  }
 });

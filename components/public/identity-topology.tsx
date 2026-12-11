@@ -33,6 +33,7 @@ function IdentityCard({ identity, group }: { identity: IdentityAsset; group: str
       <span className="iv-identity-archetype">{item.archetype}</span>
     </summary>
     <div className="iv-identity-detail">
+      <p className="iv-identity-tagline"><em>{item.tagline}</em></p>
       <p>{item.description}</p>
       {identity === "D03" && <ReflectionLanes />}
       <p className="iv-identity-provenance">{item.form}. {item.provenance}.</p>

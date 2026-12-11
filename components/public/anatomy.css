@@ -97,3 +97,9 @@
 @media(max-width:390px){.iv-reference.iv-narrative .iv-anatomy{padding:8px}.iv-anatomy-explorer{padding:10px}.iv-anatomy-picker{grid-template-columns:repeat(2,minmax(0,1fr))}.iv-anatomy-visual-head{flex-wrap:wrap}.iv-anatomy-top{align-items:start;flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){.iv-anatomy [data-policy-motion]{display:none!important}.iv-anatomy *{animation:none!important;transition:none!important}}
 @media(forced-colors:active){.iv-anatomy-node-box{stroke:ButtonText}.iv-anatomy-node.is-selected .iv-anatomy-node-box,.iv-anatomy-node:focus-visible .iv-anatomy-node-box{stroke:Highlight}.iv-anatomy-edge,.iv-anatomy-tetra{stroke:CanvasText}.iv-anatomy-disc{stroke:CanvasText}}
+
+/* Native controls remain usable independently of the small SVG targets. */
+.iv-anatomy .iv-anatomy-visual button:focus-visible{outline-color:var(--diagram-text)}
+.iv-anatomy .iv-anatomy-visual .iv-anatomy-kicker{color:var(--diagram-muted)}
+.iv-anatomy-inspector .iv-anatomy-domains h3{margin:12px 0 0}
+.iv-anatomy-inspector h3:not(.iv-anatomy-organ-name){font-size:20px;margin-top:12px}

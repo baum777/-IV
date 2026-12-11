@@ -78,8 +78,8 @@ html[data-reading-page="true"][data-theme="light"] {
   :where(.iv-class[data-class=QUALIFIED]) { color: #242424; border-color: #4a4a4a; }
   :where(.iv-class[data-class=PARTIAL]) { color: #333333; border-color: #4a4a4a; }
   :where(.iv-class[data-class=PLANNED]) { color: #3d3d3d; border-color: #4a4a4a; }
-  :where(.iv-logo) { color: #e5e5e5; }
-  :where(.iv-logo small) { color: #c9c9c9; }
+  :where(.iv-logo) { color: #090909; }
+  :where(.iv-logo small) { color: #4a4a4a; }
 }
 @media (prefers-color-scheme: light) {
   html[data-reading-page="true"]:not([data-theme]) {
@@ -93,8 +93,8 @@ html[data-reading-page="true"][data-theme="light"] {
     :where(.iv-class[data-class=QUALIFIED]) { color: #242424; border-color: #4a4a4a; }
     :where(.iv-class[data-class=PARTIAL]) { color: #333333; border-color: #4a4a4a; }
     :where(.iv-class[data-class=PLANNED]) { color: #3d3d3d; border-color: #4a4a4a; }
-    :where(.iv-logo) { color: #e5e5e5; }
-    :where(.iv-logo small) { color: #c9c9c9; }
+    :where(.iv-logo) { color: #090909; }
+    :where(.iv-logo small) { color: #4a4a4a; }
   }
 }
 /* Dark components (header, panels, cards) stay dark surfaces on light reading pages. */
@@ -112,7 +112,7 @@ html[data-reading-page="true"][data-theme="light"] .iv-metric,
 html[data-reading-page="true"][data-theme="light"] .iv-agent,
 html[data-reading-page="true"][data-theme="light"] .iv-feed,
 html[data-reading-page="true"][data-theme="light"] .iv-wallets {
-  color: #e5e5e5;
+  color: #090909;
 }
 @media (prefers-color-scheme: light) {
   html[data-reading-page="true"]:not([data-theme]) .iv-header,
@@ -129,7 +129,7 @@ html[data-reading-page="true"][data-theme="light"] .iv-wallets {
   html[data-reading-page="true"]:not([data-theme]) .iv-agent,
   html[data-reading-page="true"]:not([data-theme]) .iv-feed,
   html[data-reading-page="true"]:not([data-theme]) .iv-wallets {
-    color: #e5e5e5;
+    color: #090909;
   }
 }
 
@@ -347,7 +347,4 @@ html:has(.iv-agent-dialog[open]),html:has(.iv-menu-dialog[open]){overflow:hidden
  .iv-header .iv-mobile-menu{padding:0 9px}
 }
 @media(max-width:360px){.iv-header .iv-reference-brand-mark{display:none}.iv-header .iv-logo{font-size:11px}}
-/* Keep selected ink readable even against legacy full-page reading overrides. */
-html[data-reading-page="true"] .iv-header .iv-theme-option[aria-pressed=true],
-html[data-reading-page="true"] .iv-header .iv-theme-option[aria-pressed=true] *{color:#090909}
 @media(forced-colors:active){.iv-header .iv-theme-option[aria-pressed=true]{border:2px solid Highlight;forced-color-adjust:auto}.iv-header .iv-theme-option:focus-visible{outline-color:Highlight}}

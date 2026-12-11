@@ -1,0 +1,55 @@
+{
+  "version": "tatd.public-observatory.v2",
+  "publishedAt": "2026-12-11T10:00:00.000Z",
+  "sourceRevision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "agents": [],
+  "scanner": {
+    "schema": "tatd.montra.public-scanner.v1",
+    "classification": "ENDPOINT_OBSERVATION",
+    "scope": "RESEARCH_ONLY",
+    "chainId": 99901,
+    "venue": "MONTRA",
+    "state": "PARTIAL",
+    "sourceQualification": "NOT_QUALIFIED",
+    "globalUniverseComplete": false,
+    "decisionEligible": false,
+    "strategyPromotion": "BLOCKED",
+    "discovery": [
+      {
+        "finality": "FINALIZED",
+        "state": "PARTIAL",
+        "captures": 1,
+        "events": 1,
+        "assets": 1,
+        "marketAt": "2026-12-11T09:58:09.000Z",
+        "observedAt": "2026-12-11T09:59:59.000Z",
+        "ageSeconds": 111,
+        "truncated": false
+      },
+      {
+        "finality": "SEQUENCER_HEAD",
+        "state": "UNAVAILABLE",
+        "captures": null,
+        "events": null,
+        "assets": null,
+        "marketAt": null,
+        "observedAt": null,
+        "ageSeconds": null,
+        "truncated": false
+      }
+    ],
+    "opportunities": null,
+    "monitoring": {
+      "required": 1,
+      "quarantined": 0,
+      "unavailable": 1
+    },
+    "outcomes": {
+      "state": "UNAVAILABLE",
+      "horizons": [],
+      "truncated": false,
+      "executableReturnsAvailable": false
+    },
+    "reports": []
+  }
+}

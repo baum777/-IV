@@ -128,3 +128,33 @@ body:has(dialog[open]) .iv-reference-cursor{opacity:0}
 .iv-reference .iv-economy-reading :focus-visible{outline-color:var(--read-focus)}
 [data-theme="light"] .iv-economy-reading{--iv-policy-tone-1:#090909;--iv-policy-tone-2:#494949;--iv-policy-tone-3:#66676b;--iv-policy-tone-4:#77736a}
 @media(prefers-color-scheme:light){html:not([data-theme]) .iv-economy-reading{--iv-policy-tone-1:#090909;--iv-policy-tone-2:#494949;--iv-policy-tone-3:#66676b;--iv-policy-tone-4:#77736a}}
+/* Light mode: the reference landing is a light surface, so all its text must be
+   dark. These tokens were originally hardcoded light for the dark brand surface. */
+[data-theme="light"] .iv-reference.iv-page,
+[data-theme="light"] .iv-reference.iv-page p,
+[data-theme="light"] .iv-reference .iv-reference-meta,
+[data-theme="light"] .iv-reference .iv-reference-token,
+[data-theme="light"] .iv-reference .iv-genesis-lead,
+[data-theme="light"] .iv-reference .iv-reference-tagline,
+[data-theme="light"] .iv-reference .iv-reference-hero-bottom,
+[data-theme="light"] .iv-reference .iv-reference-index,
+[data-theme="light"] .iv-reference .iv-reference-hero-bottom a,
+[data-theme="light"] .iv-reference .iv-reference-panel-hero p,
+[data-theme="light"] .iv-reference .iv-reference-panel-group h3,
+[data-theme="light"] .iv-reference .iv-reference-activity time,
+[data-theme="light"] .iv-reference .iv-reference-stats dt,
+[data-theme="light"] .iv-reference .iv-audit-disclosure > summary,
+[data-theme="light"] .iv-reference .iv-audit-relationship-list,
+[data-theme="light"] .iv-reference .iv-reference-minds-heading p,
+[data-theme="light"] .iv-reference .iv-reference-minds-heading h2 span,
+[data-theme="light"] .iv-reference .iv-reference-status,
+[data-theme="light"] .iv-reference .iv-reference-card-sub,
+[data-theme="light"] .iv-reference .iv-kicker,
+[data-theme="light"] .iv-reference .iv-status,
+[data-theme="light"] .iv-reference .iv-landing-horizons summary { color: #090909; }
+[data-theme="light"] .iv-reference .iv-proof-grid dt,
+[data-theme="light"] .iv-reference .iv-proof-grid dd,
+[data-theme="light"] .iv-reference .iv-proof-grid strong,
+[data-theme="light"] .iv-reference .iv-proof-grid small,
+[data-theme="light"] .iv-reference .iv-proof-grid p,
+[data-theme="light"] .iv-reference .iv-proof-grid a { color: #f4f4f4; }

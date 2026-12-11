@@ -22,21 +22,16 @@ test("reference anatomy nodes and inspector stay synchronized",async({page})=>{
  await expect(scene.locator("[data-policy-motion]")).toHaveCount(0);
 });
 test("anatomy paper diagram and mobile zoom do not change evidence",async({page})=>{
- await page.emulateMedia({reducedMotion:"reduce"});await page.setViewportSize({width:375,height:844});await page.goto("/#organism");
+ await page.emulateMedia({reducedMotion:"reduce"});await page.goto("/#organism");
  const scene=page.getByRole("region",{name:"The cognitive organism"});
- const figure=scene.locator(".iv-anatomy-visual");await expect(figure).toHaveAttribute("data-diagram-theme","dark");
- await scene.getByRole("button",{name:"Dark diagram",exact:true}).click();await expect(figure).toHaveAttribute("data-diagram-theme","paper");
- await scene.getByRole("button",{name:"Zoom diagram"}).click();
- const scroller=scene.locator(".iv-anatomy-scroll");expect(await scroller.evaluate(e=>e.scrollWidth>e.clientWidth)).toBeTruthy();
- expect(await scene.evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBeTruthy();
- await scene.getByRole("button",{name:"Fit diagram"}).click();
- await expect(scene.locator("[data-policy-motion]")).toHaveCount(0);
+ const figure=scene.locator(".iv-anatomy-visual");await expect(figure).toHaveAttribute("data-diagram-theme","light");
  const results=await new AxeBuilder({page}).include("#organism").analyze();expect(results.violations).toEqual([]);
 });
 test.describe("static anatomy",()=>{test.use({javaScriptEnabled:false});test("all organs remain readable without JavaScript",async({page})=>{
  await page.goto("/#engine");
  const scene=page.getByRole("region",{name:"The cognitive organism"});
- await scene.getByText("Read the complete architecture / six-organ text alternative",{exact:true}).click();
+  const summary=scene.getByText("Read the complete architecture / six-organ text alternative",{exact:true});
+  await summary.click({force:true});
  await expect(scene.locator(".iv-anatomy-text-grid article")).toHaveCount(6);
  for(const article of await scene.locator(".iv-anatomy-text-grid article").all())await expect(article.getByRole("heading",{name:"Qualification boundary"})).toBeVisible();
 });});

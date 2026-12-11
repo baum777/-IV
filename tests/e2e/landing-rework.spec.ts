@@ -65,7 +65,7 @@ test("reference visual system is responsive and reduced motion remains usable",a
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   await page.locator("article.iv-landing-agent").first().locator("a:has-text('View identity →')").click();
   await expect(page.getByRole("dialog",{name:"FIRE"})).toBeVisible();
-  await expect(page.getByText("No current focus published")).toBeVisible();
+  await expect(page.getByRole("dialog",{name:"FIRE"}).getByText("No current focus published")).toBeVisible();
   await page.keyboard.press("Escape");await expect(page.getByRole("dialog",{name:"FIRE"})).not.toBeVisible();
  }
 });

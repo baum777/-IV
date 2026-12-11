@@ -7,8 +7,9 @@ test.describe("IV-LP-012 organism and metabolism structure",()=>{
   await page.goto("/");
   const organism=page.getByRole("region",{name:"The cognitive organism"});
   await expect(organism).toBeVisible();
+  await organism.getByText("Read the complete architecture / six-organ text alternative",{exact:true}).click();
   for(const name of ["Perception","Cognition","Authority","Execution","Learning","Economy"]){
-   await expect(organism.getByRole("term").filter({hasText:new RegExp("^"+name+"$")})).toBeVisible();
+   await expect(organism.locator(".iv-anatomy-text-grid").getByRole("heading",{name,exact:true})).toBeVisible();
   }
   const identities=organism.getByRole("region",{name:"Four canonical identities"});
   for(const [id,name] of [["M01","FIRE"],["M02","WATER"],["M03","AIR"],["M04","EARTH"]]){
@@ -18,7 +19,7 @@ test.describe("IV-LP-012 organism and metabolism structure",()=>{
   await expect(organism.getByRole("heading",{name:"How the system works"})).toBeVisible();
   await expect(organism).toHaveAttribute("data-replay-state","inactive");
   await expect(organism).toHaveAttribute("data-current-motion-state","inactive");
-  if((page.viewportSize()?.width??1440)>768)await expect(organism.getByRole("img")).toHaveAccessibleName("Six organs of the cognitive economy");
+  if((page.viewportSize()?.width??1440)>768)await expect(organism.getByRole("group",{name:"Six organs of the cognitive economy"})).toHaveAccessibleName("Six organs of the cognitive economy");
   const economy=page.getByRole("region",{name:"Economic metabolism"});
   await expect(economy).toBeVisible();
   const a=economy.getByRole("region",{name:"Eligible creator revenue"});
@@ -47,8 +48,8 @@ test.describe("IV-LP-012 organism and metabolism structure",()=>{
   expect(overflow).toBe(false);
   const pageOverflow=await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+1);
   expect(pageOverflow).toBe(false);
-  await organism.getByRole("button",{name:"Learning",exact:true}).click();
-  await expect(organism.getByRole("heading",{name:"Learning / architecture"})).toBeVisible();
+  await organism.getByRole("navigation",{name:"System explorer"}).getByRole("button",{name:"Learning",exact:true}).click();
+  await expect(organism.getByRole("complementary",{name:"Context inspector"}).getByRole("heading",{name:"Learning",exact:true})).toBeVisible();
  });
  test("policy walkthrough is explicit, finite and independent of projection",async({page})=>{
   await page.route("**/api/overview",route=>route.fulfill({status:503,body:"Unavailable"}));
@@ -56,6 +57,7 @@ test.describe("IV-LP-012 organism and metabolism structure",()=>{
   await page.goto("/");
   const organism=page.getByRole("region",{name:"The cognitive organism"});
   await expect(organism.locator("[data-policy-motion]")).toHaveCount(0);
+  await organism.getByText("Architecture walkthrough",{exact:true}).click();
   await organism.getByRole("button",{name:"Genesis geometry"}).click();
   await expect(organism.getByRole("status")).toContainText("Point → line → triangle → tetrahedron");
   await expect(organism.locator("[data-policy-motion]")).toHaveCount(1);
@@ -80,10 +82,11 @@ test.describe("IV-LP-012 organism and metabolism structure",()=>{
   await page.route("**/api/overview",route=>route.fulfill({status:503,body:"Unavailable"}));
   await page.goto("/");
   const organism=page.getByRole("region",{name:"The cognitive organism"});
+  await organism.getByText("Architecture walkthrough",{exact:true}).click();
   await organism.getByRole("button",{name:"Genesis geometry"}).click();
   await expect(organism.getByRole("status")).toContainText("Four equivalent identities");
   await expect(organism.locator("[data-policy-motion]")).toBeHidden();
-  if((page.viewportSize()?.width??1440)>768)await expect(organism.getByRole("img")).toBeVisible();
+  if((page.viewportSize()?.width??1440)>768)await expect(organism.getByRole("group",{name:"Six organs of the cognitive economy"})).toBeVisible();
   else await expect(organism.getByRole("heading",{name:"How the system works"})).toBeVisible();
   expect(await organism.evaluate(el=>el.getAnimations({subtree:true}).filter(a=>a.playState==="running").length)).toBe(0);
  });
@@ -115,6 +118,7 @@ test.describe("IV-LP-012 organism and metabolism structure",()=>{
   await page.route("**/api/overview",route=>route.fulfill({json:{mode:"CONNECTED",data}}));
   await page.goto("/");
   const organism=page.getByRole("region",{name:"The cognitive organism"});
+  await organism.getByRole("navigation",{name:"System explorer"}).getByRole("button",{name:"Evidence",exact:true}).click();
   await expect(organism.locator('[data-domain="market"]')).toHaveAttribute("data-liveness","CURRENT");
   await expect(organism.locator('[data-domain="knowledge"]')).toHaveAttribute("data-liveness","STALE");
   await expect(organism.locator('[data-domain="cognition"]')).toHaveAttribute("data-liveness","INACTIVE");

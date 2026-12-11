@@ -28,15 +28,37 @@
   --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", monospace;
 }
 
+[data-theme="light"] {
+  --background: #f4f3ef;
+  --surface: #f7f5f0;
+  --surface-raised: #efeae1;
+  --surface-hover: #e7e3d8;
+  --border: #c9c7be;
+  --border-strong: #b9b6ae;
+  --text-primary: #090909;
+  --text-secondary: #3a3a3a;
+  --text-muted: #6c6c6c;
+  --brand-gold: #8a6d38;
+  --brand-gold-light: #a87d40;
+  --positive: #2e6b3f;
+  --negative: #b34040;
+  --warning: #8a5a10;
+  --unknown: #4c5660;
+  --grid-line: rgba(9, 9, 9, 0.08);
+}
+
 * {
   border-color: var(--border);
 }
 
 html {
-  color-scheme: dark;
+  color-scheme: light dark;
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
 }
+
+[data-theme="light"] { color-scheme: light; }
+[data-theme="dark"] { color-scheme: dark; }
 
 body {
   margin: 0;

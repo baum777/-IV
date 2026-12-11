@@ -26,11 +26,16 @@ export const creatorPolicy = [
   { name: "Intelligence", wallet: "W01B", pct: 16 },
   { name: "Operations", wallet: "W01C", pct: 8 },
 ] as const;
+// Constitution v3.1 / IV-WEB-003 P06: qualified available realized net profit
+// divides into five buckets: agent retention, treasury, buyback and liquidity,
+// buyback and burn, and a distinct holder-liability bucket. The four agents
+// share the retention entitlement equally; no fixed elemental roles are implied.
 export const profitPolicy = [
-  { name: "Agent compounding", pct: 40 },
-  { name: "Treasury reserve", pct: 10 },
-  { name: "Buyback & liquidity", pct: 35 },
-  { name: "Buyback & burn", pct: 15 },
+  { name: "Agent Retention", pct: 40 },
+  { name: "Treasury", pct: 5 },
+  { name: "Buyback & Liquidity", pct: 30 },
+  { name: "Buyback & Burn", pct: 10 },
+  { name: "Holder Loyalty", pct: 15 },
 ] as const;
 const portfolio = z.object({
   equityAtomic: optional(atomic), realizedAtomic: optional(atomic),

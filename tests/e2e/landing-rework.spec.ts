@@ -6,7 +6,7 @@ test("landing preserves canonical origin, six sections and identity dialog focus
  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href","https://iv.uniterasystems.com");
  await expect(page.locator("html")).toHaveAttribute("lang","en");
  await expect(page.locator(".iv-narrative > section")).toHaveCount(5);
- const trigger=page.getByRole("link",{name:"Explore FIRE"});
+ const trigger=page.locator("article.iv-landing-agent").first().locator("a:has-text('View identity →')");
  await trigger.click();
  const dialog=page.getByRole("dialog",{name:"FIRE"});
  await expect(dialog).toBeVisible();
@@ -37,7 +37,7 @@ test("mobile sheet distance dismissal and reduced-motion close",async({page})=>{
  await page.setViewportSize({width:390,height:844});
  await page.emulateMedia({reducedMotion:"no-preference"});
  await page.goto("/");
- const trigger=page.getByRole("link",{name:"Explore FIRE"});
+ const trigger=page.locator("article.iv-landing-agent").first().locator("a:has-text('View identity →')");
  await trigger.click();
  const handle=page.locator("dialog[open] .iv-agent-handle");
  const box=await handle.boundingBox();
@@ -63,7 +63,7 @@ test("reference visual system is responsive and reduced motion remains usable",a
   expect(await page.locator(".iv-reference-minds-heading").evaluate(e=>getComputedStyle(e).position)).toBe(width>=1024?"sticky":"static");
   expect(await page.locator(".iv-narrative-minds").evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(" ").length)).toBe(width<=768?1:2);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-  await page.getByRole("link",{name:"Explore FIRE",exact:true}).click();
+  await page.locator("article.iv-landing-agent").first().locator("a:has-text('View identity →')").click();
   await expect(page.getByRole("dialog",{name:"FIRE"})).toBeVisible();
   await expect(page.getByText("No current focus published")).toBeVisible();
   await page.keyboard.press("Escape");await expect(page.getByRole("dialog",{name:"FIRE"})).not.toBeVisible();

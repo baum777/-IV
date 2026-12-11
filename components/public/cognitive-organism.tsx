@@ -79,7 +79,7 @@ export function CognitiveOrganism({ reading, now, replay = null, currentBatch = 
       </div>
       {/* N01/IV-LP-012 §03: the relationship list leads the diagram so the structure is understood before the picture. */}
       <div className="iv-audit-relationship-list">
-        <h4>How the system works</h4>
+        <h3>How the system works</h3>
         <ol>
           <li>Shared market perception → four independent cognitive identities.</li>
           <li>Assessment → deterministic risk and financial admission → governed paper execution.</li>

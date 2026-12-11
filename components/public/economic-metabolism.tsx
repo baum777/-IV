@@ -41,7 +41,7 @@ export function EconomicMetabolism({ walkthrough, onExplain, motionAllowed }: { 
       <section aria-labelledby="em-creator" data-policy-focus={focus("creator") ? "true" : undefined}>
         {motionAllowed && walkthrough?.animate && walkthrough.kind === "creator" && <span key="focus" aria-hidden="true" data-policy-motion="" className={styles.laneTrace} />}
         <span className="iv-kicker">STREAM A · POLICY</span>
-        <h4 id="em-creator">Eligible creator revenue</h4>
+        <h3 id="em-creator">Eligible creator revenue</h3>
         <p>Only eligible settled creator revenue. The operating share is subdivided 70:20:10 across development, trading capital, intelligence and operations; 30% stays qualification-bound.</p>
         <PolicyBar items={creatorPolicy} />
         <Rows items={creatorPolicy.filter((a) => a.wallet === "W00")} />
@@ -52,7 +52,7 @@ export function EconomicMetabolism({ walkthrough, onExplain, motionAllowed }: { 
       <section aria-labelledby="em-profit" data-policy-focus={focus("profit") ? "true" : undefined}>
         {motionAllowed && walkthrough?.animate && walkthrough.kind === "profit" && <span key="focus" aria-hidden="true" data-policy-motion="" className={styles.laneTrace} />}
         <span className="iv-kicker">STREAM B · POLICY</span>
-        <h4 id="em-profit">Qualified external net profit</h4>
+        <h3 id="em-profit">Qualified external net profit</h3>
         <p className={styles.gate}>Mandatory qualification: realized external profit, costs, loss recovery, high-water mark, obligations and reserve checks.</p>
         <PolicyBar items={profitPolicy} />
         <Rows items={retained} />

@@ -204,7 +204,7 @@ export const EVOLUTION_HORIZONS: readonly EvolutionHorizon[] = [
     id: "AUTONOMY",
     title: "Adaptive Economic Intelligence",
     class: "PLANNED",
-    position: "An architecture that reallocates its own attention and resources as its environment changes. A target, not a scheduled capability.",
+    position: "Agent-directed resources, independent PAPER and separately authorized REAL, progressive delegated governance and evidence-driven strategy evolution. A constitutional target, not a scheduled or verified capability.",
   },
 ];
 

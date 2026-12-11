@@ -39,7 +39,7 @@ export const metadata: Metadata = {
     template: "%s · THE FOURTH",
   },
   description:
-    "THE FOURTH is the memetic identity of TATD: four intelligence instances, one economic system. A read-only public observatory of decisions, evidence and economic state.",
+    "THE FOURTH is a sovereign cognitive economy in development: four independent agents, progressive autonomy and empirical learning. A read-only public observatory of decisions, evidence and economic state.",
   applicationName: "THE FOURTH Observatory",
   // Build revision for live verification (iv-revision). On Vercel this is the
   // deployed commit SHA; locally it falls back to "local" until deployed.

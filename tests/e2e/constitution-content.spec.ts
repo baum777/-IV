@@ -1,0 +1,20 @@
+import {test,expect} from "@playwright/test";
+test("constitutional target is separate from published evidence and prior policy",async({page})=>{
+ await page.goto("/");
+ const economy=page.getByRole("region",{name:"Economic metabolism"});
+ await expect(economy.getByText("Constitution v2 · Economic Policy 3.0.0 target.",{exact:true})).toBeVisible();
+ await expect(economy).toContainText("still describes 2.0.0");
+ await expect(economy.getByRole("region",{name:"Eligible creator revenue"})).toContainText("20%");
+ await expect(economy.getByRole("region",{name:"Eligible creator revenue"})).toContainText("56%");
+ await expect(economy.getByRole("region",{name:"Qualified external net profit"})).toContainText("40%");
+ await expect(economy.getByRole("region",{name:"Qualified external net profit"})).toContainText("35%");
+ await expect(economy.getByRole("region",{name:"Qualified external net profit"})).toContainText("15%");
+ const anatomy=page.getByRole("region",{name:"The cognitive organism"});
+ await expect(anatomy).toContainText("without veto or command authority");
+ await expect(anatomy).toContainText("PAPER and REAL require separate authorization");
+ await page.goto("/docs");
+ await expect(page.locator("#decision")).toContainText("Its absence does not block unrelated admitted trading");
+ await expect(page.locator("#governance")).toContainText("Meta-intelligence evaluates but has no vote");
+ await expect(page.locator("#ecosystem")).toContainText("without waiting for token launch");
+ await expect(page.locator("#economy")).toContainText("not an adopted backend implementation");
+});

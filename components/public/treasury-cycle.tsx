@@ -30,7 +30,7 @@ export function TreasuryCycle({data,connected}:{data:Treasury;connected:boolean}
   const capital=data?.capital,life=data?.lifetime;
   return <div className="iv-treasury" aria-labelledby="treasury-cycle-title">
     <header><div><h3 id="treasury-cycle-title">Treasury settlement cycle</h3>
-      <p className="iv-note">Three-hour UTC evaluations. Profit allocation is continuous.</p></div>
+      <p className="iv-note">Three-hour UTC evaluation baseline; source-reported cycle state. Evaluation is not execution. Constitution v2 targets obligation-aware settlement without a fixed reserve horizon; published diagnostics retain their source policy.</p></div>
       <b className="iv-kicker">{data?.scope==="PAPER"?"PAPER · CONTROLLED":data?.scope==="REAL"?"REAL · RECONCILED":"UNAVAILABLE"}</b>
     </header>
     <dl className="iv-cycle-status">
@@ -51,8 +51,8 @@ export function TreasuryCycle({data,connected}:{data:Treasury;connected:boolean}
         <Row name="Treasury native HYPE" value={amount(capital?.nativeBalanceAtomic)}/>
         <Row name="Protected reserve" value={amount(capital?.protectedReserveAtomic)}/>
         <Row name="Reserve coverage" value={capital?.reserveDays==null?"—":capital.reserveDays.toFixed(1)+" days"}/>
-        <Row name="90-day reserve requirement" value={amount(capital?.reserveRequiredAtomic)}/>
-        <Row name="Reserve funding shortfall" value={amount(capital?.reserveShortfallAtomic)}/>
+        <Row name="Source-reported reserve requirement (legacy policy field)" value={amount(capital?.reserveRequiredAtomic)}/>
+        <Row name="Source-reported reserve shortfall" value={amount(capital?.reserveShortfallAtomic)}/>
         <Row name="Sustainability reserve dependency" value={capital?.sustainabilityReserveDependent===false?"Independent of reserve coverage":capital?.sustainabilityReserveDependent===true?"Reserve-dependent (reported)":"—"}/>
         <Row name="Available liquidity budget" value={amount(capital?.liquidityBudgetAtomic)}/>
         <Row name="Available burn budget" value={amount(capital?.burnBudgetAtomic)}/>

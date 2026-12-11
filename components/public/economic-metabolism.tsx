@@ -29,6 +29,7 @@ export function EconomicMetabolism({ walkthrough, onExplain, motionAllowed }: { 
   const focus = (kind: string) => walkthrough?.kind === kind;
   return (
     <section className={styles.scene+" iv-economy-policy"} aria-label="Economic metabolism">
+      <p className={styles.note}><strong>Constitution v2 · Economic Policy 3.0.0 target.</strong> The allocation shares are unchanged from Policy 2.0.0. The backend policy inspected on 11 December 2026 still describes 2.0.0; implementation of the revised rules is not established by this page. Historical records retain their original policy.</p>
       <div className={styles.explainControls} role="group" aria-label="Explain policy relationships">
         <span>Policy relationships · user-triggered, not runtime activity</span>
         {([["creator", "Creator allocation"], ["profit", "Profit allocation"]] as const).map(([kind, label]) => (
@@ -42,7 +43,7 @@ export function EconomicMetabolism({ walkthrough, onExplain, motionAllowed }: { 
         {motionAllowed && walkthrough?.animate && walkthrough.kind === "creator" && <span key="focus" aria-hidden="true" data-policy-motion="" className={styles.laneTrace} />}
         <span className="iv-kicker">STREAM A · POLICY</span>
         <h3 id="em-creator">Eligible creator revenue</h3>
-        <p>Only eligible settled creator revenue. The operating share is subdivided 70:20:10 across development, trading capital, intelligence and operations; 30% stays qualification-bound.</p>
+        <p>Only eligible settled creator revenue. The 80% operating share retains its baseline allocation across trading capital, intelligence and infrastructure. The constitutional target removes the mandatory agent-level 70/30 base/variable rule. Agents manage their available own resources; the regular agent revenue formula remains subject to adopted policy.</p>
         <PolicyBar items={creatorPolicy} />
         <Rows items={creatorPolicy.filter((a) => a.wallet === "W00")} />
         <div className={styles.pool}><strong>{total(operating)}% · Operating pool</strong><Rows items={operating} /></div>
@@ -53,13 +54,13 @@ export function EconomicMetabolism({ walkthrough, onExplain, motionAllowed }: { 
         {motionAllowed && walkthrough?.animate && walkthrough.kind === "profit" && <span key="focus" aria-hidden="true" data-policy-motion="" className={styles.laneTrace} />}
         <span className="iv-kicker">STREAM B · POLICY</span>
         <h3 id="em-profit">Qualified external net profit</h3>
-        <p className={styles.gate}>Mandatory qualification: realized external profit, costs, loss recovery, high-water mark, obligations and reserve checks.</p>
+        <p className={styles.gate}>Target qualification: settled external realized net profit in the defined accounting window, including realized losses and attributable fees, funding and gas. Protect actual obligations, pending settlements, margin and authorized reservations without double counting. No historical high-water-mark gate, mandatory prior-loss catch-up or fixed reserve horizon in the target.</p>
         <PolicyBar items={profitPolicy} />
         <Rows items={retained} />
         <div className={styles.pool}><strong>60% · Treasury &amp; Sustainability Allocation</strong><Rows items={treasury} /></div>
-        <p>Total allocation: {total(profitPolicy)}%. Paper PnL never qualifies.</p>
+        <p>Total allocation: {total(profitPolicy)}%. Paper PnL, principal, unrealized gains, external financing and own-token appreciation never qualify.</p>
       </section>
-      <p className={styles.note}>All percentages refer to the respective source total. Neither lane asserts current receipts, allocations or transfers.</p>
+      <p className={styles.note}>All percentages refer to the respective source total. The 10% treasury bucket is not a mandatory reserve-duration target. Liquidity and burn budgets remain separate. Baseline parameters may change only through valid delegated governance or owner authority. Neither lane asserts current receipts, allocations or transfers.</p>
       <p className={styles.note}><Link href="/docs#playback">Evidence and playback methodology →</Link></p>
     </section>
   );

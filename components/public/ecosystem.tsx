@@ -143,6 +143,6 @@ export function SustainabilityChain() {
     <ol className="iv-chain" aria-label="Sustainability flywheel">
       {SUSTAINABILITY_CHAIN.map((stage) => <li key={stage}>{stage}</li>)}
     </ol>
-    <p className="iv-note">A causal target, not a forecast: revenue funds infrastructure, infrastructure widens the market surface, a wider surface diversifies what the agents can learn from, and public evidence is what earns attention. No revenue, profitability, token appreciation or self-sustainability is guaranteed or implied.</p>
+    <p className="iv-note">A causal target, not a forecast: qualified revenue can fund agent-directed resources and infrastructure, broader markets can diversify learning, and authentic performance and evidence may earn organic attention. Reconciled external profit may support conditional liquidity and burn. No revenue, profitability, token appreciation or self-sustainability is guaranteed or implied.</p>
   </div>;
 }

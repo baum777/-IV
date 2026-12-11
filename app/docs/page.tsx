@@ -8,17 +8,17 @@ const SECTIONS = [
   {
     "id": "overview",
     "title": "System Overview",
-    "body": "THE FOURTH is an experimental cognitive economy: four independent identities investigate real markets, make governed paper decisions and learn from recorded outcomes. Genesis aims to qualify observable paper execution before a separately authorized $IV launch. Settled creator revenue may later fund permanent intelligence. Architecture and adopted policy are not evidence of an active session, income or self-sustainability."
+    "body": "THE FOURTH is a sovereign cognitive economy in development. Four independent identities investigate real markets, make their own decisions within delegated authority and learn from recorded outcomes. The goal is the earliest independently admitted PAPER operation, parallel qualification and progressive REAL sovereignty. Token launch is intended to capitalize an observably working system rather than start it. Constitution v2 describes the target, not proof of implementation, income or current activity."
   },
   {
     "id": "architecture",
     "title": "Four-Agent Architecture",
-    "body": "M01 FIRE, M02 WATER, M03 AIR and M04 EARTH share market evidence and infrastructure, not necessarily conclusions. Each develops individual hypotheses, private persistent knowledge, strategies and economic books. Identity is independent of model, provider and wallet. All four have equal functional scope; there are no fixed trading specializations. Financial authority remains deterministic."
+    "body": "M01 FIRE, M02 WATER, M03 AIR and M04 EARTH share market evidence and infrastructure, not necessarily conclusions. Each has individual memory, strategies, risk tolerance and economic books. The target permits agent-directed model selection, combination, versioned strategy prompts and qualified analysis tools without changing identity or protected authority. Private knowledge may be shared selectively and voluntarily. No fixed elemental trading roles, cross-agent capital recourse or automatic performance redistribution."
   },
   {
     "id": "market",
     "title": "Market Intelligence",
-    "body": "Montra on Elysium is the initial market environment. Discovery, token lifecycle, liquidity, holder and creator context and competing opportunities inform research. Native evidence takes precedence over optional external enrichment. HyperCore read-only acquisition is a separate capability from perpetual execution. Current coverage, freshness and qualification must be established by the Observatory, not inferred from architecture."
+    "body": "Montra on Elysium is the initial market environment. Continuous observations and agent-defined opportunity triggers support individual watchlists, instrument discovery, token lifecycles, liquidity and market context. Agents may research additional data sources and markets; execution requires separately qualified adapters. HyperCore acquisition and perpetual execution remain distinct. Current coverage and freshness require published evidence."
   },
   {
     "id": "scanner",
@@ -43,32 +43,32 @@ const SECTIONS = [
   {
     "id": "ecosystem",
     "title": "Genesis & Revenue-backed Activation",
-    "body": "The intended sequence is functional zero-cost papertrading, a publicly observable runtime, a separately authorized $IV launch and progressive activation of permanent intelligence from reconciled creator revenue. No launch, income or activation is guaranteed. Funding and qualification determine which capabilities can operate."
+    "body": "Operational first: compatible market, execution and accounting paths, current resource admission, applicable signed PAPER authority and durable recovery permit independently qualified PAPER operation without waiting for token launch, public deployment or REAL readiness. Launch, publication and qualification proceed independently. Actual token launch requires applicable owner authority; settled creator revenue may capitalize the system. REAL requires separate valid authority, verified capital and instrument-specific qualification. PAPER continues as an experiment lane alongside authorized REAL."
   },
   {
     "id": "decision",
     "title": "Decision Intelligence",
-    "body": "Genesis targets governed free native inference with verified allowance and a session-bound Perplexity Decider V1.3 Free in SHADOW mode via OpenRouter. Shadow assessments do not alter native decisions. The permanent target is four native models plus shared Groundhog (D01) and Bison (D02); D03 is a session-bound extension. Assessment is not financial authority. Bindings and operational states require independent qualification."
+    "body": "Decision Intelligence is an independent learning meta-intelligence in SHADOW mode: advisory, challenger, retrospective evaluation and cross-agent scientific abstraction. It has no trading, veto, command or governance vote authority. Its absence does not block unrelated admitted trading; its own qualification remains separate. Four agents decide independently. Deterministic admission enforces the applicable grant, owned capital, risk and cost limits. Model and provider bindings are replaceable resources, not identities."
   },
   {
     "id": "economy",
     "title": "Economic Architecture",
-    "body": "Adopted policy v2.0.0 separates settled creator revenue from qualified realized external net profit. The operating share of creator revenue is subdivided 70:20:10. Eligible capital and intelligence pools each protect a 70% equal base (17.5% per agent) and retain 30% for qualification-bound variable allocation. Net profit must clear costs, prior losses, the high-water mark, obligations, free capital and reserve requirements. W02 receives 60% of qualifying profit, including 50% earmarked for token sustainability. Paper PnL, unrealized appreciation, financing and own-token appreciation are not distributable external profit. The proposed nominal 5% total trading fee is not the creator-revenue split or guaranteed income."
+    "body": "Constitution v2 defines Economic Policy 3.0.0 as a target revision, not an adopted backend implementation. The inspected backend retains Policy 2.0.0. Baseline creator and profit allocations remain 20/56/16/8 and 40/10/35/15. The target removes the mandatory agent-level 70/30 allocation, historical loss-recovery and high-water-mark gates, fixed reserve horizon and automatic performance redistribution. Distributable profit is settled external realized net profit within a defined accounting window, including realized losses and attributable costs. Principal, paper PnL, unrealized gains, financing, own-token appreciation and duplicate receipts are excluded. The 10% treasury bucket has no fixed accumulation target; 50% is earmarked for separate conditional liquidity and burn. A nominal 5% target trading fee is not a creator-revenue share or guaranteed income."
   },
   {
     "id": "wallets",
     "title": "Treasury & Account Separation",
-    "body": "Nine logical accounts separate ownership and development (W00), trading capital (W01), intelligence (W01B), infrastructure (W01C), protected treasury (W02) and four individual agent accounts (W-M01 through W-M04). Logical accounts are not proof of deployed custody. HYPE, IV, USDC collateral and provider credits must not be aggregated without explicit valuation. The treasury targets a 90-day operating reserve and evaluates every three hours; evaluation is not execution. Liquidity and burn budgets are segregated. The legacy 50/30/20 allocation applies only to reconciled unallocated surplus, never to already earmarked profits. Buybacks, LP positions, fees and burns require authorization and settlement evidence."
+    "body": "Nine logical accounts distinguish development, trading capital, intelligence, infrastructure, treasury and four individual agent accounts. Logical accounts are not custody evidence. The constitutional target protects settled owned capital less non-overlapping obligations, reservations, locked margin, pending settlements, required transaction costs and authorized commitments. HYPE, IV, USDC and provider credits remain typed and distinct. Three-hour UTC treasury evaluations remain the baseline, not execution authority. No fixed 90-day reserve target in the new policy; historic reserve diagnostics remain source-bound. Agents retain ordinary revenue eligibility after losses without cross-agent bailout. Regular agent revenue formula and precise settlement valuation require adopted rules."
   },
   {
     "id": "payments",
     "title": "Payment Architecture",
-    "body": "OpenRouter is the intended unified inference and billing gateway. The autonomous payment layer targets qualified conversion, credits and machine payments, subject to financial admission and receipt reconciliation. Real payment and conversion paths are not asserted operational. The initial revenue-funded milestone is $5 in finalized, unencumbered creator rewards allocated to W01B. It triggers funding evaluation, not a calendar-based model switch. The first target purchase is $5 of OpenRouter credits, with all additional costs covered separately. A supported payment route, attributed credit settlement, signed financial authorization and paid-model qualification are required before any transition. Automatic payment is not currently established. The preferred permanent native targets are DeepSeek V4 Flash 0731, Qwen3.6 Flash, Claude Haiku 5.5 and GLM 5.3 Flash, with Groundhog and Bison as shared decision resources. These are targets, not claims of live bindings."
+    "body": "Inference providers and models are replaceable resources. The target allows each agent to evaluate, combine and switch qualified models within its own resource and provider authority. Free inference requires verified allowance and actual cost reconciliation; paid inference requires bounded reservations and receipt reconciliation. The existing $5 revenue-funded bootstrap threshold is an economic baseline, not a PAPER gate or automatic purchase. No automatic top-up, payment, model activation or budget increase is implied."
   },
   {
     "id": "research",
     "title": "Research Methodology",
-    "body": "Learning starts with an observation and a frozen hypothesis, followed by a recorded decision, empirical outcome, attribution, reflection, abstraction, validation and revision. Reflexion and ExpeL inform the target methodology; this is experience-based knowledge development, not a claim of model-weight training. Research references are evaluated at 5 minutes, 15 minutes, 1 hour, 6 hours, 24 hours and 7 days. Reference outcomes are not executable returns. Private knowledge remains isolated unless provenance and permission support selective transfer."
+    "body": "Learning starts with observation, a frozen hypothesis, prediction, decision, empirical outcome, attribution, reflection, abstraction, validation and revision. Reflexion and ExpeL inform the target methodology, not model-weight training or guaranteed improvement. Private persistent memory is separate from voluntary shared knowledge. Independent meta-intelligence may abstract cross-agent evidence with provenance; competing hypotheses remain valid. Agents may develop versioned tools and strategies, subject to PAPER evaluation and rollback. Reference outcomes are not executable returns."
   },
   {
     "id": "evidence",
@@ -78,7 +78,12 @@ const SECTIONS = [
   {
     "id": "playback",
     "title": "Evidence Playback & Technical Glossary",
-    "body": "L0 is the architectural policy model: explicit, user-triggered walkthroughs, not runtime activity. L1 is historical playback and requires an independently qualified recording manifest. L2 is event motion and requires independently verified, current, exactly matched new events and a qualified current-batch trust source. Freshness alone does not grant motion admission. Without those prerequisites the corresponding renderer remains inactive. Technical account labels: W00 is ownership and development; W01 is trading capital; W01B is intelligence; W01C is infrastructure and operations; W02 is treasury; W-M01 through W-M04 are logical individual identity accounts, not proof of deployed custody. D03 is the session-bound decision assessment extension; it is not financial authority."
+    "body": "L0 is the architectural policy model: explicit, user-triggered walkthroughs, not runtime activity. L1 is historical playback and requires an independently qualified recording manifest. L2 is event motion and requires independently verified, current, exactly matched new events and a qualified current-batch trust source. Freshness alone does not grant motion admission. Without those prerequisites the corresponding renderer remains inactive. Technical account labels: W00 is ownership and development; W01 is trading capital; W01B is intelligence; W01C is infrastructure and operations; W02 is treasury; W-M01 through W-M04 are logical individual identity accounts, not proof of deployed custody. D03 is the independent SHADOW meta-intelligence: advisory, challenger and scientific abstraction, without trade, veto, command or vote authority."
+  },
+  {
+    "id": "governance",
+    "title": "Progressive Sovereignty & Governance",
+    "body": "The constitutional target delegates progressively through signed, scoped, revocable and time-bounded grants. Agents may propose and simulate economic changes, vote independently with evidence-based topic-specific competence weights and review or roll back effects. Meta-intelligence evaluates but has no vote. Quorum, weighting, parameter bounds and review windows require adopted rules. Identity, ownership, custody, secrets, financial conservation, core execution and authority issuance remain protected. Shared public communication is intended only after actual token and economy activation and applicable publication authority."
   },
   {
     "id": "security",
@@ -88,7 +93,7 @@ const SECTIONS = [
   {
     "id": "qualification",
     "title": "Qualification Status",
-    "body": "Structural integration, deterministic qualification and field qualification are different. The proposed Genesis field run remains an admission objective, not a claim of present activity. SC-08 integration is a public research consumer capability; its source and strategy promotion remain unqualified. Current agent activity, live market coverage, token deployment and economic results require valid current published evidence."
+    "body": "Controlled interface qualification, actual PAPER field operation, separately authorized REAL, launch, economic settlement, publication and infrastructure recovery are independent evidence scopes. A missing meta-intelligence result leaves that lane or cohort qualification incomplete without vetoing otherwise admitted agent actions. Isolate faults to the affected agent, resource or venue unless a shared invariant is threatened. No source document, repository merge, controlled test or readiness verdict establishes active operation or execution authority."
   },
   {
     "id": "limitations",
@@ -138,6 +143,7 @@ const CHAPTERS = [
     "ids": [
       "evidence",
       "playback",
+      "governance",
       "security",
       "qualification",
       "limitations"
@@ -199,13 +205,13 @@ function Illustration({id}:{id:string}){
   switch(id){
     case "architecture":return <Minds/>;
     case "scanner":return <Flow title="Research-only / SC-08" steps={["Finalized + head discovery","Evidence & risk checks","Frozen watchlist / quarantine","Reference outcomes"]} note="Bounded aggregates only. Decision eligibility: false. Strategy promotion: blocked. No executable return is asserted."/>;
-    case "decision":return <Flow title="Authority boundary / target" steps={["Native proposal","Optional shadow assessment","Authority, risk & cost gate","Authorized paper action"]} note="A refused request stops at admission. Assessment cannot authorize dispatch or execution; receipts must reconcile."/>;
+    case "decision":return <Flow title="Authority boundary / target" steps={["Independent decision","Authority, risk & cost admission","Authorized PAPER or REAL","Reconciled outcome"]} note="Independent SHADOW advice is a separate, non-blocking lane, not a step or veto. PAPER and REAL require separate grants. Receipts must reconcile."/>;
     case "research":return <><Flow title="Scientific learning / target" steps={["Observe & freeze","Evaluate outcome","Attribute & reflect","Abstract & validate","Revise knowledge"]} note="Reflexion + ExpeL-oriented experience abstraction. Inconclusive and negative outcomes remain evidence."/><div className="flex flex-wrap gap-2" aria-label="Evaluation horizons">{["5 min","15 min","1 hour","6 hours","24 hours","7 days"].map(h=><span key={h} className="border border-[var(--read-border-strong)] px-3 py-2 font-mono text-xs text-[var(--read-muted)]">{h}</span>)}</div></>;
     case "horizons":return <Flow title="Capability progression / not dates" steps={["Genesis","Expansion","Dimension","Convergence","Autonomy"]} note="Each stage requires independent qualification; the arrows are a roadmap, not a current operational status."/>;
-    case "ecosystem":return <Flow title="Conditional activation" steps={["Qualified paper field run","Authorized token launch","Settled creator rewards","Funded intelligence"]} note="Each transition requires its own evidence and authorization. A launch or revenue is not guaranteed."/>;
-    case "economy":return <><Allocation title="01 / Settled creator revenue" items={creatorPolicy} note="Policy v2.0.0. Percentages of eligible creator revenue; not the nominal total trading fee."/><Allocation title="02 / Eligible realized external net profit" items={profitPolicy} note="Policy v2.0.0. 60% goes to W02, including 50% earmarked for conditional sustainability. No paper PnL enters this flow."/><Flow title="Conditional profit qualification" steps={["Realized external result","Costs & loss recovery","High-water mark","Free capital & reserve","Distribution eligibility"]} note="Earmarking is not execution, a holder entitlement or a promise of future returns."/></>;
-    case "wallets":return <figure className={figure}><p className={mono}>Logical account model / not custody evidence</p><div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">{["W00 / Development","W01 / Trading","W01B / Intelligence","W01C / Infrastructure","W02 / Treasury","W-M01 / FIRE","W-M02 / WATER","W-M03 / AIR","W-M04 / EARTH"].map(a=><div key={a} className="border border-[var(--read-border-strong)] p-3 text-xs text-[var(--read-muted)]">{a}</div>)}</div><figcaption className={caption}>90-day reserve target · 3-hour evaluation cadence · separate LP and burn budgets. Actual custody and balances require independent evidence.</figcaption></figure>;
-    case "payments":return <Flow title="Conditional revenue-funded bootstrap" steps={["$5 eligible W01B rewards","Qualified payment route & costs","Authorized checkout","Credit settlement","Paid-model qualification"]} note="The threshold triggers evaluation, not automatic payment or model switching."/>;
+    case "ecosystem":return <Flow title="Conditional activation" steps={["Independently admitted PAPER","Separately authorized token launch","Settled creator revenue","Qualified economic resources"]} note="Capitalization target, not a global activation gate. PAPER, publication and launch readiness proceed independently; REAL requires separate valid authority."/>;
+    case "economy":return <><Allocation title="01 / Settled creator revenue" items={creatorPolicy} note="Constitutional target 3.0.0 retains Policy 2.0.0 baseline shares. Percentages of eligible creator revenue; not the nominal trading fee."/><Allocation title="02 / Eligible realized external net profit" items={profitPolicy} note="Unchanged baseline shares under the constitutional target. 60% treasury and sustainability, including 50% earmarked for conditional liquidity and burn. No PAPER PnL enters this flow."/><Flow title="Conditional profit qualification" steps={["Settled external result","Window losses & costs","Actual obligations & isolation","Qualified net profit","Distribution eligibility"]} note="Earmarking is not execution, a holder entitlement or a promise of future returns."/></>;
+    case "wallets":return <figure className={figure}><p className={mono}>Logical account model / not custody evidence</p><div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">{["W00 / Development","W01 / Trading","W01B / Intelligence","W01C / Infrastructure","W02 / Treasury","W-M01 / FIRE","W-M02 / WATER","W-M03 / AIR","W-M04 / EARTH"].map(a=><div key={a} className="border border-[var(--read-border-strong)] p-3 text-xs text-[var(--read-muted)]">{a}</div>)}</div><figcaption className={caption}>Constitutional target: actual obligations, no fixed reserve horizon · 3-hour evaluation cadence · separate LP and burn budgets. Actual custody and balances require independent evidence.</figcaption></figure>;
+    case "payments":return <Flow title="Conditional revenue-funded bootstrap / not a PAPER gate" steps={["$5 eligible W01B rewards","Qualified payment route & costs","Authorized checkout","Credit settlement","Paid-model qualification"]} note="The threshold triggers evaluation, not automatic payment or model switching."/>;
     case "security":return <Flow title="Read-only publication boundary" steps={["Private runtime","Scope & privacy filter","Signed projection","Consumer validation","Public Observatory"]} note="No public execution or financial authority. Publication is one-way."/>;
     default:return null;
   }
@@ -217,9 +223,9 @@ export default async function DocsPage() {
     <header className="relative overflow-hidden border-b border-[var(--read-border)] pb-10 pt-5 sm:pt-12">
       <div className="grid items-center gap-8 md:grid-cols-[1fr_240px]">
         <div>
-          <p className={mono}>THE FOURTH / Living Whitepaper / v4.0</p>
+          <p className={mono}>THE FOURTH / Living Whitepaper / Constitution v2</p>
           <h1 className="mt-4 !text-[clamp(36px,6vw,74px)]">Four minds.<br/>One evolving economy.</h1>
-          <p className="mt-5 max-w-[64ch] text-base text-[var(--read-text-secondary)]">An experimental architecture for independent cognition, empirical learning and bounded economic capability.</p>
+          <p className="mt-5 max-w-[64ch] text-base text-[var(--read-text-secondary)]">A sovereign cognitive economy in development: independent decisions, continuous experimentation and progressive economic autonomy.</p>
           <div className="mt-6 flex flex-wrap gap-3"><Link href="/observatory" className="iv-button primary">View Observatory <span aria-hidden="true">↗</span></Link><Link href="/economy" className="iv-button">Economic evidence <span aria-hidden="true">↗</span></Link></div>
         </div>
         <svg viewBox="0 0 240 210" fill="none" className="mx-auto w-full max-w-[220px]" aria-hidden="true">
@@ -229,7 +235,7 @@ export default async function DocsPage() {
           <circle cx="120" cy="110" r="5" fill="#f4f4f4"/>
         </svg>
       </div>
-      <div className="mt-8 border-l border-[var(--read-border-strong)] pl-4 text-sm leading-relaxed text-[var(--read-muted)]"><strong className="text-[var(--read-text)]">Reading this document.</strong> Defined architecture and adopted policy are not operational evidence. Flows show dependencies or conditional paths, not guaranteed execution. Current observations belong to the Observatory.</div>
+      <div className="mt-8 border-l border-[var(--read-border-strong)] pl-4 text-sm leading-relaxed text-[var(--read-muted)]"><strong className="text-[var(--read-text)]">Reading this document.</strong> Constitution v2 defines the target. Economic Policy 3.0.0 implementation and adoption in the backend are not established; the inspected backend retained 2.0.0. Defined architecture and adopted policy are not operational evidence. Flows show dependencies or conditional paths, not guaranteed execution. Current observations belong to the Observatory.</div>
     </header>
     <div className="grid min-w-0 gap-8 lg:grid-cols-[200px_minmax(0,1fr)]">
       <nav aria-label="Whitepaper contents" className="lg:sticky lg:top-24 lg:self-start">

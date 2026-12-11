@@ -11,7 +11,7 @@ function PolicyBar({ items }: { items: readonly { name: string; pct: number }[] 
   return (
     <div className="iv-reference-policy-bar" aria-hidden="true">
       <div data-iv-reference-allocation="">{items.map((item, i) => (
-        <span key={item.name} style={{ flexGrow: item.pct, background: ["#e5e5e5", "#a0a0a0", "#77787b", "#505156"][i % 4] }} />
+        <span key={item.name} style={{ flexGrow: item.pct, background: ["var(--iv-policy-tone-1,#e5e5e5)", "var(--iv-policy-tone-2,#a0a0a0)", "var(--iv-policy-tone-3,#77787b)", "var(--iv-policy-tone-4,#505156)"][i % 4] }} />
       ))}</div>
     </div>
   );
@@ -28,7 +28,7 @@ function Rows({ items }: { items: readonly { name: string; pct: number }[] }) {
 export function EconomicMetabolism({ walkthrough, onExplain, motionAllowed }: { walkthrough: { kind: string | null; animate: boolean } | null; onExplain: (kind: string | null) => void; motionAllowed: boolean }) {
   const focus = (kind: string) => walkthrough?.kind === kind;
   return (
-    <section className={styles.scene} aria-label="Economic metabolism">
+    <section className={styles.scene+" iv-economy-policy"} aria-label="Economic metabolism">
       <div className={styles.explainControls} role="group" aria-label="Explain policy relationships">
         <span>Policy relationships · user-triggered, not runtime activity</span>
         {([["creator", "Creator allocation"], ["profit", "Profit allocation"]] as const).map(([kind, label]) => (

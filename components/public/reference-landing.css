@@ -111,3 +111,20 @@ body:has(dialog[open]) .iv-reference-cursor{opacity:0}
 .iv-audit-relationship-list ol{list-style:decimal;padding-left:22px;margin-top:8px;color:#bcbcbc;font-size:14px;line-height:1.6}
 .iv-audit-relationship-list li{padding:4px 0}
 @media(max-width:768px){.iv-reference.iv-narrative .iv-landing-horizons li{grid-template-columns:1fr}.iv-reference [data-reference-layout=true]>figure{display:none}.iv-audit-relationship-list{grid-column:auto}.iv-reference .iv-reference-card-cta{margin-top:16px}}
+
+
+/* Paper Blueprint reading surfaces; architecture and identity remain dark. */
+.iv-reference.iv-narrative .iv-economy-reading{
+ color:var(--read-text);background:var(--read-bg);padding-inline:clamp(12px,2vw,24px);border-color:var(--read-border);
+}
+.iv-reference.iv-narrative .iv-economy-reading h2,.iv-reference .iv-economy-reading h3{color:var(--read-text)}
+.iv-reference.iv-narrative .iv-economy-reading>p,.iv-reference .iv-economy-reading .iv-sustain-hero p{color:var(--read-text-secondary)}
+.iv-reference .iv-economy-reading .iv-kicker,.iv-reference .iv-economy-reading .iv-note{color:var(--read-muted)}
+.iv-reference .iv-economy-reading .iv-sustain-hero,.iv-reference .iv-economy-reading .iv-chain-block{border-color:var(--read-border)}
+.iv-reference .iv-economy-reading .iv-chain li{color:var(--read-text);background:var(--read-card);border-color:var(--read-border-strong)}
+.iv-reference .iv-economy-reading .iv-chain li::after{color:var(--read-muted)}
+.iv-reference .iv-economy-reading .iv-reference-policy-bar{background:var(--read-border)}
+.iv-reference .iv-economy-reading a{text-decoration:underline;text-underline-offset:3px}
+.iv-reference .iv-economy-reading :focus-visible{outline-color:var(--read-focus)}
+[data-theme="light"] .iv-economy-reading{--iv-policy-tone-1:#090909;--iv-policy-tone-2:#494949;--iv-policy-tone-3:#66676b;--iv-policy-tone-4:#77736a}
+@media(prefers-color-scheme:light){html:not([data-theme]) .iv-economy-reading{--iv-policy-tone-1:#090909;--iv-policy-tone-2:#494949;--iv-policy-tone-3:#66676b;--iv-policy-tone-4:#77736a}}

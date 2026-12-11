@@ -13,7 +13,7 @@ import {useEffect,useRef,useState,type ReactNode} from "react";
 import "./reference-landing.css";
 import {projectionLabel,projectionReason,evidenceTime} from "./landing-presentation";
 function Section({id,n,title,children}:{id:string;n:string;title:string;children:ReactNode}){
- return <section id={id} className="iv-narrative-section" aria-labelledby={id+"-title"}><div className="iv-kicker">{n}</div><h2 id={id+"-title"} data-iv-architecture-reveal="">{title}</h2>{children}</section>;
+ return <section id={id} className={"iv-narrative-section"+(id==="flywheel"?" iv-reading-surface iv-economy-reading":"")} aria-labelledby={id+"-title"}><div className="iv-kicker">{n}</div><h2 id={id+"-title"} data-iv-architecture-reveal="">{title}</h2>{children}</section>;
 }
 function Geometry({variant}:{variant:number}){return <svg viewBox="0 0 100 100" aria-hidden="true"><IdentityGlyph variant={variant}/></svg>;}
 function Sigil(){

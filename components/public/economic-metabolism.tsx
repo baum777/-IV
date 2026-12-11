@@ -5,8 +5,9 @@ import styles from "./living-economy.module.css";
 
 const total = (items: readonly { pct: number }[]) => items.reduce((sum, row) => sum + row.pct, 0);
 const operating = creatorPolicy.filter((a) => a.wallet !== "W00");
-const retained = profitPolicy.filter((a) => a.name === "Agent compounding");
-const treasury = profitPolicy.filter((a) => a.name !== "Agent compounding");
+const retained = profitPolicy.filter((a) => a.name === "Agent Retention");
+const loyalty = profitPolicy.filter((a) => a.name === "Holder Loyalty");
+const treasuryLpBurn = profitPolicy.filter((a) => a.name !== "Agent Retention" && a.name !== "Holder Loyalty");
 function PolicyBar({ items }: { items: readonly { name: string; pct: number }[] }) {
   return (
     <div className="iv-reference-policy-bar" aria-hidden="true">
@@ -29,7 +30,7 @@ export function EconomicMetabolism({ walkthrough, onExplain, motionAllowed }: { 
   const focus = (kind: string) => walkthrough?.kind === kind;
   return (
     <section className={styles.scene+" iv-economy-policy"} aria-label="Economic metabolism">
-      <p className={styles.note}><strong>Constitution v2 · Economic Policy 3.0.0 target.</strong> The allocation shares are unchanged from Policy 2.0.0. The backend policy inspected on 11 December 2026 still describes 2.0.0; implementation of the revised rules is not established by this page. Historical records retain their original policy.</p>
+      <p className={styles.note}><strong>Constitution v3.1 · Economic Policy target.</strong> Qualified available realized net profit divides into five published buckets: agent retention, treasury, buyback and liquidity, buyback and burn, and a distinct holder-liability allocation. The backend policy inspected on 11 December 2026 still describes the prior policy; implementation of the revised rules is not established by this page. Historical records retain their original policy.</p>
       <div className={styles.explainControls} role="group" aria-label="Explain policy relationships">
         <span>Policy relationships · user-triggered, not runtime activity</span>
         {([["creator", "Creator allocation"], ["profit", "Profit allocation"]] as const).map(([kind, label]) => (
@@ -57,8 +58,9 @@ export function EconomicMetabolism({ walkthrough, onExplain, motionAllowed }: { 
         <p className={styles.gate}>Target qualification: settled external realized net profit in the defined accounting window, including realized losses and attributable fees, funding and gas. Protect actual obligations, pending settlements, margin and authorized reservations without double counting. No historical high-water-mark gate, mandatory prior-loss catch-up or fixed reserve horizon in the target.</p>
         <PolicyBar items={profitPolicy} />
         <Rows items={retained} />
-        <div className={styles.pool}><strong>60% · Treasury &amp; Sustainability Allocation</strong><Rows items={treasury} /></div>
-        <p>Total allocation: {total(profitPolicy)}%. Paper PnL, principal, unrealized gains, external financing and own-token appreciation never qualify.</p>
+        <div className={styles.pool}><strong>{total(treasuryLpBurn)}% · Treasury, liquidity and burn</strong><Rows items={treasuryLpBurn} /></div>
+        <div className={styles.pool}><strong>{total(loyalty)}% · Holder loyalty (distinct liability)</strong><Rows items={loyalty} /></div>
+        <p>Total allocation: {total(profitPolicy)}%. Paper PnL, principal, unrealized gains, external financing and own-token appreciation never qualify. Holder loyalty is funded from qualified available realized net profit and is a liability, not a guaranteed return.</p>
       </section>
       <p className={styles.note}>All percentages refer to the respective source total. The 10% treasury bucket is not a mandatory reserve-duration target. Liquidity and burn budgets remain separate. Baseline parameters may change only through valid delegated governance or owner authority. Neither lane asserts current receipts, allocations or transfers.</p>
       <p className={styles.note}><Link href="/docs#playback">Evidence and playback methodology →</Link></p>

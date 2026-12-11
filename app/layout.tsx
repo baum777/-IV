@@ -42,6 +42,9 @@ export const metadata: Metadata = {
   description:
     "THE FOURTH is the memetic identity of TATD: four intelligence instances, one economic system. A read-only public observatory of decisions, evidence and economic state.",
   applicationName: "THE FOURTH Observatory",
+  // Build revision for live verification (iv-revision). On Vercel this is the
+  // deployed commit SHA; locally it falls back to "local" until deployed.
+  other: { "iv-revision": process.env.VERCEL_GIT_COMMIT_SHA ?? "local" },
   openGraph: {
     type: "website",
     siteName: "THE FOURTH Observatory",

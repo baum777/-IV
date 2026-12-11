@@ -3,6 +3,8 @@ import Link from "next/link";
 import {usePathname} from "next/navigation";
 import {useEffect,useRef} from "react";
 const routes=[["/observatory","Observatory"],["/agents","Agents"],["/economy","Economy"],["/research","Research"],["/docs","Docs"]];
+// Legal pages are current public pages, not archival legacy surfaces.
+const legalRoutes=["/impressum","/privacy"];
 export function PublicNavigation(){
  const path=usePathname();
  const dialog=useRef<HTMLDialogElement>(null);
@@ -15,7 +17,7 @@ export function PublicNavigation(){
   media.addEventListener("change",sync);return()=>media.removeEventListener("change",sync);
  },[]);
  return <><header className={"iv-header"+(path==="/"?" iv-reference-header":"")}><div className="iv-header-inner">
-  <Link href="/" className="iv-logo" aria-label="THE FOURTH home" aria-current={path==="/"? "page":undefined}>{path==="/"&&<span className="iv-reference-brand-mark" aria-hidden="true">IV</span>}<span>THE FOURTH<small>INTELLIGENCE MADE MATTER.</small></span></Link>
+  <Link href="/" className="iv-logo" aria-current={path==="/"? "page":undefined}>{path==="/"&&<span className="iv-reference-brand-mark" aria-hidden="true">IV</span>}<span>THE FOURTH</span> <small>INTELLIGENCE MADE MATTER.</small></Link>
   <nav className="iv-desktop-nav" aria-label="Main navigation">{routes.map(([href,name])=><Link key={href} href={href} aria-current={path===href?"page":undefined}>{name}</Link>)}</nav>
   <button ref={trigger} type="button" className="iv-mobile-menu" aria-haspopup="dialog" aria-controls="iv-mobile-navigation" onClick={()=>dialog.current?.showModal()}>Menu</button>
  </div></header>
@@ -23,5 +25,5 @@ export function PublicNavigation(){
   <header><h2 id="iv-menu-title">Navigation</h2><button type="button" aria-label="Close navigation" onClick={close}>×</button></header>
   <nav aria-label="Mobile navigation">{routes.map(([href,name])=><Link key={href} href={href} onClick={close} aria-current={path===href?"page":undefined}>{name}<span aria-hidden="true">→</span></Link>)}</nav>
  </dialog>
- {path!=="/"&&!routes.some(([href])=>href===path)&&<div className="iv-archive">Legacy evidence / archival interface · Not the current economic policy or live v2 projection. <Link href="/observatory">Return to Observatory</Link></div>}</>;
+ {path!=="/"&&!routes.some(([href])=>href===path)&&!legalRoutes.includes(path)&&<div className="iv-archive">Legacy evidence / archival interface · Not the current economic policy or live v2 projection. <Link href="/observatory">Return to Observatory</Link></div>}</>;
 }

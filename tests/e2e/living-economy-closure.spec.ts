@@ -14,9 +14,17 @@ test("all five explorer views and five walkthroughs are keyboard-operable",async
   await expect(nav.locator('button[aria-pressed="true"]')).toHaveCount(1);
   await expect(scene.getByRole("heading",{name:name==="Evidence"?"Public evidence inspector":name+" / architecture"})).toBeVisible();
  }
- for(const name of ["Genesis geometry","Governed action","Learning cycle","Creator allocation","Profit allocation"]){
+ for(const name of ["Genesis geometry","Governed action","Learning cycle"]){
   const button=scene.getByRole("button",{name,exact:true});await button.focus();await page.keyboard.press("Space");
   await expect(button).toHaveAttribute("aria-pressed","true");await expect(scene.getByRole("status")).not.toBeEmpty();
+  await expect(scene.locator("[data-policy-motion]")).toHaveCount(0);
+ }
+ // Creator/profit walkthroughs live with the Economic Metabolism lanes (#flywheel); the shared
+ // walkthrough state keeps them in sync with the organism, which never draws a lane trace.
+ const economy=page.getByRole("region",{name:"Economic metabolism"});
+ for(const name of ["Creator allocation","Profit allocation"]){
+  const button=economy.getByRole("button",{name,exact:true});await button.focus();await page.keyboard.press("Space");
+  await expect(button).toHaveAttribute("aria-pressed","true");await expect(economy.getByRole("status")).not.toBeEmpty();
   await expect(scene.locator("[data-policy-motion]")).toHaveCount(0);
  }
 });

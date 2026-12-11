@@ -2,10 +2,11 @@ import {test,expect} from "@playwright/test";
 
 test("landing preserves canonical origin, six sections and identity dialog focus",async({page})=>{
  await page.goto("/");
- await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href","https://iv.uniterasystems.com/");
+ // D13: the canonical root is emitted without a trailing slash; Next normalizes it.
+ await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href","https://iv.uniterasystems.com");
  await expect(page.locator("html")).toHaveAttribute("lang","en");
  await expect(page.locator(".iv-narrative > section")).toHaveCount(5);
- const trigger=page.getByRole("link",{name:"Explore FIRE"});
+ const trigger=page.locator("article.iv-landing-agent").first().locator("a:has-text('View identity →')");
  await trigger.click();
  const dialog=page.getByRole("dialog",{name:"FIRE"});
  await expect(dialog).toBeVisible();
@@ -36,7 +37,7 @@ test("mobile sheet distance dismissal and reduced-motion close",async({page})=>{
  await page.setViewportSize({width:390,height:844});
  await page.emulateMedia({reducedMotion:"no-preference"});
  await page.goto("/");
- const trigger=page.getByRole("link",{name:"Explore FIRE"});
+ const trigger=page.locator("article.iv-landing-agent").first().locator("a:has-text('View identity →')");
  await trigger.click();
  const handle=page.locator("dialog[open] .iv-agent-handle");
  const box=await handle.boundingBox();
@@ -62,7 +63,7 @@ test("reference visual system is responsive and reduced motion remains usable",a
   expect(await page.locator(".iv-reference-minds-heading").evaluate(e=>getComputedStyle(e).position)).toBe(width>=1024?"sticky":"static");
   expect(await page.locator(".iv-narrative-minds").evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(" ").length)).toBe(width<=768?1:2);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-  await page.getByRole("link",{name:"Explore FIRE",exact:true}).click();
+  await page.locator("article.iv-landing-agent").first().locator("a:has-text('View identity →')").click();
   await expect(page.getByRole("dialog",{name:"FIRE"})).toBeVisible();
   await expect(page.getByText("No current focus published")).toBeVisible();
   await page.keyboard.press("Escape");await expect(page.getByRole("dialog",{name:"FIRE"})).not.toBeVisible();
@@ -76,8 +77,8 @@ test("failed projection settles honestly across hero, domains and public evidenc
  await expect(page.locator("#identity .iv-status b")).toHaveText("UNAVAILABLE");
  await expect(page.locator("#identity .iv-status")).toContainText("could not be retrieved");
  await expect(page.locator("#proof .iv-proof-grid strong")).toHaveText(["UNAVAILABLE","UNAVAILABLE","UNAVAILABLE","UNAVAILABLE"]);
- await expect(page.locator("#flywheel [data-domain]")).toHaveCount(7);
- for(const chip of await page.locator("#flywheel [data-domain]").all())await expect(chip).not.toContainText("CHECKING");
+ await expect(page.locator("#organism [data-domain]")).toHaveCount(7);
+ for(const chip of await page.locator("#organism [data-domain]").all())await expect(chip).not.toContainText("CHECKING");
  await expect(page.locator(".iv-reference-card-sub")).toHaveText(["Layered triangular geometry","Flowing wave geometry","Orbital ellipse geometry","Nested square geometry"]);
  await expect(page.locator("#expansion .iv-audit-disclosure").last()).not.toHaveAttribute("open","");
  await page.getByText("Venue scope and evidence boundaries",{exact:true}).click();
@@ -101,7 +102,7 @@ test.describe("static landing",()=>{
   await page.goto("/");
   await expect(page.locator("#identity .iv-status b")).toHaveText("NOT VERIFIED");
   await expect(page.locator("#proof .iv-proof-grid strong")).toHaveText(["NOT VERIFIED","NOT VERIFIED","NOT VERIFIED","NOT VERIFIED"]);
-  for(const chip of await page.locator("#flywheel [data-domain]").all())await expect(chip).toContainText("NOT VERIFIED");
+  for(const chip of await page.locator("#organism [data-domain]").all())await expect(chip).toContainText("NOT VERIFIED");
   await expect(page.locator("#identity .iv-status")).toContainText("JavaScript-enabled browser");
   await expect(page.getByRole("heading",{name:"How the system works"})).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang","en");

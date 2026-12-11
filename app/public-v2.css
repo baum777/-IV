@@ -42,7 +42,7 @@ body{background:#090909;color:#f4f4f4}
 .iv-class[data-class=OBSERVED]{color:#ededed;border-color:#7d7d7d}.iv-class[data-class=OBSERVED]::before{background:currentColor}
 .iv-class[data-class=QUALIFIED]{color:#c4c4c4;border-color:#5f5f5f}
 .iv-class[data-class=PARTIAL]{color:#9a9a9a;border-color:#4d4d4d}.iv-class[data-class=PARTIAL]::before{border-style:dashed}
-.iv-class[data-class=PLANNED]{color:#767676;border-color:#3d3d3d}.iv-class[data-class=PLANNED]::before{border-style:dotted}
+.iv-class[data-class=PLANNED]{color:#aaa;border-color:#3d3d3d}.iv-class[data-class=PLANNED]::before{border-style:dotted}
 .iv-map{background:#0d0d0d;border:1px solid #2f2f2f;padding:10px;display:grid}
 .iv-map svg{width:100%;height:auto;display:block;max-width:460px;margin:auto}
 .iv-map-core{filter:drop-shadow(0 0 22px #ffffff22)}
@@ -197,7 +197,7 @@ body{background:#090909;color:#f4f4f4}
 }
 @media(prefers-reduced-motion:reduce){.iv-narrative .iv-status-dot[data-checking=true]{animation:none}}
 
-.iv-footer-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;max-width:1120px;margin:12px auto 24px;text-align:left}.iv-footer-nav h2{font:500 13px var(--font-mono);text-transform:uppercase;letter-spacing:.08em;color:#e5e5e5}.iv-footer-nav a{display:flex;align-items:center;min-height:44px;font-size:13px}.iv-footer-nav a:hover{text-decoration:underline}.iv-footer-nav a:focus-visible{outline:2px solid #fff;outline-offset:2px}@media(max-width:600px){.iv-footer-nav{grid-template-columns:1fr;gap:12px}}
+.iv-footer-nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px;max-width:1120px;margin:12px auto 24px;text-align:left}.iv-footer-nav h2{font:500 13px var(--font-mono);text-transform:uppercase;letter-spacing:.08em;color:#e5e5e5}.iv-footer-nav a{display:flex;align-items:center;min-height:44px;font-size:13px}.iv-footer-nav a:hover{text-decoration:underline}.iv-footer-nav a:focus-visible{outline:2px solid #fff;outline-offset:2px}@media(max-width:600px){.iv-footer-nav{grid-template-columns:1fr;gap:12px}}
 
 
 /* Identity details use the native top layer and preserve normal content scrolling. */
@@ -228,3 +228,72 @@ html:has(.iv-agent-dialog[open]),html:has(.iv-menu-dialog[open]){overflow:hidden
  .iv-agent-scroll h2{font-size:36px}
 }
 @media(max-width:430px){.iv-landing-agent .iv-pair{display:grid;gap:3px}.iv-landing-agent .iv-pair dd{text-align:left;max-width:100%}.iv-landing-agent .iv-inline-link{font-size:12px}}
+
+/* IV-LP-012 §12: reading surfaces follow the effective reading theme. The page
+   body turns light, but the header and panels stay dark surfaces, so their text
+   turns light instead. An explicit data-theme="dark" keeps the dark palette. */
+html[data-reading-page="true"][data-theme="light"] {
+  body { color: #090909; }
+  :where(.iv-page, .iv-page a, .iv-page-title p) { color: #090909; }
+  :where(.iv-page small, .iv-muted, .iv-note, .iv-kicker, .iv-status, .iv-status-dot, .iv-token, .iv-class-item p, .iv-pair dt, .iv-detail-label, .iv-scope-note, .iv-page-footer, .iv-global-footer) { color: #4a4a4a; }
+  :where(.iv-status-dot) { background: #4a4a4a; }
+  :where(.iv-status b, .iv-token b, .iv-footer-nav h2) { color: #090909; }
+  :where(.iv-class) { color: #4a4a4a; border-color: #4a4a4a; }
+  :where(.iv-class[data-class=OBSERVED]) { color: #1a1a1a; border-color: #4a4a4a; }
+  :where(.iv-class[data-class=QUALIFIED]) { color: #242424; border-color: #4a4a4a; }
+  :where(.iv-class[data-class=PARTIAL]) { color: #333333; border-color: #4a4a4a; }
+  :where(.iv-class[data-class=PLANNED]) { color: #3d3d3d; border-color: #4a4a4a; }
+  :where(.iv-logo) { color: #e5e5e5; }
+  :where(.iv-logo small) { color: #c9c9c9; }
+}
+@media (prefers-color-scheme: light) {
+  html[data-reading-page="true"]:not([data-theme]) {
+    body { color: #090909; }
+  :where(.iv-page, .iv-page a, .iv-page-title p) { color: #090909; }
+  :where(.iv-page small, .iv-muted, .iv-note, .iv-kicker, .iv-status, .iv-status-dot, .iv-token, .iv-class-item p, .iv-pair dt, .iv-detail-label, .iv-scope-note, .iv-page-footer, .iv-global-footer) { color: #4a4a4a; }
+    :where(.iv-status-dot) { background: #4a4a4a; }
+    :where(.iv-status b, .iv-token b, .iv-footer-nav h2) { color: #090909; }
+    :where(.iv-class) { color: #4a4a4a; border-color: #4a4a4a; }
+    :where(.iv-class[data-class=OBSERVED]) { color: #1a1a1a; border-color: #4a4a4a; }
+    :where(.iv-class[data-class=QUALIFIED]) { color: #242424; border-color: #4a4a4a; }
+    :where(.iv-class[data-class=PARTIAL]) { color: #333333; border-color: #4a4a4a; }
+    :where(.iv-class[data-class=PLANNED]) { color: #3d3d3d; border-color: #4a4a4a; }
+    :where(.iv-logo) { color: #e5e5e5; }
+    :where(.iv-logo small) { color: #c9c9c9; }
+  }
+}
+/* Dark components (header, panels, cards) stay dark surfaces on light reading pages. */
+html[data-reading-page="true"][data-theme="light"] .iv-header,
+html[data-reading-page="true"][data-theme="light"] .iv-header *,
+html[data-reading-page="true"][data-theme="light"] .iv-panel,
+html[data-reading-page="true"][data-theme="light"] .iv-panel *,
+html[data-reading-page="true"][data-theme="light"] .iv-menu-dialog,
+html[data-reading-page="true"][data-theme="light"] .iv-menu-dialog *,
+html[data-reading-page="true"][data-theme="light"] .iv-agent-dialog,
+html[data-reading-page="true"][data-theme="light"] .iv-agent-dialog *,
+html[data-reading-page="true"][data-theme="light"] .iv-expanded-panel,
+html[data-reading-page="true"][data-theme="light"] .iv-expanded-panel *,
+html[data-reading-page="true"][data-theme="light"] .iv-metric,
+html[data-reading-page="true"][data-theme="light"] .iv-agent,
+html[data-reading-page="true"][data-theme="light"] .iv-feed,
+html[data-reading-page="true"][data-theme="light"] .iv-wallets {
+  color: #e5e5e5;
+}
+@media (prefers-color-scheme: light) {
+  html[data-reading-page="true"]:not([data-theme]) .iv-header,
+  html[data-reading-page="true"]:not([data-theme]) .iv-header *,
+  html[data-reading-page="true"]:not([data-theme]) .iv-panel,
+  html[data-reading-page="true"]:not([data-theme]) .iv-panel *,
+  html[data-reading-page="true"]:not([data-theme]) .iv-menu-dialog,
+  html[data-reading-page="true"]:not([data-theme]) .iv-menu-dialog *,
+  html[data-reading-page="true"]:not([data-theme]) .iv-agent-dialog,
+  html[data-reading-page="true"]:not([data-theme]) .iv-agent-dialog *,
+  html[data-reading-page="true"]:not([data-theme]) .iv-expanded-panel,
+  html[data-reading-page="true"]:not([data-theme]) .iv-expanded-panel *,
+  html[data-reading-page="true"]:not([data-theme]) .iv-metric,
+  html[data-reading-page="true"]:not([data-theme]) .iv-agent,
+  html[data-reading-page="true"]:not([data-theme]) .iv-feed,
+  html[data-reading-page="true"]:not([data-theme]) .iv-wallets {
+    color: #e5e5e5;
+  }
+}

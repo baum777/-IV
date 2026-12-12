@@ -46,3 +46,25 @@ test.describe("static anatomy",()=>{test.use({javaScriptEnabled:false});test("al
  await expect(scene.locator(".iv-anatomy-text-grid article")).toHaveCount(6);
  for(const article of await scene.locator(".iv-anatomy-text-grid article").all())await expect(article.getByRole("heading",{name:"Qualification boundary"})).toBeVisible();
 });});
+
+
+test("decorative anatomy labels and identity artwork do not intercept organ selection",async({page})=>{
+ await page.route("**/api/overview",r=>r.fulfill({status:503,body:"Unavailable"}));
+ await page.emulateMedia({reducedMotion:"reduce"});
+ await page.goto("/#organism");
+ const scene=page.getByRole("region",{name:"The cognitive organism"});
+ const svg=scene.locator("svg.iv-anatomy-svg");
+ const inspector=scene.getByRole("complementary",{name:"Context inspector"});
+ // Click the visible SVG label or artwork itself, not just an empty corner.
+ // A keyboard focus test alone cannot detect an overlay intercepting pointers.
+ for(const [id,overlay] of [["authority","[data-organ=authority] + g .iv-anatomy-node-name"],["cognition",".iv-anatomy-disc"],["learning","[data-organ=learning] + g .iv-anatomy-node-name"]]){
+  const target=svg.locator(overlay).first();
+  await expect(target).toHaveCSS("pointer-events","none");
+  await target.scrollIntoViewIfNeeded();
+  const box=await target.boundingBox();
+  expect(box).not.toBeNull();
+  await page.mouse.click(box!.x+box!.width/2,box!.y+box!.height/2);
+  await expect(svg.locator('[data-organ="'+id+'"]')).toHaveAttribute("aria-pressed","true");
+  await expect(inspector.locator(".iv-anatomy-organ-name")).toHaveText(id[0].toUpperCase()+id.slice(1));
+ }
+});

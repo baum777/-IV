@@ -20,3 +20,21 @@ test("constitutional target is separate from published evidence and prior policy
  await expect(page.locator("#ecosystem")).toContainText("without waiting for token launch");
  await expect(page.locator("#economy")).toContainText("reported separately");
 });
+
+test("V3.1 public whitepaper preserves independent publication and D03 authority boundaries",async({page})=>{
+ await page.goto("/docs");
+ await expect(page.locator("#overview")).toContainText("Constitution v3.1 defines the target");
+ await expect(page.locator("#overview")).not.toContainText("Constitution v2 describes the target");
+ await expect(page.locator("#decision")).toContainText("D03 Scientific SHADOW");
+ await expect(page.locator("#decision")).toContainText("distinct D03 Treasury Intelligence target");
+ await expect(page.locator("#decision")).toContainText("separately qualified and effective Treasury grant");
+ await expect(page.locator("#decision")).toContainText("Its absence does not block unrelated admitted trading");
+ await expect(page.locator("#playback")).toContainText("W01 is the agent revenue account");
+ await expect(page.locator("#governance")).toContainText("Observatory remains independent of X");
+ await expect(page.locator("#governance")).toContainText("drafts and NO_POST are valid before launch");
+ await expect(page.locator("#governance")).toContainText("actual token and economic activation");
+ await expect(page.locator("#governance")).toContainText("separate effective Publication Grant");
+ await expect(page.locator("#governance")).toContainText("not automated engagement");
+ await expect(page.locator("#governance")).toContainText("No D03 publication veto");
+ await expect(page.locator("#governance")).toContainText("actual Loyalty funding, entitlements and settled rewards remain distinct");
+});

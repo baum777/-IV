@@ -48,7 +48,7 @@ test("selected event cannot silently reappear after interruption or record repla
  await scene.getByLabel("Event record").selectOption(record.id);
  await expect(scene).toContainText("Test-only replacement");
  mode="OFFLINE";await page.clock.fastForward(15000);
- await expect(scene).toContainText("UNAVAILABLE · The public projection could not be retrieved.");
+ await expect(scene).toContainText("UNAVAILABLE · INTERRUPTED");
  await expect(scene.getByLabel("Event record")).toHaveCount(0);
  mode="SNAPSHOT";await page.clock.fastForward(15000);
  await expect(scene.getByLabel("Event record")).toHaveValue("");

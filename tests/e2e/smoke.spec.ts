@@ -59,6 +59,39 @@ test("venue scope table lists every venue without inventing metrics",async({page
  await expect(expansion.getByText("Venue names describe market classes the architecture is built to address. No integration, partnership, coverage or trading activity is asserted beyond the published projection.")).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
 });
+test("expansion metrics come from the published projection and only for observed venues",async({page})=>{
+ const now=Date.now(), at=(n:number)=>new Date(now+n).toISOString();
+ await page.route("**/api/overview",r=>r.fulfill({json:{mode:"SNAPSHOT",data:{
+  version:"tatd.public-observatory.v2",publishedAt:at(0),sourceRevision:"a".repeat(40),
+  market:{observedAt:at(-2000),
+   chain:{chainId:99901,height:19091656,finalizedHeight:19089772,finalizedAt:at(-3000),lagBlocks:1884,evidence:"CORROBORATED"},
+   acquisition:{observations:56111,lanes:3,degradedLanes:0,kinds:[{name:"chain_head",value:566},{name:"hypercore",value:55279},{name:"montra_launch",value:266}]},
+   hypercore:{contexts:55279,assets:179,observedAt:at(-1000)},
+   launches:[{at:at(-2000),token:"0x533e9061746571668434e8e04933d77937660258",evidence:"PROVISIONAL"}]}
+ }}}));
+ await page.goto("/observatory");
+ const expansion=page.locator("#market");
+ await expansion.getByText("Venue metrics and capability",{exact:true}).click();
+ const picker=expansion.getByRole("group",{name:"Market universe venues"});
+ const readings=()=>expansion.locator(".iv-venue dl").first();
+ await expect(readings()).toContainText("Launch observations");
+ await expect(readings()).toContainText("266");
+ await expect(readings()).toContainText("19089772");
+ await picker.getByRole("button",{name:"HyperCore perpetual markets"}).click();
+ await expect(readings()).toContainText("55279");
+ await expect(readings()).toContainText("179 assets observed");
+ // A qualified scope is not a live metric, and a planned one must stay empty.
+ const empty="No current published observation for this venue. Qualification and intent are not metrics.";
+ for(const venue of ["Elysium decentralized spot markets","Additional Elysium launchpads","Multi-venue portfolio intelligence"]){
+  await picker.getByRole("button",{name:venue}).click();
+  await expect(expansion.getByText(empty)).toBeVisible();
+ }
+ await picker.getByRole("button",{name:"Montra launches & secondary markets"}).click();
+ await expect(readings()).toContainText("266");
+ await page.emulateMedia({reducedMotion:"reduce"});
+ expect(await expansion.locator(".iv-map-orbit").evaluate(n=>getComputedStyle(n).animationName)).toBe("none");
+ expect(await expansion.locator(".iv-map-link[data-class=OBSERVED] line").evaluate(n=>getComputedStyle(n).animationName)).toBe("none");
+});
 test("paper and real scopes, time filter and event drilldown",async({page})=>{
  const now=Date.now(), at=(n:number)=>new Date(now+n).toISOString();
  await page.route("**/api/overview",r=>r.fulfill({json:{mode:"SNAPSHOT",data:{

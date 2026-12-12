@@ -350,7 +350,7 @@ const sovereigntySections = z.object({
     .refine(v => new Set(v.expired_roles).size === v.expired_roles.length),
   // Which financial condition actually refused, and how often.
   binding_constraints: z.object({
-    by_constraint: z.record(bindingConstraint, count), by_rule: z.record(ruleName, count),
+    by_constraint: z.partialRecord(bindingConstraint, count), by_rule: z.partialRecord(ruleName, count),
     basis: label,
   }).strict(),
   // The ceiling, what was inherited, what was granted, and what is left. Creating a successor

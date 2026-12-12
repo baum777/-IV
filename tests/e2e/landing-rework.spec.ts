@@ -44,6 +44,8 @@ test("mobile sheet distance dismissal and reduced-motion close",async({page})=>{
  const trigger=page.locator("article.iv-landing-agent").first().locator("a:has-text('View identity →')");
  await trigger.click();
  const handle=page.locator("dialog[open] .iv-agent-handle");
+ // The sheet is translated while it opens. Wait for pointer actionability before measuring it.
+ await handle.hover();
  const box=await handle.boundingBox();
  if(!box)throw Error("Handle not visible");
  const x=box.x+box.width/2,y=box.y+box.height/2;

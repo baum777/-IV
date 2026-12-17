@@ -73,8 +73,10 @@ function Agents({data,scope,active=false,now=0}:{data:Data;scope:Scope;active?:b
  const empty=identities.every(a=>{const row=data?.agents.find(x=>x.id===a.id);return !row?.paper&&!row?.real&&row?.predictions==null&&row?.outcomes==null&&row?.reflections==null;});
  if(empty)return <Panel id="entities" kicker="02 / THE FOUR" title="The Four">
   <Link className="iv-inline-link" href="/#identity-topology">Explore agent identities ↗</Link>
-  <div className="iv-agent-grid">{identities.map(a=>{const row=data?.agents.find(x=>x.id===a.id);return <div className="iv-agent-compact" key={a.id} style={{borderTopColor:a.color}}><div className="iv-agent-top"><span className="iv-kicker">{a.id}</span><small>{row?.qualification??"UNVERIFIED"}</small></div><h3 style={{color:a.color}}>{a.name}</h3></div>;})}</div>
-  <p className="iv-note">No performance data in this snapshot.</p>
+  <div className="iv-agent-grid">{identities.map(a=>{const row=data?.agents.find(x=>x.id===a.id);return <details className="iv-agent iv-agent-compact iv-identity-ink" key={a.id} style={identityInk(a.id)}>
+   <summary><div className="iv-agent-top"><span className="iv-kicker">{a.id}</span><IdentityArt identity={a.id}/><small>{row?.qualification??"UNVERIFIED"}</small></div><h3 className="iv-identity-agent-title" style={{color:a.color}}>{a.name}</h3></summary>
+   <p className="iv-note">No performance data in this snapshot.</p>
+  </details>;})}</div>
  </Panel>;
  return <Panel id="entities" kicker="02 / THE FOUR" title="The Four">
  <Link className="iv-inline-link" href="/#identity-topology">Explore agent identities ↗</Link>

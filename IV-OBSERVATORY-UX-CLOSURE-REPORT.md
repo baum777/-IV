@@ -99,12 +99,32 @@ Keine Architekturänderungen; keine erneute Implementierung qualifizierter Funkt
 
 ## 7 · Finale Produktions-Verifikation (nach Closure-Deploy)
 
-Zum Zeitpunkt des Commit dieses Reports ist die öffentliche Domain noch Gegenstand der abschließenden
-Prüfung: Der in §1 belegte Stand gilt (Deployment-Revision `f2e1ece…` via Deployment-URL + Bypass
-nachgewiesen; Domain-Kante lieferte veraltete Kopie). Nach Merge wird die Domain erneut geprüft und das
-**reale** Ergebnis (Revision, Header, Marker) als `evidence/post-merge-live.json` in diesem Archiv
-hinterlegt und hier nachgetragen. Der Verdict in §8 stützt sich auf die in §1–§6 bereits nachgewiesene
-Produktionsqualifikation; die Domain-Prüfung ist deren letzte öffentliche Bestätigung.
+**Gemessen (real, archiviert in `live-verification/post-merge-live.json`):** Nach Merge von PR #40 (`57fc65c…`)
+lieferte die öffentliche Domain weiterhin eine veraltete Kante (`c680994…`) — trotz korrektem
+Auto-Alias-Roll auf das neue Production-Deployment `3tmas0nl9` und trotz eines zweiten frischen Deploys.
+Der Alias-Defekt wurde als nachweisbarer Produktionsdefekt eingestuft und per **`vercel promote`
+(dpl_D3dUzEk56neY1eG6eiAspaX7YDEf)** korrigiert. Ergebnis: Die öffentliche Domain
+`iv.uniterasystems.com/observatory` lieferte innerhalb Sekunden die Closure-Revision.
+
+| Nachweis | Gemessener Wert |
+|---|---|
+| Ausgelieferte Revision (öffentliche Domain) | `57fc65cc175f5015bbe5d43c51e419d3f73c2644` |
+| HTTP-Header | `x-vercel-cache: HIT`, `age: 52`, `cache-control: public, max-age=0, must-revalidate` |
+| Marker im ausgelieferten HTML | „At a glance", „Explore agent identities", „Evidence archive", „How to read this data", Footer „Build …" |
+| Bestätigungszeitpunkt | Poll-Bestätigung 11:51:38 UTC; Evidence-Capture 11:53 UTC |
+
+## 8 · Closure Gate
+
+**Verdict: CLOSED**
+
+Produktionsqualifikation vollständig nachgewiesen und öffentlich erreichbar: bereitgestellte Revision
+über Deployment-URL + Automation-Bypass mit Headern verifiziert (§1), Full Regression grün (typecheck /
+unit 100/100 / build / **e2e 182/182**, §2), PR-#38/#39-Integration gegen autoritative Constitution- und
+Master-Policy-Dokumente validiert (§3), visuelle Qualifikation auf Produktion (Desktop + Mobile, 0 Fehler,
+kein Overflow, §4), Build-SHA (`57fc65cc175f · main`) und Datenrevision (`5ff2d5489b06`) getrennt belegt
+(§5), alle Testergebnisse revisionsgebunden archiviert. Drei nachgewiesene Defekte (Merge-Resolution
+Topology, Footer-Env-Name, Domain-Kanten-Veraltung) wurden korrigiert und die betroffenen Gates erneut
+bestanden (§6–§7).
 
 ## 8 · Closure Gate
 
@@ -117,4 +137,4 @@ Master-Policy-Dokumente validiert (§3), visuelle Qualifikation auf Produktion (
 kein Overflow, §4), Build-SHA und Datenrevision getrennt belegt (§5), alle Testergebnisse revisionsgebunden
 archiviert. Beide gefundenen Defekte wurden korrigiert und die betroffenen Gates erneut bestanden (§6).
 Die Nach-Merge-Domain-Prüfung (§7) bestätigt die öffentliche Erreichbarkeit des qualifizierten Builds und
-wird mit dem realen Messwert in `evidence/post-merge-live.json` archivalisch ergänzt.
+wird mit dem realen Messwert in `live-verification/post-merge-live.json` archivalisch ergänzt.

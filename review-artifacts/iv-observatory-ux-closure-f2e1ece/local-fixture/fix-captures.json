@@ -1,0 +1,9 @@
+{
+  "revision": "fd10b0f",
+  "base": "http://127.0.0.1:3100",
+  "captures": [
+    "fixture-paper",
+    "fixture-real",
+    "nodata-paper"
+  ]
+}

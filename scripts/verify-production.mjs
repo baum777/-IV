@@ -97,11 +97,15 @@ const fetchOnce = async (rawUrl, timeoutMs) => {
   };
 };
 
+const isSuccessful = ({ status }) => status >= 200 && status < 300;
+const matchesRevision = (result, expected) =>
+  isSuccessful(result) && result.servedRevision === expected;
+
 const verdictOf = (rounds, expected) => {
-  const served = rounds.filter((r) => r.servedRevision === expected).length;
-  const missing = rounds.filter((r) => r.servedRevision === null).length;
-  if (served === rounds.length) return "CONSISTENT";
-  if (served + missing === rounds.length) return "UNVERIFIABLE";
+  const served = rounds.filter((r) => matchesRevision(r, expected)).length;
+  const stale = rounds.some((r) => isSuccessful(r) && r.servedRevision && r.servedRevision !== expected);
+  if (rounds.length > 0 && served === rounds.length) return "CONSISTENT";
+  if (!stale) return "UNVERIFIABLE";
   if (served === 0) return "STALE";
   return "MIXED";
 };
@@ -116,6 +120,7 @@ const flag = (name) => process.argv.includes(name);
 const DEFAULT_URLS = [
   "https://iv.uniterasystems.com/",
   "https://iv.uniterasystems.com/observatory",
+  "https://iv.uniterasystems.com/docs",
 ];
 
 const main = async () => {
@@ -130,7 +135,11 @@ const main = async () => {
   const rounds = Math.max(1, Math.min(60, Number(arg("--rounds") ?? 8)));
   const intervalS = Math.max(0, Math.min(600, Number(arg("--interval") ?? 45)));
   const timeoutMs = Math.max(1000, Math.min(60000, Number(arg("--timeout") ?? 15000)));
-  const out = arg("--out") ?? "review-artifacts/iv-production-consistency-001/verify-production.json";
+  if (!Number.isInteger(rounds) || !Number.isFinite(intervalS) || !Number.isFinite(timeoutMs)) {
+    throw new Error("invalid rounds, interval or timeout");
+  }
+  const timestamp = new Date().toISOString().replaceAll(":", "-");
+  const out = arg("--out") ?? `review-artifacts/iv-production-consistency-001/verify-production-${timestamp}.json`;
   const promote = flag("--promote");
   const deploymentUrl = arg("--deployment-url");
 
@@ -172,9 +181,9 @@ const main = async () => {
     perUrl: Object.fromEntries(
       Object.entries(byUrl).map(([u, rs]) => [u, {
         fetches: rs.length,
-        expected: rs.filter((r) => r.servedRevision === revision).length,
-        stale: rs.filter((r) => r.servedRevision && r.servedRevision !== revision).length,
-        failed: rs.filter((r) => r.status === 0).length,
+        expected: rs.filter((r) => matchesRevision(r, revision)).length,
+        stale: rs.filter((r) => isSuccessful(r) && r.servedRevision && r.servedRevision !== revision).length,
+        failed: rs.filter((r) => !isSuccessful(r)).length,
         verdict: verdictOf(rs, revision),
         ages: rs.map((r) => r.headers?.age ?? null),
       }]),

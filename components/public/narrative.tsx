@@ -5,8 +5,7 @@ import {usePublicData} from "./public-data";
 import {SustainabilityChain} from "./ecosystem";
 import {CAPABILITY_CLASS_ORDER,CAPABILITY_CLASS_LABEL,CAPABILITY_CLASS_DEFINITION,EVOLUTION_HORIZONS,VENUES} from "@/lib/ecosystem";
 import {CognitiveOrganism} from "./cognitive-organism";
-import {IdentityGlyph} from "./anatomy-diagram";
-import {identityVisuals as visuals} from "./anatomy-model";
+import {IdentityTopology} from "./identity-topology";
 import {EconomicMetabolism} from "./economic-metabolism";
 import {LandingAgentCard} from "./landing-agent-card";
 import {useEffect,useRef,useState,type ReactNode} from "react";
@@ -15,14 +14,13 @@ import {projectionLabel,projectionReason,evidenceTime} from "./landing-presentat
 function Section({id,n,title,children}:{id:string;n:string;title:string;children:ReactNode}){
  return <section id={id} className={"iv-narrative-section"+(id==="flywheel"?" iv-reading-surface iv-economy-reading":"")} aria-labelledby={id+"-title"}><div className="iv-kicker">{n}</div><h2 id={id+"-title"} data-iv-architecture-reveal="">{title}</h2>{children}</section>;
 }
-function Geometry({variant}:{variant:number}){return <svg viewBox="0 0 100 100" aria-hidden="true"><IdentityGlyph variant={variant}/></svg>;}
 function Sigil(){
- return <svg viewBox="0 0 420 420" aria-hidden="true"><defs><linearGradient id="iv-reference-metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="#f4f4f4"/><stop offset="48%" stopColor="#85878a"/><stop offset="100%" stopColor="#323438"/></linearGradient></defs>
- <circle cx="210" cy="210" r="177" fill="none" stroke="#27282b"/><circle cx="210" cy="210" r="154" fill="none" stroke="#222326" strokeDasharray="2 8"/>
- <path d="M210 13V49 M210 371V407 M13 210H49 M371 210H407" stroke="#78797b" fill="none"/>
+ return <svg viewBox="0 0 420 420" aria-hidden="true"><defs><linearGradient id="iv-reference-metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="var(--iv-metal-highlight,#f4f4f4)"/><stop offset="48%" stopColor="var(--iv-metal-mid,#85878a)"/><stop offset="100%" stopColor="var(--iv-metal-shadow,#323438)"/></linearGradient></defs>
+ <circle cx="210" cy="210" r="177" fill="none" stroke="var(--iv-metal-ring,#27282b)"/><circle cx="210" cy="210" r="154" fill="none" stroke="var(--iv-metal-ring,#222326)" strokeDasharray="2 8"/>
+ <path d="M210 13V49 M210 371V407 M13 210H49 M371 210H407" stroke="var(--iv-metal-detail,#78797b)" fill="none"/>
  <path d="M95 90 L147 90 L115 329 L63 329 Z M164 90 L216 90 L236 235 L304 90 L357 90 L242 329 L195 329 Z" fill="url(#iv-reference-metal)"/>
  <path d="M105 103 L135 103 L105 315 L75 315 M177 103 L205 103 L232 270 L312 103 L340 103" fill="none" stroke="#f4f4f4" opacity=".28"/>
- <circle cx="210" cy="210" r="199" fill="none" stroke="#1c1d20" strokeDasharray="1 15"/></svg>;
+ <circle cx="210" cy="210" r="199" fill="none" stroke="var(--iv-metal-ring,#1c1d20)" strokeDasharray="1 15"/></svg>;
 }
 export function NarrativeLanding(){
  const {reading:r,now}=usePublicData(),data=r&&r.mode!=="UNAVAILABLE"?r.data:undefined;
@@ -95,11 +93,12 @@ export function NarrativeLanding(){
  </header>
  <section id="cognition" className="iv-narrative-section iv-reference-minds" aria-labelledby="cognition-title">
  <div className="iv-reference-minds-layout"><div className="iv-reference-minds-heading"><div className="iv-kicker">02 / INDEPENDENT COGNITION</div><h2 id="cognition-title" data-iv-architecture-reveal="">Four minds.<br/><span>One system.</span></h2>
- <p>Four persistent identities share infrastructure and market evidence, not necessarily conclusions. The target is independent decisions, individual risk and portfolios, agent-directed model selection and selective knowledge sharing. Each identity can evolve its strategies and tools within protected authority. Model, provider and wallet are resources, not identity. Elemental symbols distinguish identities, not trading roles.</p>
+ <p>Four persistent identities share infrastructure and market evidence, not necessarily conclusions. The target is independent decisions, individual risk and protected resources, agent-directed model selection and selective knowledge sharing. Each identity can evolve its strategies and tools within protected authority. Model, provider and wallet are resources, not identity. Elemental symbols distinguish identities, not trading roles.</p>
  <div className="iv-reference-index">M01 — M04 / SELECT AN IDENTITY</div><Link href="/agents" className="iv-inline-link">Explore the four identities →</Link></div>
- <div className="iv-narrative-minds">{identities.map(a=><LandingAgentCard key={a.id} identity={a} reading={r} now={now} accent={visuals[a.id].accent} visualForm={visuals[a.id].form} glyph={<Geometry variant={visuals[a.id].variant}/>}/>)}</div></div>
+ <div className="iv-narrative-minds">{identities.map(a=><LandingAgentCard key={a.id} identity={a} reading={r} now={now}/>)}</div></div>
  <div className="iv-reference-index">04 IDENTITIES / INDEPENDENT COGNITION</div>
  </section>
+ <IdentityTopology/>
  <section id="organism" className="iv-narrative-section iv-anatomy-section" aria-labelledby="organism-title">
   <span id="engine" className="iv-anatomy-anchor" aria-hidden="true"/>
   <CognitiveOrganism reading={r} now={now} walkthrough={walkthrough} onExplain={explainWalkthrough} motionAllowed={motionAllowed}/>
@@ -107,9 +106,10 @@ export function NarrativeLanding(){
 	<Section id="flywheel" n="04 / ECONOMIC METABOLISM · CONSTITUTIONAL TARGET" title="A conditional economic flywheel.">
 	<p>Two separate flows: settled creator revenue may fund operations; only qualified realized external net profit may enter the sustainability mechanism.</p>
 	<EconomicMetabolism walkthrough={walkthrough} onExplain={explainWalkthrough} motionAllowed={motionAllowed} />
-	<div className="iv-sustain-hero"><strong>{profitPolicy.filter(p=>p.name==="Buyback & liquidity"||p.name==="Buyback & burn").reduce((n,p)=>n+p.pct,0)}<span>%</span></strong><div><h3>Conditional $IV sustainability</h3><p>{profitPolicy.find(p=>p.name==="Buyback & liquidity")?.pct}% buyback and liquidity; {profitPolicy.find(p=>p.name==="Buyback & burn")?.pct}% buyback and verified burn. The constitutional target replaces fixed reserve horizons with protection of actual obligations. Three-hour treasury evaluation is not execution or a holder entitlement.</p></div></div>
-	<SustainabilityChain/>
-	</Section>
+	<div className="iv-sustain-hero"><strong>{profitPolicy.filter(p=>p.name==="Buyback & Liquidity"||p.name==="Buyback & Burn").reduce((n,p)=>n+p.pct,0)}<span>%</span></strong><div><h3>Conditional $IV sustainability</h3><p>{profitPolicy.find(p=>p.name==="Buyback & Liquidity")?.pct}% buyback and liquidity; {profitPolicy.find(p=>p.name==="Buyback & Burn")?.pct}% buyback and verified burn; {profitPolicy.find(p=>p.name==="Holder Loyalty")?.pct}% holder loyalty. The constitutional target replaces fixed reserve horizons with protection of actual obligations. Three-hour treasury evaluation is not execution or a holder entitlement.</p></div></div>
+		<SustainabilityChain/>
+		<div className="iv-holder-loyalty"><h3>Holder loyalty</h3><p>Profit-funded loyalty target: 15% of qualified available realized net profit is earmarked for holder loyalty, directed toward tiered three-to-seven-day holding durations with a four-day distribution epoch target. Funding, entitlement and settlement are separate states; no loyalty is claimable until verified settlement evidence exists. This is a target representation — not an active reward pool, a guaranteed return or a 15% APY.</p></div>
+		</Section>
  <Section id="expansion" n="05 / EVOLUTION HORIZONS" title="Beyond a single market."><p className="iv-expansion-statement">Montra is our genesis. <em>Not our boundary.</em></p><details className="iv-audit-disclosure"><summary>How to read capability stages</summary><div className="iv-class-key" role="list" aria-label="Capability classes">{CAPABILITY_CLASS_ORDER.map(value=><div role="listitem" key={value} className="iv-class-item"><span className="iv-class" data-class={value}>{CAPABILITY_CLASS_LABEL[value]}</span><p>{CAPABILITY_CLASS_DEFINITION[value]}</p></div>)}</div></details><ol className="iv-horizons iv-landing-horizons" aria-label="Evolution horizons">{EVOLUTION_HORIZONS.map((h,i)=><li key={h.id} data-class={h.class}><span className="iv-kicker">{String(i+1).padStart(2,"0")} · {h.id}</span><h3>{h.title}</h3><span className="iv-class" data-class={h.class}>{CAPABILITY_CLASS_LABEL[h.class]}</span><details><summary>Scope and limits</summary><p>{h.position}</p></details></li>)}</ol><details className="iv-audit-disclosure"><summary>Venue scope and evidence boundaries</summary><table className="iv-landing-venues"><caption>Venue scope</caption><thead><tr><th scope="col">Venue</th><th scope="col">Status</th><th scope="col">Boundary</th></tr></thead><tbody>{VENUES.map(v=><tr key={v.id}><th scope="row">{v.name}</th><td><span className="iv-class" data-class={v.class}>{CAPABILITY_CLASS_LABEL[v.class]}</span></td><td>{v.boundary}</td></tr>)}</tbody></table><p className="iv-note">Venue names describe market classes the architecture is built to address. No integration, partnership, coverage or trading activity is asserted beyond the published projection.</p></details></Section>
  <Section id="proof" n="06 / PUBLIC EVIDENCE" title="Don't trust the narrative. Observe the system.">
  <p>The public Observatory is designed to expose market observations, independent cognition, decisions, execution, portfolios, learning and economic state as source-bound evidence. PAPER, historical research and REAL settlement remain distinct.</p>

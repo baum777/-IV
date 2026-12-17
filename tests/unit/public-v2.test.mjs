@@ -11,8 +11,9 @@ const at=n=>new Date(now+n).toISOString();
 const blank={version:"tatd.public-observatory.v2",publishedAt:at(0),sourceRevision:"a".repeat(40)};
 test("policy is exact and no double allocation",()=>{
  assert.equal(creatorPolicy.reduce((n,x)=>n+x.pct,0),100);
- assert.deepEqual(profitPolicy.map(x=>x.pct),[40,10,35,15]);
- assert.equal(profitPolicy[2].pct+profitPolicy[3].pct,50);
+ assert.deepEqual(profitPolicy.map(x=>x.pct),[40,5,30,10,15]);
+ assert.equal(profitPolicy[2].pct+profitPolicy[3].pct,40);
+ assert.equal(profitPolicy[4].pct,15);
 });
 test("atomic formatting preserves precision and missing values",()=>{
  assert.equal(amount(null),"—");assert.equal(amount("0"),"0 HYPE");

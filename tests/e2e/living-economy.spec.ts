@@ -27,8 +27,8 @@ test.describe("IV-LP-012 organism and metabolism structure",()=>{
   await expect(a).toContainText("Total allocation: 100%");
   await expect(b).toContainText("Total allocation: 100%");
   for(const p of ["20%","56%","16%","8%"])await expect(a.getByText(p,{exact:true})).toBeVisible();
-  for(const p of ["40%","10%","35%","15%"])await expect(b.getByText(p,{exact:true})).toBeVisible();
-  await expect(b).toContainText("Paper PnL never qualifies.");
+  for(const p of ["40%","5%","30%","10%","15%"])await expect(b.getByText(p,{exact:true})).toBeVisible();
+  await expect(b).toContainText("never qualify.");
   await expect(b.getByRole("heading",{name:"Qualified external net profit"})).toBeVisible();
  });
  test("keyboard explorer, unavailable evidence and 320px width",async({page})=>{

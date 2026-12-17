@@ -5,8 +5,10 @@ import Link from "next/link";
 import { PublicNavigation } from "@/components/public/navigation";
 import { PublicDataProvider } from "@/components/public/public-data";
 import { ThemeController } from "@/components/public/theme-controller";
+import { ThemeInitializer } from "@/components/public/theme-initializer";
 import "./globals.css";
 import "./public-v2.css";
+import "@/components/public/identity-topology.css";
 
 const display = localFont({
   src: [{ path: "./fonts/space-grotesk-latin.woff2", weight: "400 600" }],
@@ -74,18 +76,17 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return <html lang="en" suppressHydrationWarning className={display.variable+" "+sans.variable+" "+mono.variable}>
+    <head>
+      {/* Apply the stored theme before any page content can paint. */}
+      <script id="iv-theme-init" dangerouslySetInnerHTML={{ __html: `(() => {
+        let theme = "light";
+        try { if (localStorage.getItem("iv-theme") === "dark") theme = "dark"; } catch {}
+        document.documentElement.dataset.theme = theme;
+      })();` }} />
+    </head>
     <body className="min-h-dvh antialiased">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-surface-raised focus:px-3 focus:py-2 focus:text-sm">Skip to content</a>
-      {/* IV-LP-012 §12: early theme init reads localStorage iv-theme before first paint so reading
-         surfaces never flash dark; the CSS media query handles the system preference otherwise. */}
-      <script
-        id="iv-theme-init"
-        suppressHydrationWarning
-        dangerouslySetInnerHTML={{
-          __html:
-            "(function(){try{var key=\"iv-theme\",root=document.documentElement,stored=localStorage.getItem(key);if(stored===\"light\"||stored===\"dark\")root.dataset.theme=stored;else root.removeAttribute(\"data-theme\");}catch(){}})();",
-        }}
-      />
+      <ThemeInitializer/>
       <PublicNavigation/>
       <ThemeController/>
       <PublicDataProvider><main id="main" className="min-w-0 mx-auto w-full max-w-[1440px]">{children}</main></PublicDataProvider>

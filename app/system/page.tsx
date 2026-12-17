@@ -51,7 +51,7 @@ export default async function SystemPage() {
 
       <Panel>
         <PanelHeader eyebrow="Qualification" title="Capability Domains" />
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" role="region" aria-label="Capability domain qualification table" tabIndex={0}>
           <table className="data-table">
             <thead>
               <tr>

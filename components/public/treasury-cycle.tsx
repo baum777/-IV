@@ -30,7 +30,7 @@ export function TreasuryCycle({data,connected}:{data:Treasury;connected:boolean}
   const capital=data?.capital,life=data?.lifetime;
   return <div className="iv-treasury" aria-labelledby="treasury-cycle-title">
     <header><div><h3 id="treasury-cycle-title">Treasury settlement cycle</h3>
-      <p className="iv-note">Three-hour UTC evaluation baseline; source-reported cycle state. Evaluation is not execution. Constitution v2 targets obligation-aware settlement without a fixed reserve horizon; published diagnostics retain their source policy.</p></div>
+      <p className="iv-note">Three-hour UTC evaluation baseline; source-reported cycle state. Evaluation is not execution. Constitution v3.1 targets obligation-aware settlement without a fixed reserve horizon; published diagnostics retain their source policy.</p></div>
       <b className="iv-kicker">{data?.scope==="PAPER"?"PAPER · CONTROLLED":data?.scope==="REAL"?"REAL · RECONCILED":"UNAVAILABLE"}</b>
     </header>
     <dl className="iv-cycle-status">

@@ -2,7 +2,7 @@
   "name": "tatd-observatory",
   "version": "1.0.0",
   "private": true,
-  "description": "TATD public observatory — read-only proof-of-concept trading desk.",
+  "description": "TATD public observatory \u2014 read-only proof-of-concept trading desk.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -23,18 +23,25 @@
     "react-dom": "19.1.10",
     "recharts": "2.15.0",
     "tailwind-merge": "2.6.0",
-    "zod": "3.24.1"
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
-    "@playwright/test": "1.51.1",
+    "@playwright/test": "1.66.0",
     "@types/node": "22.10.7",
     "@types/react": "19.0.7",
     "@types/react-dom": "19.0.3",
     "autoprefixer": "10.4.20",
     "axe-core": "^4.14.1",
-    "postcss": "8.4.49",
+    "postcss": "8.5.34",
     "tailwindcss": "3.4.17",
     "typescript": "5.7.3"
+  },
+  "overrides": {
+    "@vercel/blob": {
+      "@vercel/cli-config": "0.5.0",
+      "@vercel/oidc": "5.1.0"
+    },
+    "postcss": "8.5.34"
   }
 }

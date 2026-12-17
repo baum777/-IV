@@ -1,0 +1,309 @@
+{
+  "schema": "iv.identity-art.v1",
+  "source": "IV-Assets.zip and IV-React-Topology.zip",
+  "sourceArchives": {
+    "IV-Assets.zip": "dfdcea559aeba833ee497494947e44545dabae3078d723d547d7cc65754f6d1e",
+    "IV-React-Topology.zip": "beb458d26db8118fe905d566352f12efee57eb16055544597ec0090753c89d2b",
+    "IV-Visual-Topology.html": "9d1907414eb94d5f24d866c2fdcc7f75fdebf05f93599a7969f7166cc9b6193a",
+    "IV-Asset-Index.png": "c419309d04b91c869390a444c3c9aaafb98d30c8c2b14d4e571d9609415a61e1"
+  },
+  "records": [
+    {
+      "id": "M01",
+      "slug": "fire",
+      "name": "FIRE",
+      "aspect": "Impulse",
+      "tagline": "The force of becoming.",
+      "form": "Asymmetric angular network",
+      "approval": "PROPOSED_CONCEPT",
+      "originals": {
+        "dark": {
+          "file": "fire-dark.svg",
+          "gitBlobSha": "77a011db75639dbf5d38d00bbdb0f3de015f8eec"
+        },
+        "light": {
+          "file": "fire-light.svg",
+          "gitBlobSha": "b32da820a5560fbcb9696f38043217a10d45f2d8"
+        },
+        "transparent": {
+          "file": "fire-transparent.svg",
+          "gitBlobSha": "2fb6e74cd3230df624aa97f1cb98f058b530448d"
+        }
+      },
+      "derived": {
+        "transparentLight": "fire-transparent-light.svg",
+        "transformation": "root color #f4f4f4 → #090909 only"
+      }
+    },
+    {
+      "id": "M02",
+      "slug": "water",
+      "name": "WATER",
+      "aspect": "Adaptation",
+      "tagline": "The intelligence of change.",
+      "form": "Flowing curvilinear network",
+      "approval": "PROPOSED_CONCEPT",
+      "originals": {
+        "dark": {
+          "file": "water-dark.svg",
+          "gitBlobSha": "1b12b2be1bf4d965cab6659bc63038385e112d74"
+        },
+        "light": {
+          "file": "water-light.svg",
+          "gitBlobSha": "60438fd4e1d1c31efa433b2851e32f7d5ad7ef7f"
+        },
+        "transparent": {
+          "file": "water-transparent.svg",
+          "gitBlobSha": "e2a4a4d00d6245b41161684c3747154c2037cdc7"
+        }
+      },
+      "derived": {
+        "transparentLight": "water-transparent-light.svg",
+        "transformation": "root color #f4f4f4 → #090909 only"
+      }
+    },
+    {
+      "id": "M03",
+      "slug": "air",
+      "name": "AIR",
+      "aspect": "Perception",
+      "tagline": "The awareness of possibility.",
+      "form": "Open radial network",
+      "approval": "PROPOSED_CONCEPT",
+      "originals": {
+        "dark": {
+          "file": "air-dark.svg",
+          "gitBlobSha": "b2fe0d8f2680cb292e93e73a8f2fa50a406747a2"
+        },
+        "light": {
+          "file": "air-light.svg",
+          "gitBlobSha": "7ed40c04688f29c384a8ce76ae50f8157baebca2"
+        },
+        "transparent": {
+          "file": "air-transparent.svg",
+          "gitBlobSha": "056aa5bd83e57d2760950a3578526ae08b92f3f7"
+        }
+      },
+      "derived": {
+        "transparentLight": "air-transparent-light.svg",
+        "transformation": "root color #f4f4f4 → #090909 only"
+      }
+    },
+    {
+      "id": "M04",
+      "slug": "earth",
+      "name": "EARTH",
+      "aspect": "Structure",
+      "tagline": "The persistence of form.",
+      "form": "Closed crystalline lattice",
+      "approval": "PROPOSED_CONCEPT",
+      "originals": {
+        "dark": {
+          "file": "earth-dark.svg",
+          "gitBlobSha": "e2fdd5b7f7cf6504e46383b16a517836196576f1"
+        },
+        "light": {
+          "file": "earth-light.svg",
+          "gitBlobSha": "c08b413b95dbe98cddf82147962c11e597493a87"
+        },
+        "transparent": {
+          "file": "earth-transparent.svg",
+          "gitBlobSha": "066b2009d26b7b9307c0d6b1cc609314ec9aa02f"
+        }
+      },
+      "derived": {
+        "transparentLight": "earth-transparent-light.svg",
+        "transformation": "root color #f4f4f4 → #090909 only"
+      }
+    },
+    {
+      "id": "incision",
+      "slug": "incision",
+      "name": "INCISION",
+      "aspect": "The Will",
+      "tagline": "Intelligence decides.",
+      "form": "Calligraphic incision",
+      "approval": "PROPOSED_CONCEPT",
+      "originals": {
+        "dark": {
+          "file": "incision-dark.svg",
+          "gitBlobSha": "60df1a5924a79cb2491343159a5ed23b77a5c8e7"
+        },
+        "light": {
+          "file": "incision-light.svg",
+          "gitBlobSha": "d4c7eb6cc22b7be8de5451818f066670d49348eb"
+        },
+        "transparent": {
+          "file": "incision-transparent.svg",
+          "gitBlobSha": "ee586d90bb2bd326f6ee56fb45bd7f4cd6fcccea"
+        }
+      },
+      "derived": {
+        "transparentLight": "incision-transparent-light.svg",
+        "transformation": "root color #f4f4f4 → #090909 only"
+      }
+    },
+    {
+      "id": "convergence",
+      "slug": "convergence",
+      "name": "CONVERGENCE",
+      "aspect": "The Unity",
+      "tagline": "Intelligence interacts.",
+      "form": "Fourfold centripetal geometry",
+      "approval": "PROPOSED_CONCEPT",
+      "originals": {
+        "dark": {
+          "file": "convergence-dark.svg",
+          "gitBlobSha": "b1fcebb4ce5c09d7312590e2ea7682d4b3db5ac9"
+        },
+        "light": {
+          "file": "convergence-light.svg",
+          "gitBlobSha": "682192ef1dee018edea6d7df33f58b93f51aac96"
+        },
+        "transparent": {
+          "file": "convergence-transparent.svg",
+          "gitBlobSha": "7209e8780309a1bf8bd541e5a939f4be38d34ff7"
+        }
+      },
+      "derived": {
+        "transparentLight": "convergence-transparent-light.svg",
+        "transformation": "root color #f4f4f4 → #090909 only"
+      }
+    },
+    {
+      "id": "obsidian",
+      "slug": "obsidian",
+      "name": "OBSIDIAN",
+      "aspect": "The Matter",
+      "tagline": "Intelligence materializes.",
+      "form": "Faceted monolithic void",
+      "approval": "PROPOSED_CONCEPT",
+      "originals": {
+        "dark": {
+          "file": "obsidian-dark.svg",
+          "gitBlobSha": "7476d3bf8a8043dcae2e288cba2bea2ad3cb6371"
+        },
+        "light": {
+          "file": "obsidian-light.svg",
+          "gitBlobSha": "d3f755ec125f0878c70da86a21931d69556c040b"
+        },
+        "transparent": {
+          "file": "obsidian-transparent.svg",
+          "gitBlobSha": "9c61dff8828d02692e591aa540dc5553727df247"
+        }
+      },
+      "derived": {
+        "transparentLight": "obsidian-transparent-light.svg",
+        "transformation": "root color #f4f4f4 → #090909 only"
+      }
+    },
+    {
+      "id": "veil",
+      "slug": "veil",
+      "name": "VEIL",
+      "aspect": "The Order",
+      "tagline": "Intelligence reveals.",
+      "form": "Optical lattice and hidden incision",
+      "approval": "PROPOSED_CONCEPT",
+      "originals": {
+        "dark": {
+          "file": "veil-dark.svg",
+          "gitBlobSha": "c0339a3dcc232692eb2950291cdfc4530646e329"
+        },
+        "light": {
+          "file": "veil-light.svg",
+          "gitBlobSha": "8af790f21b3a81ae3dced2d803ec5e7875ce03cf"
+        },
+        "transparent": {
+          "file": "veil-transparent.svg",
+          "gitBlobSha": "9bd5c5c27aefde6bfd86006e9cacfe71383dbf12"
+        }
+      },
+      "derived": {
+        "transparentLight": "veil-transparent-light.svg",
+        "transformation": "root color #f4f4f4 → #090909 only"
+      }
+    },
+    {
+      "id": "genesis",
+      "slug": "genesis",
+      "name": "GENESIS",
+      "aspect": "The Evolution",
+      "tagline": "Intelligence evolves.",
+      "form": "Recursive organic branching",
+      "approval": "PROPOSED_CONCEPT",
+      "originals": {
+        "dark": {
+          "file": "genesis-dark.svg",
+          "gitBlobSha": "3084978ef78de35de71209cf854dcdb397d42445"
+        },
+        "light": {
+          "file": "genesis-light.svg",
+          "gitBlobSha": "74cfe25397eefca01a0ee269c99fc201168b0133"
+        },
+        "transparent": {
+          "file": "genesis-transparent.svg",
+          "gitBlobSha": "92ddd32191fb1bbc0f7cc94234f62d325f2b0e9a"
+        }
+      },
+      "derived": {
+        "transparentLight": "genesis-transparent-light.svg",
+        "transformation": "root color #f4f4f4 → #090909 only"
+      }
+    },
+    {
+      "id": "fourth",
+      "slug": "iv",
+      "name": "THE FOURTH",
+      "aspect": "Sovereign Intelligence",
+      "tagline": "Intelligence Made Matter.",
+      "form": "Fourfold negative-space sigil",
+      "approval": "PROPOSED_CONCEPT",
+      "originals": {
+        "dark": {
+          "file": "iv-dark.svg",
+          "gitBlobSha": "334691eacf48f0e0d0419aa06e8cce83b8dba2a3"
+        },
+        "light": {
+          "file": "iv-light.svg",
+          "gitBlobSha": "3fdb5fe97e1b91d29ff2dcc7d28eed838a114b5c"
+        },
+        "transparent": {
+          "file": "iv-transparent.svg",
+          "gitBlobSha": "9eaa6cf472cc6fdc8c4b28666d0da0556b5fe974"
+        }
+      },
+      "derived": {
+        "transparentLight": "iv-transparent-light.svg",
+        "transformation": "root color #f4f4f4 → #090909 only"
+      }
+    },
+    {
+      "id": "D03",
+      "slug": "reflection",
+      "name": "REFLECTION",
+      "aspect": "Meta-intelligence",
+      "tagline": "Intelligence observing intelligence.",
+      "form": "Concentric optical geometry",
+      "approval": "PROPOSED_CONCEPT",
+      "originals": {
+        "dark": {
+          "file": "reflection-dark.svg",
+          "gitBlobSha": "bf5f18101f9c4d16e5a48d06995a6d7ee9b4e6f2"
+        },
+        "light": {
+          "file": "reflection-light.svg",
+          "gitBlobSha": "4b9bf4cc4da42b7af28a74db5d9ef268126797bb"
+        },
+        "transparent": {
+          "file": "reflection-transparent.svg",
+          "gitBlobSha": "38b6e074a7068efeebf5016c864f458ecf946844"
+        }
+      },
+      "derived": {
+        "transparentLight": "reflection-transparent-light.svg",
+        "transformation": "root color #f4f4f4 → #090909 only"
+      }
+    }
+  ]
+}

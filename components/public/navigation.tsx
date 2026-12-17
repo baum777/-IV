@@ -26,5 +26,5 @@ export function PublicNavigation(){
   <header><h2 id="iv-menu-title">Navigation</h2><button type="button" aria-label="Close navigation" onClick={close}>×</button></header>
   <nav aria-label="Mobile navigation">{routes.map(([href,name])=><Link key={href} href={href} onClick={close} aria-current={path===href?"page":undefined}>{name}<span aria-hidden="true">→</span></Link>)}</nav>
  </dialog>
- {path!=="/"&&!routes.some(([href])=>href===path)&&!legalRoutes.includes(path)&&<div className="iv-archive">Legacy evidence / archival interface · Not the current economic policy or live v2 projection. <Link href="/observatory">Return to Observatory</Link></div>}</>;
+ {path!=="/"&&!routes.some(([href])=>href===path)&&!legalRoutes.includes(path)&&<aside className="iv-archive" aria-label="Archive notice">Legacy evidence / archival interface · Not the current economic policy or live v2 projection. <Link href="/observatory">Return to Observatory</Link></aside>}</>;
 }

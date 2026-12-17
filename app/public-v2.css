@@ -348,3 +348,18 @@ html:has(.iv-agent-dialog[open]),html:has(.iv-menu-dialog[open]){overflow:hidden
 }
 @media(max-width:360px){.iv-header .iv-reference-brand-mark{display:none}.iv-header .iv-logo{font-size:11px}}
 @media(forced-colors:active){.iv-header .iv-theme-option[aria-pressed=true]{border:2px solid Highlight;forced-color-adjust:auto}.iv-header .iv-theme-option:focus-visible{outline-color:Highlight}}
+
+
+/* IV observatory UI/UX audit: seven-module navigation state, compact identity cards,
+   status summary line and the decisions filters. Dark surfaces keep their palette;
+   the light reading page only overrides text ink on the page background. */
+.iv-module-nav a[aria-current=location]{background:#e5e5e5;color:#111;border-color:#e5e5e5}
+.iv-status-headline{color:#e5e5e5;font-weight:500}
+html[data-reading-page="true"][data-theme="light"] :where(.iv-status-headline){color:#090909}
+@media (prefers-color-scheme: light){html[data-reading-page="true"]:not([data-theme]) :where(.iv-status-headline){color:#090909}}
+.iv-agent-compact{border:1px solid #363636;border-top:2px solid #777;background:#151515;padding:15px;display:grid;gap:6px;align-content:start;min-width:0}
+.iv-agent-compact h3{font-size:25px;margin:0}
+.iv-agent-compact small{font:9px var(--font-mono);color:#a3a3a3}
+.iv-feed-filters{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.iv-feed-head button{border:1px solid #454545;color:#bbb;background:#161616;padding:7px 10px;font:11px var(--font-mono);cursor:pointer}
+@media(max-width:600px){.iv-agent-compact{padding:10px}.iv-agent-compact h3{font-size:21px}}

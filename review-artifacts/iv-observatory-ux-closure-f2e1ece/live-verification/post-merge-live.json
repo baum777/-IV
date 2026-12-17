@@ -1,0 +1,27 @@
+{
+  "mission": "IV-OBSERVATORY-UX-CLOSURE",
+  "capturedAt": "2026-12-17T11:53:00Z",
+  "publicDomain": "https://iv.uniterasystems.com/observatory",
+  "servedRevision": "57fc65cc175f5015bbe5d43c51e419d3f73c2644",
+  "expectedRevision": "57fc65cc175f5015bbe5d43c51e419d3f73c2644 (merge commit of PR #40, contains qualified PR #39 revision f2e1ece + corrective fixes)",
+  "httpHeaders": {
+    "x-vercel-cache": "HIT",
+    "age": "52",
+    "cache-control": "public, max-age=0, must-revalidate"
+  },
+  "uiMarkersInServedHtml": ["At a glance", "Explore agent identities", "Evidence archive", "How to read this data", "Build (footer span, server-rendered)"],
+  "footerHydrated": {
+    "build": "57fc65cc175f",
+    "branch": "main",
+    "dataRevision": "5ff2d5489b06 (live projection sourceRevision, measured pre-promote on PR #39 deployment; separate from build SHA)"
+  },
+  "correctiveAction": {
+    "defect": "Public domain kept serving stale edge copy (c680994, age growing) across two new production deployments (f2e1ece, 57fc65c); project-domain auto-alias rolled but the edge object was not revalidated",
+    "action": "vercel promote tatd-observatory-3tmas0nl9-forgedfromwood.vercel.app (dpl_D3dUzEk56neY1eG6eiAspaX7YDEf)",
+    "result": "domain served 57fc65c within seconds of the promote; poll confirmation at 11:51:38 UTC; evidence captured at 11:53 UTC with age: 52"
+  },
+  "evidenceFiles": [
+    "review-artifacts/iv-observatory-ux-closure-f2e1ece/live-verification/post-merge-headers.txt",
+    "review-artifacts/iv-observatory-ux-closure-f2e1ece/live-verification/post-merge-observatory.html"
+  ]
+}

@@ -1,0 +1,100 @@
+[
+  {
+    "page": "/observatory",
+    "viewport": "desktop",
+    "httpStatus": 200,
+    "servedRevision": "f2e1eced72a8e5ce29a293a02ac5103c29541529",
+    "footer": "READ-ONLYBuild f2e1eced72a8 · —Data revision 5ff2d5489b06Methodology & risks ↗Evidence archive ↗",
+    "overflow": false,
+    "pageErrors": [],
+    "file": "review-artifacts/iv-observatory-ux-closure-f2e1ece/prod/observatory-desktop.png"
+  },
+  {
+    "page": "/agents",
+    "viewport": "desktop",
+    "httpStatus": 200,
+    "servedRevision": "f2e1eced72a8e5ce29a293a02ac5103c29541529",
+    "footer": "READ-ONLYBuild f2e1eced72a8 · —Data revision 5ff2d5489b06Methodology & risks ↗Evidence archive ↗",
+    "overflow": false,
+    "pageErrors": [],
+    "file": "review-artifacts/iv-observatory-ux-closure-f2e1ece/prod/agents-desktop.png"
+  },
+  {
+    "page": "/economy",
+    "viewport": "desktop",
+    "httpStatus": 200,
+    "servedRevision": "f2e1eced72a8e5ce29a293a02ac5103c29541529",
+    "footer": "READ-ONLYBuild f2e1eced72a8 · —Data revision 5ff2d5489b06Methodology & risks ↗Evidence archive ↗",
+    "overflow": false,
+    "pageErrors": [],
+    "file": "review-artifacts/iv-observatory-ux-closure-f2e1ece/prod/economy-desktop.png"
+  },
+  {
+    "page": "/research",
+    "viewport": "desktop",
+    "httpStatus": 200,
+    "servedRevision": "f2e1eced72a8e5ce29a293a02ac5103c29541529",
+    "footer": "READ-ONLYBuild f2e1eced72a8 · —Data revision 5ff2d5489b06Methodology & risks ↗Evidence archive ↗",
+    "overflow": false,
+    "pageErrors": [],
+    "file": "review-artifacts/iv-observatory-ux-closure-f2e1ece/prod/research-desktop.png"
+  },
+  {
+    "page": "/",
+    "viewport": "desktop",
+    "httpStatus": 200,
+    "servedRevision": "f2e1eced72a8e5ce29a293a02ac5103c29541529",
+    "overflow": false,
+    "pageErrors": [],
+    "file": "review-artifacts/iv-observatory-ux-closure-f2e1ece/prod/landing-desktop.png"
+  },
+  {
+    "page": "/observatory",
+    "viewport": "mobile",
+    "httpStatus": 200,
+    "servedRevision": "f2e1eced72a8e5ce29a293a02ac5103c29541529",
+    "footer": "READ-ONLYBuild f2e1eced72a8 · —Data revision 5ff2d5489b06Methodology & risks ↗Evidence archive ↗",
+    "overflow": false,
+    "pageErrors": [],
+    "file": "review-artifacts/iv-observatory-ux-closure-f2e1ece/prod/observatory-mobile.png"
+  },
+  {
+    "page": "/agents",
+    "viewport": "mobile",
+    "httpStatus": 200,
+    "servedRevision": "f2e1eced72a8e5ce29a293a02ac5103c29541529",
+    "footer": "READ-ONLYBuild f2e1eced72a8 · —Data revision 5ff2d5489b06Methodology & risks ↗Evidence archive ↗",
+    "overflow": false,
+    "pageErrors": [],
+    "file": "review-artifacts/iv-observatory-ux-closure-f2e1ece/prod/agents-mobile.png"
+  },
+  {
+    "page": "/economy",
+    "viewport": "mobile",
+    "httpStatus": 200,
+    "servedRevision": "f2e1eced72a8e5ce29a293a02ac5103c29541529",
+    "footer": "READ-ONLYBuild f2e1eced72a8 · —Data revision 5ff2d5489b06Methodology & risks ↗Evidence archive ↗",
+    "overflow": false,
+    "pageErrors": [],
+    "file": "review-artifacts/iv-observatory-ux-closure-f2e1ece/prod/economy-mobile.png"
+  },
+  {
+    "page": "/research",
+    "viewport": "mobile",
+    "httpStatus": 200,
+    "servedRevision": "f2e1eced72a8e5ce29a293a02ac5103c29541529",
+    "footer": "READ-ONLYBuild f2e1eced72a8 · —Data revision 5ff2d5489b06Methodology & risks ↗Evidence archive ↗",
+    "overflow": false,
+    "pageErrors": [],
+    "file": "review-artifacts/iv-observatory-ux-closure-f2e1ece/prod/research-mobile.png"
+  },
+  {
+    "page": "/",
+    "viewport": "mobile",
+    "httpStatus": 200,
+    "servedRevision": "f2e1eced72a8e5ce29a293a02ac5103c29541529",
+    "overflow": false,
+    "pageErrors": [],
+    "file": "review-artifacts/iv-observatory-ux-closure-f2e1ece/prod/landing-mobile.png"
+  }
+]

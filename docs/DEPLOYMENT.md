@@ -73,6 +73,14 @@ them to the browser bundle.
 3. Confirm response headers include the CSP from `next.config.ts`.
 4. Confirm the published snapshot digest in `manifest.json` matches the file
    you intended to ship.
+5. Confirm delivery consistency: `node scripts/verify-production.mjs --revision $(git rev-parse HEAD)` —
+   performs multiple independent fetches of the public domain spread over minutes,
+   verifies the served `iv-revision` meta matches the merge revision on every fetch,
+   and archives per-fetch headers (cache state, age, PoP) as JSON evidence. Verdict
+   `STALE`/`MIXED` means an edge node serves an outdated object; remedy is
+   `npx vercel promote <deployment-url>` against the verified deployment, then re-run
+   the gate. A production deployment whose domain is pinned to an earlier revision by
+   a previous promote does not take over the domain automatically — promote explicitly.
 
 ## Rollback
 

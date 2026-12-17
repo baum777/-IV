@@ -47,13 +47,13 @@ Genesis uses a governed dynamic pool of qualified free native models, with Baidu
 
 ## 09 — Economic Architecture
 
-The adopted target allocation of eligible creator revenue is 20% developer, 56% trading, 16% intelligence and 8% operations. The operating share is split 70:20:10. Authorized agent resource pools use 70% protected equal base and 30% qualified variable allocation. Eligible realized, settled and reconciled net agent profits, after prior loss recovery and obligations, are allocated 40% individual compounding, 10% treasury reserve, 35% $IV buyback and protocol-owned liquidity, and 15% buyback and verified permanent supply reduction. W02 receives 60% of eligible profit, including the 50% direct token sustainability allocation. Paper profits are not revenue. The proposed 5% trading fee and 20/56/16/8 creator revenue split are separate target policies.
+The adopted target allocation of eligible creator revenue is 20% developer, 56% trading, 16% intelligence and 8% operations. The operating share is split 70:20:10. Authorized agent resource pools use 70% protected equal base and 30% qualified variable allocation. Under the constitutional target (v3.1), qualified available realized net profit — after settlement, losses, costs and actual obligations — divides into five buckets: 40% agent retention, 5% treasury, 30% $IV buyback and protocol-owned liquidity, 10% buyback and verified permanent supply reduction, and a distinct 15% holder-liability allocation (Holder Loyalty); the two buyback budgets form the 40% token-sustainability allocation. Paper profits are not revenue. The proposed 5% trading fee and 20/56/16/8 creator revenue split are separate target policies.
 
 The wider compounding flywheel runs from creator revenue to infrastructure funding, market expansion, diverse learning environments, agent evolution, public evidence and organic awareness. It is a causal target, not a forecast: no revenue, profitability, token appreciation or self-sustainability is guaranteed or implied.
 
 ## 10 — Treasury & Account Separation
 
-The target treasury protects a minimum of 90 days of essential operating expenditure before discretionary surplus allocation. The legacy 50/30/20 surplus policy applies only to genuinely unallocated eligible surplus, never to already earmarked profit budgets. Buyback and liquidity budgets may accrue without execution until reserves, custody and authorization are qualified. These are policy categories, not actual balances or authorized token transactions. Logical accounts are separated; productive custody requires separate qualification.
+The constitutional target has no fixed 90-day reserve target; reserve diagnostics remain source-bound historical records. The legacy 50/30/20 surplus policy applies only to genuinely unallocated eligible surplus, never to already earmarked profit budgets. Buyback and liquidity budgets may accrue without execution until reserves, custody and authorization are qualified. These are policy categories, not actual balances or authorized token transactions. Logical accounts are separated; productive custody requires separate qualification.
 
 ## 11 — Payment Architecture
 
@@ -90,7 +90,7 @@ $IV is a proposed experimental memetic asset. Token ownership does not confer eq
 | Intelligence | 16% |
 | Operations | 8% |
 
-These are adopted target allocations, subject to financial protection and reconciliation. The 90-day reserve is a treasury protection threshold for discretionary surplus, not a claim of existing funds.
+These are adopted target allocations, subject to financial protection and reconciliation. Reserve diagnostics are source-bound historical records, not a claim of existing funds.
 
 ## Development path
 
@@ -105,4 +105,4 @@ Steps 5 and 6 are capability horizons, not a schedule. All activations depend on
 
 ## Three-hour Treasury evaluation
 
-Eligible realized agent profit is allocated continuously: 40% individual compounding, 10% reserve, 35% buyback and liquidity, and 15% buyback and burn. W02 evaluates the accumulated budgets every three hours, eight times per UTC day. Protected reserves, existing liabilities, executable market evidence and independent authorization govern deployment. Undeployed resources carry forward. [Treasury settlement](TREASURY_SETTLEMENT.md)
+Qualified available realized net profit is allocated continuously across the five constitutional buckets: 40% agent retention, 5% treasury, 30% buyback and liquidity, 10% buyback and burn, and a distinct 15% holder-liability allocation (Holder Loyalty). W02 evaluates the accumulated budgets every three hours, eight times per UTC day. Protected reserves, existing liabilities, executable market evidence and independent authorization govern deployment. Undeployed resources carry forward. [Treasury settlement](TREASURY_SETTLEMENT.md)

@@ -60,10 +60,16 @@ als Test-Hindernis entfernt (kein Produktdefekt).
   Burn 10 %) kohärent; Treasury-Evaluation 3 h als Kontrakt-Literal `10800` + `treasury-cycle.spec` PASS
 - `docs/TREASURY_SETTLEMENT.md` führt die Policy-2.0.0-Zahlen (40/10/35/15, „50 % sustainability") als
   **Historie**; UI folgt v3.1 — dokumentspezifiziertes Verhalten („historical records retain their original policy")
-- **Flag außerhalb des Closure-Scope** (vorbestehend auf `main`, Docs-Oberfläche, kein Observatory-Defekt):
-  `app/docs/page.tsx` rendert in „02 / Eligible realized external net profit" die Kontrakt-`profitPolicy`
-  (40/10/35/15) mit einer Notiz, die die v3.1-fünf-Buckets (40/5/30/10/15) zitiert — Zahlenwerk und
-  Notiztext passen nicht zusammen. Kein Backend-/Kontraktfehler; Empfehlung: eigener Docs-Fix.
+- **Korrigierter Flag (Nachbereitung IV-PRODUCTION-CONSISTENCY-001):** die ursprüngliche Flag
+  bezog sich fälschlich auf die Kontrakt-`profitPolicy` (die seit PR #36 `d6779bf` die v3.1-Werte
+  40/5/30/10/15 trägt und von `/docs`, Sustainability-UI und Unit-Tests korrekt gerendert/gepinnt wird).
+  Tatsächlich veraltet war die Markdown-Dokumentationsschicht: `docs/WHITEPAPER.md` (§09 und
+  „Three-hour Treasury evaluation", zusätzlich 90-Tage-Reserve-Ziel und W02-60 %/50 %-Modell),
+  `docs/TREASURY_SETTLEMENT.md` und `docs/OBSERVATORY_V2.md` präsentierten die Policy-2.0.0-Zahlen
+  40/10/35/15 als aktuelle Ziel-Allocations. Synchronisiert auf Constitution v3.1 im Rahmen von
+  IV-PRODUCTION-CONSISTENCY-001; historische Dokumente (z. B.
+  `docs/CONSTITUTION_V2_PUBLIC_CONTENT_RECONCILIATION.md`) behalten ihre Original-Policy gemäß dem
+  geltenden Prinzip „historical records retain their original policy".
 
 ## 4 · Visual Qualification
 

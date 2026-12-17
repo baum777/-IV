@@ -5,7 +5,7 @@ Overview (identity, flywheel, ecosystem expansion), Agents (four entities, compa
 
 ## Target policy, not operational evidence
 
-Planned trading fee 5%; actual eligible creator revenue split 20% developer, 56% trading, 16% intelligence, 8% operations. Eligible realized agent profit after costs and loss recovery: 40% retained, 10% reserve, 35% buyback/liquidity, 15% buyback/burn. W02 receives 60%; the direct token allocation is 50% of total eligible profit, not 50% of W02. The 90-day reserve is a protection threshold; earmarking does not authorize spending. Legacy surplus percentages apply only to genuinely unallocated surplus. No promised appreciation, token-holder profit rights, or return.
+Planned trading fee 5%; actual eligible creator revenue split 20% developer, 56% trading, 16% intelligence, 8% operations. Eligible realized agent profit after costs and loss recovery divides into five buckets under the constitutional target (v3.1): 40% agent retention, 5% treasury, 30% buyback/liquidity, 10% buyback/burn, and a distinct 15% holder-liability allocation (Holder Loyalty); the two buyback budgets form the 40% token-sustainability allocation. Earmarking does not authorize spending. Legacy surplus percentages apply only to genuinely unallocated surplus. No promised appreciation, token-holder profit rights, or return.
 
 ## Data boundary
 

@@ -1,6 +1,6 @@
 # Treasury settlement
 
-Trading profit is recognized continuously after settlement, costs and loss recovery. Agents retain 40%. W02 attributes the other 60% to reserve (10%), buyback and liquidity (35%), and buyback and burn (15%). The 50% sustainability allocation is measured against total eligible profit.
+Trading profit is recognized continuously after settlement, costs and loss recovery. Under the constitutional target (v3.1), qualified available realized net profit divides into five buckets: 40% agent retention, 5% treasury, 30% buyback and liquidity, 10% buyback and burn, and a distinct 15% holder-liability allocation (Holder Loyalty). The two buyback budgets form the 40% token-sustainability allocation, measured against qualified available realized net profit — not against W02, principal or unrealized gains.
 
 The Treasury evaluates at 00:00, 03:00, 06:00, 09:00, 12:00, 15:00, 18:00 and 21:00 UTC. These are evaluation windows. No transaction timing is promised. Deferred capital remains in its original budget. A pending settlement occupies its original execution identity and must reconcile before another operation can proceed. Missed windows do not send catch-up transactions.
 

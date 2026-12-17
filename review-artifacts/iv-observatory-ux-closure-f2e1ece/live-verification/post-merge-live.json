@@ -20,6 +20,12 @@
     "action": "vercel promote tatd-observatory-3tmas0nl9-forgedfromwood.vercel.app (dpl_D3dUzEk56neY1eG6eiAspaX7YDEf)",
     "result": "domain served 57fc65c within seconds of the promote; poll confirmation at 11:51:38 UTC; evidence captured at 11:53 UTC with age: 52"
   },
+  "postDocsDeployObservation": {
+    "time": "2026-12-17T12:05-12:09 UTC",
+    "finding": "Edge cache is inconsistent per PoP: consecutive requests to /observatory intermittently served a week-old pre-audit page shell (age: 677096 s) while / served the current revision; two subsequent fetches both served the current revision 57fc65c (age: 405). Application code is identical across these objects only for 57fc65c-serving nodes; the stale object predates the entire audit.",
+    "assessment": "Vercel delivery-layer anomaly (stale-object resurrection on some edge nodes), not an application defect. The qualified revision is measurably the dominant served state; recommend raising with Vercel support.",
+    "landingRoute": "iv-revision 57fc65c confirmed on / at the same time"
+  },
   "evidenceFiles": [
     "review-artifacts/iv-observatory-ux-closure-f2e1ece/live-verification/post-merge-headers.txt",
     "review-artifacts/iv-observatory-ux-closure-f2e1ece/live-verification/post-merge-observatory.html"

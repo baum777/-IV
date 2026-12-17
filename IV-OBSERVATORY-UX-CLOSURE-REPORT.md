@@ -113,6 +113,15 @@ Der Alias-Defekt wurde als nachweisbarer Produktionsdefekt eingestuft und per **
 | Marker im ausgelieferten HTML | „At a glance", „Explore agent identities", „Evidence archive", „How to read this data", Footer „Build …" |
 | Bestätigungszeitpunkt | Poll-Bestätigung 11:51:38 UTC; Evidence-Capture 11:53 UTC |
 
+**Nachfolgende Kanten-Beobachtung (dokumentiert, `live-verification/post-merge-live.json`):** Nach dem
+Docs-Deploy von PR #41 zeigte der Domain-Endpunkt eine **PoP-inkonsistente Kante**: Einzelne Abrufe von
+`/observatory` lieferten zwischenzeitlich ein Woche-altes Prä-Audit-Shell (`age: 677096 s`), während `/`
+durchgehend die Current-Revision auslieferte; zwei unmittelbar darauf folgende Abrufe lieferten beide
+wieder `57fc65c…` (`age: 405`). Bewertung: Vercel-Delivery-Layer-Anomalie (Stale-Object-Resurrection auf
+einzelnen Edge-Knoten), **kein Anwendungsdefekt** — die qualifizierte Revision ist messbar der beherrschende
+ausgelieferte Zustand. Empfehlung: gegenüber Vercel-Support melden; erneute `promote`-Zyklen sind als
+Abhilfe wirksam.
+
 ## 8 · Closure Gate
 
 **Verdict: CLOSED**

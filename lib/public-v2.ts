@@ -504,6 +504,52 @@ const publicScanner=z.object({
   (v.state==="PARTIAL")===Boolean(v.discovery.some(d=>d.state!=="UNAVAILABLE")||v.opportunities||v.monitoring||
     v.reports.length||v.outcomes?.state==="PARTIAL"));
 
+// Holder participation is read-only PAPER evidence, never execution authority.
+const holderLane = z.object({
+  lotId: id, lane: z.enum(["treasury", "holder_real_yield"]),
+  state: z.enum(["PENDING", "FAILED", "COMPLETE"]),
+  plannedAtomic: positive, filledAtomic: positive, remainderAtomic: positive,
+  attempts: count,
+}).strict().refine(v => {
+  if (![v.plannedAtomic,v.filledAtomic,v.remainderAtomic].every(n=>/^(0|[1-9][0-9]{0,77})$/.test(n))) return false;
+  return BigInt(v.plannedAtomic)>BigInt(0) && BigInt(v.plannedAtomic)===BigInt(v.filledAtomic)+BigInt(v.remainderAtomic)
+    && (v.state==="COMPLETE")===(v.remainderAtomic==="0");
+});
+const holderPoll = z.object({
+  pollId: z.string().regex(/^[a-f0-9]{64}$/),
+  window: count.refine(n=>n%345600===0),
+  options: z.array(label).min(1).max(5),
+  verdict: z.object({tally:z.record(label,count), winner:label.nullable(), votes:count,
+    executionAuthority:z.literal("NONE"), recommendationOnly:z.literal(true)}).strict(),
+}).strict().refine(v=>{
+  const {tally,winner,votes}=v.verdict;
+  if(new Set(v.options).size!==v.options.length || Object.keys(tally).length!==v.options.length ||
+    !v.options.every(o=>Object.prototype.hasOwnProperty.call(tally,o))) return false;
+  const total=v.options.reduce((n,o)=>n+tally[o],0);
+  const expected=votes===0?null:v.options.reduce((a,b)=>tally[b]>tally[a]?b:a);
+  return Number.isSafeInteger(total)&&total===votes&&winner===expected;
+});
+const publicHolders = z.object({
+  observedAt:at, qualifiedAssets:count, assetPolicies:count,
+  conversionState:z.enum(["IDLE","ACTIVE","COMPLETE"]),
+  laneCount:count, lanes:z.array(holderLane).max(20),
+  pollCount:count, polls:z.array(holderPoll).max(12),
+  challengeCount:count, boundHolderCount:count,
+  boundHolders:z.array(z.string().regex(/^0x[a-fA-F0-9]{4}…[a-fA-F0-9]{4}$/)).max(200),
+  executionAuthority:z.literal("NONE"),
+}).strict().refine(v=>{
+  if(v.laneCount<v.lanes.length||v.pollCount<v.polls.length||v.boundHolderCount<v.boundHolders.length||
+    new Set(v.lanes.map(l=>l.lotId+":"+l.lane)).size!==v.lanes.length||
+    new Set(v.polls.map(p=>p.pollId)).size!==v.polls.length) return false;
+  if(v.lanes.some(l=>l.state==="PENDING")&&v.conversionState!=="ACTIVE") return false;
+  if(v.conversionState==="COMPLETE"&&(v.laneCount===0||v.lanes.some(l=>l.state!=="COMPLETE"))) return false;
+  if(v.laneCount===v.lanes.length){
+    const expected=v.lanes.some(l=>l.state==="PENDING")?"ACTIVE":v.lanes.length&&v.lanes.every(l=>l.state==="COMPLETE")?"COMPLETE":"IDLE";
+    return v.conversionState===expected;
+  }
+  return true;
+});
+
 export const publicProjection = z.object({
   version: z.literal("tatd.public-observatory.v2"),
   publishedAt: at, sourceRevision: z.string().regex(/^[a-f0-9]{40}$/),
@@ -587,12 +633,13 @@ export const publicProjection = z.object({
   // answers "may a window execute", which is about the field, while this answers "what did the
   // runtime's money do", which is about the campaign that outlives any one window.
   sovereignty: optional(publicSovereignty),
+  holders: publicHolders.optional(),
   orders: z.array(paperOrder).max(40).default([]),
 }).strict().superRefine((v, ctx) => {
   const end = Date.parse(v.publishedAt);
   if(v.scanner?.discovery.some(d=>d.marketAt!=null&&d.ageSeconds!==(end-Date.parse(d.marketAt))/1000))
     ctx.addIssue({code:"custom",message:"Scanner market age differs from publication"});
-  const times = [v.scanner?.opportunities?.latestFrozenAt,
+  const times = [v.holders?.observedAt,v.scanner?.opportunities?.latestFrozenAt,
     ...(v.scanner?.discovery??[]).flatMap(d=>[d.marketAt,d.observedAt]),
     ...(v.scanner?.reports??[]).map(r=>r.recordedAt),
     v.token?.launch?.finalizedAt,v.intelligence?.observedAt,v.treasury?.observedAt,v.treasury?.lastCompletedAt,

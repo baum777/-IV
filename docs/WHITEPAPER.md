@@ -92,6 +92,8 @@ $IV is a proposed experimental memetic asset. Token ownership does not confer eq
 
 These are adopted target allocations, subject to financial protection and reconciliation. Reserve diagnostics are source-bound historical records, not a claim of existing funds.
 
+A separately authorized Solana launch carries its own launch-specific creator-fee policy, documented in the `iv-sol` repository; it does not modify these allocations.
+
 ## Development path
 
 1. Genesis: separately authorized zero-cost 4+1 functional papertrading.
